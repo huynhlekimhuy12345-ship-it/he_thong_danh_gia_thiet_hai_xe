@@ -16,6 +16,10 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
      từ chối); AI đồng thời ghi lại các lỗi nhỏ có sẵn trên xe (mốc tình trạng
      ban đầu) — lúc thẩm định các lỗi này KHÔNG tính tiền, chỉ tính hư mới phát sinh
    → Lưu xong form tự xóa sạch để đăng ký xe khác ngay
+   → Khai sai thông tin thì ở danh sách "Xe đã đăng ký" có nút "✏️ Sửa" (sửa
+     tên chủ xe, ngày sinh, SĐT, loại xe, hãng/dòng/năm, màu — biển số là khóa
+     định danh nên không sửa; muốn đổi biển số/ảnh gốc thì xóa và đăng ký lại)
+     và nút "🗑️ Xóa" (xóa hồ sơ + ảnh gốc của xe, lịch sử thẩm định vẫn giữ)
         ↓
 2. Xe bị thiệt hại → nhập biển số + SĐT + loại xe đã đăng ký (tab Thẩm định)
    → hệ thống hiện xe gốc (thông tin + ảnh gốc) để người dùng XÁC NHẬN đúng xe
@@ -192,6 +196,9 @@ sẽ vào thẳng kho chính thức, không cần bổ sung tay. 14 case MoMo (R
 | GET | `/api/vehicles` | Liệt kê xe đã đăng ký |
 | GET | `/api/vehicles/{plate}` | Tra xe theo biển số |
 | GET | `/api/vehicles/by-id/{id}/condition-history` | Lịch sử tình trạng xe (mốc đăng ký / thẩm định / sửa tay) |
+| GET | `/api/vehicles/by-id/{id}` | Hồ sơ xe đầy đủ theo id (chỉ cho form chỉnh sửa hồ sơ) |
+| PUT | `/api/vehicles/{id}` | Chỉnh sửa thông tin hồ sơ xe (tên chủ xe, ngày sinh, SĐT, loại xe, hãng/dòng/năm, màu — biển số không sửa) |
+| DELETE | `/api/vehicles/{id}` | Xóa hồ sơ xe + ảnh gốc của xe (lịch sử thẩm định vẫn giữ) |
 | POST | `/api/assessments` | Gửi hồ sơ thẩm định (multipart: `licensePlate`, `customerPhone`, `vehicleType`, `photos[]`, `customerNote` không bắt buộc) |
 | PUT | `/api/assessments/{id}/damages` | Giám định viên chỉnh sửa các vết/gia sau khi AI ra báo cáo (tính lại tổng, đánh dấu sửa tay) |
 | POST | `/api/assessments/{id}/save-to-library` | Lưu hồ sơ đã thẩm định vào kho mẫu (mỗi vết → 1 ảnh mẫu) |

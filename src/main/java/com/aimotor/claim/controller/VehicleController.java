@@ -128,6 +128,43 @@ public class VehicleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(VehicleService.maskedCopy(saved));
     }
 
+    /**
+     * Ho so xe day du theo id (khong che) — chi dung cho form chinh sua ho so
+     * cua nhan vien, can SDT that de sua. Cac man hinh hien thi van dung ban che.
+     */
+    @GetMapping("/by-id/{id}")
+    public ResponseEntity<?> getById(@PathVariable String id) {
+        return service.findById(id)
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("error", "Không tìm thấy hồ sơ xe.")));
+    }
+
+    /** Chinh sua thong tin ho so xe (bien so khong sua — muon doi bien so thi xoa va dang ky lai). */
+    @PutMapping("/{id}")
+    public ResponseEntity<CustomerVehicle> update(
+            @PathVariable String id,
+            @RequestParam("ownerName") String ownerName,
+            @RequestParam(value = "ownerDateOfBirth", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ownerDateOfBirth,
+            @RequestParam("customerPhone") String customerPhone,
+            @RequestParam("vehicleType") String vehicleType,
+            @RequestParam(value = "brand", required = false) String brand,
+            @RequestParam(value = "model", required = false) String model,
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "color", required = false) String color) {
+        CustomerVehicle updated = service.updateVehicle(id, ownerName, ownerDateOfBirth, customerPhone,
+                vehicleType, brand, model, year, color);
+        return ResponseEntity.ok(VehicleService.maskedCopy(updated));
+    }
+
+    /** Xoa han 1 ho so xe + anh goc cua xe (lich su tham dinh van giu). */
+    @DeleteMapping("/{id}")
+    public Map<String, Object> delete(@PathVariable String id) {
+        service.deleteVehicle(id);
+        return Map.of("ok", true);
+    }
+
     /** Xe goc tra ve cho buoc xac nhan: bien so + SDT da che, kem link anh goc + loi co san. */
     public record VehicleConfirmDto(String vehicleId, String ownerName, String ownerDateOfBirth,
                                     String licensePlate,

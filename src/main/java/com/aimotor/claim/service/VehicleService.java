@@ -263,4 +263,62 @@ public class VehicleService {
     public List<CustomerVehicle> listAll() {
         return repository.findAll();
     }
+
+    /**
+     * Chinh sua ho so xe da dang ky (sua thong tin khai sai: ten chu xe, ngay
+     * sinh, SDT, loai xe, hang/dong/nam, mau). Bien so la khoa dinh danh nen
+     * KHONG sua o day — muon doi bien so thi xoa ho so va dang ky lai (AI quet
+     * lai anh goc). Sua thong tin khong quet lai anh.
+     */
+    public CustomerVehicle updateVehicle(String id, String ownerName, java.time.LocalDate ownerDateOfBirth,
+                                         String customerPhone, String vehicleType,
+                                         String brand, String model, int year, String color) {
+        CustomerVehicle v = findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ xe."));
+        String phone = normalizePhone(customerPhone);
+        if (ownerName == null || ownerName.isBlank() || ownerDateOfBirth == null
+                || phone.isBlank() || vehicleType == null || vehicleType.isBlank()) {
+            throw new IllegalArgumentException("Thiếu tên chủ xe, ngày sinh, SĐT hoặc loại xe.");
+        }
+        if (ownerDateOfBirth.isAfter(java.time.LocalDate.now())) {
+            throw new IllegalArgumentException("Ngày sinh không được lớn hơn ngày hiện tại.");
+        }
+        v.setOwnerName(ownerName.trim());
+        v.setOwnerDateOfBirth(ownerDateOfBirth);
+        v.setCustomerPhone(phone);
+        v.setVehicleType(vehicleType.trim());
+        v.setBrand(brand == null ? null : brand.trim());
+        v.setModel(model == null ? null : model.trim());
+        v.setYear(year);
+        v.setColor(color == null ? null : color.trim());
+        return repository.save(v);
+    }
+
+    /**
+     * Xoa han 1 ho so xe da dang ky + thu muc anh goc cua xe do. Lich su tham
+     * dinh va lich su tinh trang cua bien so van duoc giu (ho so lich su).
+     */
+    public void deleteVehicle(String id) {
+        CustomerVehicle v = findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hồ sơ xe."));
+        repository.deleteById(v.getId());
+        // Xoa anh goc cua xe (best effort: loi xoa file chi ghi log, khong lam hong viec xoa ho so).
+        try {
+            java.nio.file.Path dir = Paths.get(vehicleDir, v.getLicensePlate());
+            if (java.nio.file.Files.isDirectory(dir)) {
+                try (var stream = java.nio.file.Files.walk(dir)) {
+                    stream.sorted(java.util.Comparator.reverseOrder())
+                            .forEach(p -> {
+                                try {
+                                    java.nio.file.Files.deleteIfExists(p);
+                                } catch (IOException ignored) {
+                                    // bo qua tung file loi
+                                }
+                            });
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không xóa được thư mục ảnh gốc của xe {}: {}", maskPlate(v.getLicensePlate()), e.getMessage());
+        }
+    }
 }

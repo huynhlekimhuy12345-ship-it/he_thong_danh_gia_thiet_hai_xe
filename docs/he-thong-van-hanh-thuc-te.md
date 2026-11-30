@@ -109,6 +109,18 @@ không trộn với nội dung đã xác minh.
   Nguồn: code: `VehicleService.java` (`existsByLicensePlate`).
 - Hồ sơ xe lưu vào SQLite, bảng `customer_vehicles`.
   Nguồn: code: `CustomerVehicleRepository.java` (JDBC); `DatabaseService.java` (tạo bảng).
+- **Chỉnh sửa / xóa hồ sơ xe** (thêm ngày 30/11/2026): ở danh sách "Xe đã đăng
+  ký", nút "✏️ Sửa" mở form sửa tên chủ xe, ngày sinh, SĐT, loại xe,
+  hãng/dòng/năm, màu (`PUT /api/vehicles/{id}`; form lấy dữ liệu đầy đủ qua
+  `GET /api/vehicles/by-id/{id}` nên SĐT hiện đầy đủ trong form sửa — các màn
+  hình hiển thị khác vẫn che). **Biển số không sửa được** (là khóa định danh) —
+  muốn đổi biển số hoặc đổi ảnh gốc thì xóa hồ sơ và đăng ký lại để AI quét
+  lại. Sửa thông tin không quét lại ảnh. Nút "🗑️ Xóa" (`DELETE
+  /api/vehicles/{id}`) xóa hồ sơ + thư mục ảnh gốc của xe; lịch sử thẩm định
+  và lịch sử tình trạng của biển số vẫn được giữ.
+  Nguồn: code: `VehicleController.java` (`getById`, `update`, `delete`);
+  `VehicleService.java` (`updateVehicle`, `deleteVehicle`); `index.html`
+  (`editVehicle`, `saveVehicleEdit`, `deleteVehicle`).
 
 ### Bước 2 — Xác nhận xe gốc trước khi chụp ảnh hư hại (tab "Thẩm định")
 

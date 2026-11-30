@@ -57,6 +57,19 @@ public class CustomerVehicleRepository {
         }
     }
 
+    /** Xoa han 1 ho so xe theo id. Tra ve true neu co dong bi xoa. */
+    public boolean deleteById(String id) {
+        if (id == null) return false;
+        try (var conn = db.newConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "DELETE FROM customer_vehicles WHERE id = ?")) {
+            ps.setString(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            throw new IllegalStateException("Không xóa được hồ sơ xe trong SQLite.", e);
+        }
+    }
+
     public List<CustomerVehicle> findAll() {
         try (var conn = db.newConnection();
              PreparedStatement ps = conn.prepareStatement(

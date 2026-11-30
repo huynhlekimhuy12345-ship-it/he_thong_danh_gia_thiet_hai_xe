@@ -957,8 +957,75 @@ async function loadVehicles(){
     box.innerHTML = list.map(v=>'<div class="veh" style="padding:10px 0;border-bottom:1px solid var(--card-border)"><b>'+(v.ownerName||'—')+'</b> (sinh: '+fmtDate(v.ownerDateOfBirth)+') · <b>'+maskPlate(v.licensePlate)+'</b> · '+v.vehicleType+' '+(v.brand||'')+' '+(v.model||'')+' '+(v.year||'')
       +' · Màu: '+v.color+' · SĐT: '+maskPhone(v.customerPhone)+' · Ảnh gốc: '+(v.baselinePhotoPaths||[]).length+' ảnh'
       + ' · Lỗi có sẵn: '+((v.baselineDefects||[]).length)
-      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px;margin-left:8px" onclick="showConditionHistory(\''+v.id+'\', \''+esc(v.ownerName||'')+'\', \''+maskPlate(v.licensePlate)+'\')">📋 Lịch sử tình trạng</button></div>').join('');
+      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px;margin-left:8px" onclick="showConditionHistory(\''+v.id+'\', \''+esc(v.ownerName||'')+'\', \''+maskPlate(v.licensePlate)+'\')">📋 Lịch sử tình trạng</button>'
+      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px" onclick="editVehicle(\''+v.id+'\')">✏️ Sửa</button>'
+      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px" onclick="deleteVehicle(\''+v.id+'\', \''+esc(v.ownerName||'')+'\', \''+maskPlate(v.licensePlate)+'\')">🗑️ Xóa</button></div>').join('');
   }catch(e){ $('#vehicleList').innerHTML = '<span class="muted">Không tải được: '+e.message+'</span>'; }
+}
+
+// ---------- Chinh sua / xoa ho so xe da dang ky ----------
+// Sua thong tin khai sai (ten chu xe, ngay sinh, SDT, loai xe, hang/dong/nam,
+// mau). Bien so la khoa dinh danh nen khong sua o day — muon doi bien so hoac
+// doi anh goc thi xoa ho so va dang ky lai (AI quet lai anh goc).
+let evFormReady = false;
+async function editVehicle(id){
+  // Form sua nam sau the <script> nen chi gan mask ngay sinh + do danh sach
+  // nam o lan mo dau tien (luc nay DOM da san sang).
+  if(!evFormReady){
+    evFormReady = true;
+    $('#ev-dob').addEventListener('input', ()=>{
+      let d = $('#ev-dob').value.replace(/\D/g,'').slice(0,8);
+      if(d.length >= 5) d = d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4);
+      else if(d.length >= 3) d = d.slice(0,2)+'/'+d.slice(2);
+      $('#ev-dob').value = d;
+    });
+    const sel = $('#ev-year'); const nowY = new Date().getFullYear();
+    for(let y = nowY; y >= 1980; y--){ const o = document.createElement('option'); o.value = String(y); o.textContent = String(y); sel.appendChild(o); }
+  }
+  try{
+    const v = await api('/api/vehicles/by-id/' + id);
+    $('#ev-id').value = v.id;
+    $('#ev-plate').textContent = maskPlate(v.licensePlate);
+    $('#ev-owner').value = v.ownerName || '';
+    $('#ev-dob').value = v.ownerDateOfBirth ? fmtDate(v.ownerDateOfBirth) : '';
+    $('#ev-phone').value = v.customerPhone || '';
+    $('#ev-type').value = v.vehicleType || 'Sedan';
+    $('#ev-brand').value = v.brand || '';
+    $('#ev-model').value = v.model || '';
+    $('#ev-year').value = v.year ? String(v.year) : '';
+    $('#ev-color').value = v.color || '';
+    $('#vehicleEditModal').style.display = 'flex';
+  }catch(e){ toast('Lỗi: ' + e.message); }
+}
+function closeVehicleEdit(){ $('#vehicleEditModal').style.display = 'none'; }
+async function saveVehicleEdit(){
+  const owner = $('#ev-owner').value.trim();
+  const phone = $('#ev-phone').value.trim();
+  const type = $('#ev-type').value;
+  const dobIso = parseDob($('#ev-dob').value.trim());
+  if(!owner){ toast('Nhập tên chủ xe.'); return; }
+  if(!dobIso){ toast('Nhập ngày sinh dạng ngày/tháng/năm, VD: 15/05/1990.'); return; }
+  if(dobIso > new Date().toISOString().slice(0,10)){ toast('Ngày sinh không được lớn hơn hôm nay.'); return; }
+  if(!phone){ toast('Nhập số điện thoại khách hàng.'); return; }
+  if(!type){ toast('Chọn loại xe.'); return; }
+  const body = new URLSearchParams({
+    ownerName: owner, ownerDateOfBirth: dobIso, customerPhone: phone, vehicleType: type,
+    brand: $('#ev-brand').value.trim(), model: $('#ev-model').value.trim(),
+    year: $('#ev-year').value || '0', color: $('#ev-color').value.trim()
+  });
+  try{
+    await api('/api/vehicles/' + $('#ev-id').value, {method:'PUT', body});
+    toast('Đã lưu chỉnh sửa hồ sơ xe.');
+    closeVehicleEdit(); loadVehicles();
+  }catch(e){ toast('Lỗi: ' + e.message); }
+}
+async function deleteVehicle(id, ownerName, maskedPlate){
+  if(!confirm('Xóa hồ sơ xe của ' + (ownerName||'—') + ' (' + maskedPlate + ')?\nẢnh gốc của xe cũng bị xóa. Lịch sử thẩm định vẫn được giữ.')) return;
+  try{
+    await api('/api/vehicles/' + id, {method:'DELETE'});
+    toast('Đã xóa hồ sơ xe.');
+    loadVehicles();
+  }catch(e){ toast('Lỗi: ' + e.message); }
 }
 
 // ---------- Lich su tinh trang xe ----------
@@ -1083,6 +1150,34 @@ loadConfig(); loadHistory(); loadVehicles(); loadRefs();
   <div class="card modal-card">
     <div style="text-align:right"><button class="btn ghost" onclick="closeConditionHistory()">✕ Đóng</button></div>
     <div id="conditionDetail"></div>
+  </div>
+</div>
+
+<!-- Chinh sua ho so xe -->
+<div id="vehicleEditModal" class="overlay" style="display:none" onclick="if(event.target===this)closeVehicleEdit()">
+  <div class="card modal-card">
+    <div style="text-align:right"><button class="btn ghost" onclick="closeVehicleEdit()">✕ Đóng</button></div>
+    <h2>✏️ Chỉnh sửa hồ sơ xe</h2>
+    <p class="hint">Biển số: <b id="ev-plate"></b> — biển số là khóa định danh nên không sửa ở đây. Muốn đổi biển số hoặc đổi ảnh gốc thì xóa hồ sơ và đăng ký lại (AI sẽ quét lại ảnh gốc).</p>
+    <input type="hidden" id="ev-id">
+    <div class="grid3">
+      <div><label>Tên chủ xe *</label><input id="ev-owner"></div>
+      <div><label>Ngày sinh chủ xe *</label><input id="ev-dob" type="text" inputmode="numeric" placeholder="dd/mm/yyyy — VD: 15/05/1990"></div>
+      <div><label>Số điện thoại *</label><input id="ev-phone"></div>
+      <div><label>Loại xe *</label>
+        <select id="ev-type">
+          <option>Sedan</option><option>SUV</option><option>Crossover</option><option>Hatchback</option><option>MPV</option><option>Bán tải</option><option>Coupe</option><option>Xe tải</option><option>Xe khách</option><option>Khác</option>
+        </select>
+      </div>
+      <div><label>Hãng xe</label><input id="ev-brand" list="brandList"></div>
+      <div><label>Dòng xe</label><input id="ev-model" list="modelList"></div>
+      <div><label>Năm sản xuất</label><select id="ev-year"><option value="">— Chọn năm —</option></select></div>
+      <div><label>Màu xe</label><input id="ev-color"></div>
+    </div>
+    <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" onclick="saveVehicleEdit()">💾 Lưu chỉnh sửa</button>
+      <button class="btn ghost" onclick="closeVehicleEdit()">Hủy</button>
+    </div>
   </div>
 </div>
 </body>
