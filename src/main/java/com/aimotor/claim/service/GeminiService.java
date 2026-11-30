@@ -477,10 +477,12 @@ public class GeminiService {
      * Ket qua quet anh goc luc mua bao hiem: doc bien so trong anh, kiem tra
      * cac anh co cung 1 xe khong, xe co khop thong tin da khai khong, va ghi
      * lai cac loi nho co san de luc tham dinh khong tinh tien cac loi cu.
-     * (plateMatch do backend tu so sanh bien so doc duoc voi bien so da nhap.)
+     * (plateMatch va kiem tra hang xe do backend tu so sanh gia tri AI doc
+     * duoc voi thong tin da nhap — khong de AI tu phan khop/sai.)
      */
     public record BaselineScanResult(boolean plateReadable, String plateDetected, boolean sameCar,
-                                     boolean carMatchesInfo, List<BaselineDefectItem> defects, String note) {
+                                     boolean carMatchesInfo, String brandDetected,
+                                     List<BaselineDefectItem> defects, String note) {
     }
 
     /**
@@ -510,17 +512,19 @@ public class GeminiService {
         String scanInstruction = "Bạn là giám định viên bảo hiểm đang kiểm tra ẢNH GỐC của xe lúc mua bảo hiểm (xe chưa bị hư hại mới). "
                 + "Trả lời HOÀN TOÀN bằng tiếng Việt có dấu, chỉ theo đúng JSON schema đã cho.\n"
                 + declared + "\n"
-                + "NHIỆM VỤ (làm đủ 4 việc, phải phản biện thẳng thắn):\n"
+                + "NHIỆM VỤ (làm đủ 5 việc, phải phản biện thẳng thắn):\n"
                 + "1) ĐỌC BIỂN SỐ: tìm biển số xe nhìn thấy trong các ảnh. Đọc được rõ ràng thì plateReadable = true và plateDetected = biển số đọc được (ghi đúng như thấy trên biển). "
                 + "Không thấy biển số hoặc mờ không đọc chắc chắn thì plateReadable = false, plateDetected = \"\". KHÔNG đoán biển số.\n"
                 + "2) CÙNG 1 XE: các ảnh có phải cùng 1 chiếc xe không (cùng màu, cùng dáng, cùng chi tiết nhận diện)? Khác xe hoặc lẫn ảnh xe khác thì sameCar = false.\n"
-                + "3) KHỚP THÔNG TIN ĐÃ KHAI: xe trong ảnh có khớp loại xe + màu (+ hãng/dòng nếu nhận diện được) đã khai không? Khác rõ ràng thì carMatchesInfo = false.\n"
-                + "4) GHI NHẬN LỖI CÓ SẴN: liệt kê MỌI lỗi nhỏ đã có sẵn trên xe nhìn thấy trong ảnh (xước, móp nhẹ, nứt, bong sơn, trầy...) theo từng bộ phận vào defects (partName dùng tên bộ phận rõ ràng, description mô tả ngắn). "
+                + "3) XÁC ĐỊNH HÃNG XE: nhìn logo, huy hiệu, chữ ghi trên xe (trước/sau xe) và dáng xe để xác định hãng xe trong ảnh, ghi vào brandDetected (VD: Mercedes-Benz, Toyota, Honda, VinFast...). "
+                + "Chỉ ghi khi nhận diện chắc chắn từ logo/huy hiệu/chữ trên xe; không chắc chắn thì brandDetected = \"\" — KHÔNG đoán hãng. Hệ thống sẽ tự so sánh hãng này với hãng đã khai.\n"
+                + "4) KHỚP THÔNG TIN ĐÃ KHAI: xe trong ảnh có khớp loại xe + màu đã khai không? Khác màu rõ ràng (VD khai Trắng nhưng ảnh là xe đen) hoặc khác loại xe rõ ràng (VD khai Sedan nhưng ảnh là bán tải) thì carMatchesInfo = false.\n"
+                + "5) GHI NHẬN LỖI CÓ SẴN: liệt kê MỌI lỗi nhỏ đã có sẵn trên xe nhìn thấy trong ảnh (xước, móp nhẹ, nứt, bong sơn, trầy...) theo từng bộ phận vào defects (partName dùng tên bộ phận rõ ràng, description mô tả ngắn). "
                 + "Xe nguyên vẹn không thấy lỗi nào thì defects = []. Đây là mốc tình trạng ban đầu: sau này xe hư hại, các lỗi này sẽ không được tính tiền bồi thường.\n"
-                + "note: nhận xét ngắn gọn về bộ ảnh (thiếu góc nào, ảnh nào mờ...). Ảnh chụp giấy tờ tùy thân (CCCD/CMND, giấy phép lái xe, giấy đăng ký xe) thì ghi vào note là không hợp lệ: hệ thống không thu thập giấy tờ.";
+                + "note: nhận xét ngắn gọn về bộ ảnh (thiếu góc nào, ảnh nào mờ, có xác định được hãng xe không...). Ảnh chụp giấy tờ tùy thân (CCCD/CMND, giấy phép lái xe, giấy đăng ký xe) thì ghi vào note là không hợp lệ: hệ thống không thu thập giấy tờ.";
         body.put("system_instruction", Map.of("parts", List.of(Map.of("text", scanInstruction))));
         List<Map<String, Object>> parts = new ArrayList<>();
-        parts.add(Map.of("text", "Dưới đây là ẢNH GỐC CỦA XE lúc mua bảo hiểm. Hãy quét theo đúng 4 nhiệm vụ trong System Prompt."));
+        parts.add(Map.of("text", "Dưới đây là ẢNH GỐC CỦA XE lúc mua bảo hiểm. Hãy quét theo đúng 5 nhiệm vụ trong System Prompt."));
         for (int i = 0; i < baselineBase64.size(); i++) {
             parts.add(Map.of("text", "[ẢNH GỐC " + (i + 1) + "]"));
             parts.add(Map.of("inline_data", Map.of("mime_type", "image/jpeg", "data", baselineBase64.get(i))));
@@ -590,9 +594,10 @@ public class GeminiService {
                 "plateDetected", Map.of("type", "STRING"),
                 "sameCar", Map.of("type", "BOOLEAN"),
                 "carMatchesInfo", Map.of("type", "BOOLEAN"),
+                "brandDetected", Map.of("type", "STRING"),
                 "defects", Map.of("type", "ARRAY", "items", defectItem),
                 "note", Map.of("type", "STRING")));
-        schema.put("required", List.of("plateReadable", "plateDetected", "sameCar", "carMatchesInfo", "defects", "note"));
+        schema.put("required", List.of("plateReadable", "plateDetected", "sameCar", "carMatchesInfo", "brandDetected", "defects", "note"));
         return schema;
     }
 

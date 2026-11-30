@@ -52,6 +52,24 @@ public class VehicleService {
         return phone.replaceAll("[^0-9]", "");
     }
 
+    /**
+     * Chuan hoa ten hang xe de so sanh hang AI doc duoc trong anh voi hang da
+     * khai: bo dau, bo ky tu la, gop cac cach go khac nhau cua cung 1 hang
+     * (VD: Mercedes / Mercedes-Benz / Merc deu ve "mercedesbenz").
+     */
+    static String normalizeBrand(String brand) {
+        if (brand == null) return "";
+        String s = java.text.Normalizer.normalize(brand.trim().toLowerCase(java.util.Locale.ROOT),
+                        java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .replace('đ', 'd')
+                .replaceAll("[^a-z0-9]", "");
+        return switch (s) {
+            case "mercedes", "merc" -> "mercedesbenz";
+            default -> s;
+        };
+    }
+
     /** Che bien so khi hien thi: giu 3 ky tu dau + 2 ky tu cuoi, giua thay bang *. VD: 30A12345 -> 30A***45. */
     public static String maskPlate(String plate) {
         String p = normalizePlate(plate);
@@ -152,6 +170,16 @@ public class VehicleService {
         }
         if (!normalizePlate(scan.plateDetected()).equals(plate)) {
             throw new IllegalArgumentException("Biển số trong ảnh không khớp biển số đã nhập. Kiểm tra lại ảnh biển số và biển số đã gõ, rồi đăng ký lại.");
+        }
+        // Hang xe: AI chi DOC hang trong anh, backend tu so sanh voi hang da khai
+        // (khong de AI tu phan khop/sai — de AI phan thi de lot khi khai sai hang).
+        // AI khong xac dinh duoc hang (brandDetected rong) thi bo qua muc nay,
+        // nhan xet cua AI se ghi ro trong ghi chu quet.
+        if (brand != null && !brand.isBlank()
+                && scan.brandDetected() != null && !scan.brandDetected().isBlank()
+                && !normalizeBrand(scan.brandDetected()).equals(normalizeBrand(brand))) {
+            throw new IllegalArgumentException("Xe trong ảnh là hãng " + scan.brandDetected().trim()
+                    + " nhưng bạn khai hãng " + brand.trim() + ". Kiểm tra lại hãng xe và ảnh rồi đăng ký lại.");
         }
         if (!scan.sameCar()) {
             throw new IllegalArgumentException("Các ảnh gốc không phải cùng 1 xe. Hãy chụp lại toàn bộ ảnh của đúng 1 chiếc xe rồi đăng ký lại.");

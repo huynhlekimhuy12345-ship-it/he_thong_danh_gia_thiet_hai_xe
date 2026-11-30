@@ -239,7 +239,7 @@
           <select id="v-type"><option>Sedan</option><option>SUV</option><option>Crossover</option><option>Hatchback</option><option>MPV</option><option>Bán tải</option><option>Coupe</option><option>Xe tải</option><option>Xe khách</option><option>Khác</option></select>
         </div>
         <div><label>Màu xe gốc *</label><input id="v-color" placeholder="VD: Trắng"><div class="field-err" id="err-v-color"></div></div>
-        <div><label>Hãng xe</label><input id="v-brand" list="brandList" placeholder="Gõ để xem gợi ý — VD: Toyota"><datalist id="brandList"></datalist></div>
+        <div><label>Hãng xe</label><input id="v-brand" list="brandList" placeholder="Gõ để xem gợi ý — VD: Toyota"><datalist id="brandList"></datalist><div class="field-err" id="err-v-brand"></div></div>
         <div><label>Dòng xe</label><input id="v-model" list="modelList" placeholder="Gõ hãng xe trước, rồi chọn dòng xe"><datalist id="modelList"></datalist></div>
         <div><label>Năm sản xuất</label><select id="v-year"><option value="">— Chọn năm —</option></select><div class="field-err" id="err-v-year"></div></div>
         <div><label>Ảnh gốc của xe (nhiều ảnh)</label>
@@ -788,7 +788,7 @@ function clearFieldErr(id){
   if(e){ e.classList.remove('show'); e.textContent=''; }
   if(f) f.classList.remove('invalid');
 }
-['v-owner','v-dob','v-plate','v-phone','v-color','v-year'].forEach(id=>{
+['v-owner','v-dob','v-plate','v-phone','v-color','v-year','v-brand'].forEach(id=>{
   $('#'+id).addEventListener('input', ()=> clearFieldErr(id));
 });
 
@@ -890,7 +890,7 @@ function resetRegisterForm(){
 
 $('#btnRegister').addEventListener('click', async ()=>{
   // Xoa het loi cu truoc khi kiem tra lai, de chi loi hien tai moi hien.
-  ['v-owner','v-dob','v-plate','v-phone','v-color','v-year'].forEach(clearFieldErr);
+  ['v-owner','v-dob','v-plate','v-phone','v-color','v-year','v-brand'].forEach(clearFieldErr);
   let ok = true;
   const owner = $('#v-owner').value.trim();
   if(!owner){ setFieldErr('v-owner','Nhập tên chủ xe.'); ok=false; }
@@ -941,6 +941,7 @@ $('#btnRegister').addEventListener('click', async ()=>{
     const m = e.message || '';
     if(/đã có hồ sơ/i.test(m)) setFieldErr('v-plate','Biển số này đã có hồ sơ. Dùng biển số khác hoặc cập nhật hồ sơ cũ.');
     else if(/biển số/i.test(m)) setFieldErr('v-plate', m);
+    else if(/là hãng|khai hãng/i.test(m)) setFieldErr('v-brand', m);
     else if(/ngày sinh/i.test(m)) setFieldErr('v-dob', m);
     else if(/tên chủ xe/i.test(m)) setFieldErr('v-owner', m);
     else toast('Lỗi: ' + m);

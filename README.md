@@ -11,7 +11,9 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
    + chụp ảnh toàn bộ xe lúc còn nguyên vẹn (4 góc + biển số/VIN + cốp)
    → AI QUÉT ảnh gốc trước khi nhận hồ sơ: biển số trong ảnh phải khớp biển số
      đã nhập, các ảnh phải cùng 1 xe và khớp thông tin đã khai — sai thì TỪ CHỐI
-     đăng ký; AI đồng thời ghi lại các lỗi nhỏ có sẵn trên xe (mốc tình trạng
+     đăng ký; hãng xe cũng được kiểm tra chặt: AI đọc hãng từ logo/huy hiệu trong
+     ảnh, backend tự so với hãng đã khai (VD: ảnh Mercedes mà khai Toyota là bị
+     từ chối); AI đồng thời ghi lại các lỗi nhỏ có sẵn trên xe (mốc tình trạng
      ban đầu) — lúc thẩm định các lỗi này KHÔNG tính tiền, chỉ tính hư mới phát sinh
    → Lưu xong form tự xóa sạch để đăng ký xe khác ngay
         ↓

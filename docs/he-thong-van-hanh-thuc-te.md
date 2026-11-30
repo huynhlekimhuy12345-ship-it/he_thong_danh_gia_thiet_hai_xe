@@ -91,7 +91,12 @@ không trộn với nội dung đã xác minh.
   được trong ảnh phải khớp biển số đã nhập (backend tự so sánh sau khi chuẩn
   hóa), các ảnh phải cùng 1 xe và khớp thông tin đã khai (loại xe/màu/hãng) —
   sai thì **từ chối đăng ký** với thông báo tiếng Việt; không đọc được biển số
-  trong ảnh cũng bị từ chối (yêu cầu chụp rõ biển số). AI đồng thời ghi lại
+  trong ảnh cũng bị từ chối (yêu cầu chụp rõ biển số). Hãng xe được kiểm tra
+  chặt hơn từ bản sửa cùng ngày: AI chỉ **đọc** hãng từ logo/huy hiệu trong ảnh
+  (`brandDetected`, không chắc chắn thì để trống, không đoán), backend tự so
+  sánh với hãng đã khai sau khi chuẩn hóa (bỏ dấu, gộp Mercedes/Mercedes-Benz/
+  Merc) — lệch hãng thì từ chối (VD: ảnh Mercedes mà khai Toyota). AI không
+  xác định được hãng thì bỏ qua mục này và ghi rõ trong ghi chú quét. AI đồng thời ghi lại
   các **lỗi nhỏ có sẵn** trên xe (`baselineDefects`, cột `baseline_defects`) làm
   mốc tình trạng ban đầu; lúc thẩm định, danh sách này được đưa vào prompt và
   các lỗi đó **không tính tiền** — chỉ tính phần hư mới phát sinh. Quét 1 lần
