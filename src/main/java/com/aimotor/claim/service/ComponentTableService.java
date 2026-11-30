@@ -42,8 +42,9 @@ public class ComponentTableService {
     private final ObjectMapper objectMapper;
     private volatile List<ComponentRow> rows;
     private volatile String promptBlock;
-    private volatile double replacePanelFactor = 2.0;
+    private volatile double replacePanelFactor = 2.5;
     private volatile double blendFactor = 0.5;
+    private volatile double triCoatBlendFactor = 0.7;
 
     public ComponentTableService(ObjectMapper objectMapper) {
         this.objectMapper = objectMapper;
@@ -69,8 +70,9 @@ public class ComponentTableService {
             if (in == null) return out;
             JsonNode root = objectMapper.readTree(in);
             JsonNode pr = root.path("paintRules");
-            if (pr.has("replacePanelFactor")) replacePanelFactor = pr.path("replacePanelFactor").asDouble(2.0);
+            if (pr.has("replacePanelFactor")) replacePanelFactor = pr.path("replacePanelFactor").asDouble(2.5);
             if (pr.has("blendFactor")) blendFactor = pr.path("blendFactor").asDouble(0.5);
+            if (pr.has("triCoatBlendFactor")) triCoatBlendFactor = pr.path("triCoatBlendFactor").asDouble(0.7);
             for (JsonNode p : root.path("parts")) {
                 String part = p.path("part").asText();
                 for (JsonNode c : p.path("components")) {
@@ -128,8 +130,12 @@ public class ComponentTableService {
                 .append("thanh gia cường/khung xương đã cong -> THAY. Chi tiết ẩn (dây điện, cảm biến, xốp cản, xà ngang nóc) không thấy trong ảnh -> KHÔNG tính tiền, chỉ ghi vào indirectNote là cần tháo kiểm tra trực tiếp.\n");
         sb.append("QUY TẮC SƠN: sửa -> sơn mặt ngoài; thay mới panel kim loại (cửa/capo/cốp/tai/nóc) -> sơn cả mặt trong + mặt ngoài, tiền sơn gấp ")
                 .append(String.format(Locale.ROOT, "%.1f", replacePanelFactor)).append(" lần sơn mặt ngoài. ")
-                .append("Màu khó (trắng ngọc trai, đỏ pha lê, kim loại) -> cộng sơn lan panel kề bằng ")
-                .append(Math.round(blendFactor * 100)).append("% tiền sơn mặt ngoài của panel chính, ghi thành 1 chi tiết riêng tên \"Sơn lan panel kề (màu khó)\".\n");
+                .append("Màu khó 2 lớp (kim loại) -> cộng sơn lan panel kề bằng ")
+                .append(Math.round(blendFactor * 100)).append("% tiền sơn mặt ngoài của panel chính; màu 3 lớp (trắng ngọc trai, đỏ pha lê) -> sơn lan bằng ")
+                .append(Math.round(triCoatBlendFactor * 100)).append("% (chuẩn CCC/Mitchell). Ghi sơn lan thành 1 chi tiết riêng tên \"Sơn lan panel kề (màu khó)\". ")
+                .append("Sơn mờ (matte) không sơn dặm cục bộ được -> luôn sơn lại toàn panel.\n");
+        sb.append("CHI TIẾT BẮT BUỘC THAY MỚI THEO CHUẨN HÃNG (OEM): clips/phe cài, bu-lông siết góc, keo dán kính và gioăng dán là đồ dùng 1 lần — tháo ra là thay; ")
+                .append("vỏ cản trong vòng 25cm quanh cảm biến điểm mù/radar KHÔNG được sửa/bả/sơn -> thay vỏ cản; thép UHSS kết cấu biến dạng -> thay, không nắn/gia nhiệt.\n");
         sb.append("THIỆT HẠI GIÁN TIẾP (ghi vào indirectNote, KHÔNG tính vào tiền bồi thường): mất zin/mất keo chỉ nguyên bản, hư ẩn cần tháo kiểm tra, thời gian nằm xưởng ước tính (repairDays: sơn dặm 1 ngày, gò+sơn 1 chi tiết 1-2 ngày, thay panel + sơn 2-4 ngày, nhiều panel 5-7 ngày, khung 1-3 tuần).\n");
         return sb.toString();
     }

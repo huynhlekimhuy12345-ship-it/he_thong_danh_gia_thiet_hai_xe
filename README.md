@@ -329,23 +329,27 @@ JSON (mục `sources`).
 
 Mỗi bộ phận được chia thành các **chi tiết cấu thành** (khung vỏ / kính-gioăng
 / cơ khí-điện tử / nội thất) trong **`src/main/resources/component-table.json`**
-— 52 chi tiết cho 11 bộ phận, mỗi chi tiết có giá phụ tùng thay mới + công
-tháo lắp/gò + sơn (tổng hợp từ 14 nguồn: 1CAR Gara, Ô tô Mỹ Đình THC, Thiên
+— 55 chi tiết cho 11 bộ phận, mỗi chi tiết có giá phụ tùng thay mới + công
+tháo lắp/gò + sơn (tổng hợp từ 22 nguồn: 1CAR Gara, Ô tô Mỹ Đình THC, Thiên
 Minh, Mcar Pro, Thanh Phong Auto, Mytour, Auto HC 579, Sửa Chữa Ô Tô TPHCM,
-quy tắc bảo hiểm PVI + Bảo Việt, chuẩn giám định quốc tế Mitchell...).
+báo giá sửa xe thật của THC, quy tắc bảo hiểm PVI + Bảo Việt, chuẩn giám định
+quốc tế Mitchell/CCC + position statement của Nissan/Stellantis...).
 
 Cách AI định giá mới: mỗi vết hư liệt kê từng chi tiết bị hư → quyết **SỬA
 (gò/sơn/hàn)** hay **THAY MỚI** theo ngưỡng (vỏ kim loại biến dạng <30–40%
 chưa gãy gân → sửa; nhựa/kính/gioăng vỡ → thay; chi phí sửa >50% giá thay →
-thay theo quy tắc PVI; thanh gia cường cong → thay) → tiền chi tiết = phụ
-tùng + công + sơn; thay mới panel phải sơn cả trong + ngoài (×2); màu khó
-(ngọc trai, pha lê) cộng sơn lan panel kề 50%. Backend vẫn chốt từng khoản về
-nấc min/giữa/max của bảng chi tiết và bỏ phiếu 3 lần chạy như cũ; tổng vết =
-tổng các chi tiết, đối chiếu ngược với bảng bộ phận × mức độ ở trên. Thiệt
-hại gián tiếp (mất zin, hư ẩn cần tháo kiểm tra, thời gian nằm xưởng) hiển
-thị riêng dạng tham khảo, không tính vào bồi thường. Chi tiết chưa có giá
-công khai (cảm biến túi khí hông, dây điện, công tắc...) để 0đ + ghi "cần báo
-giá hãng".
+thay theo quy tắc PVI; thanh gia cường cong → thay; vỏ cản vùng radar ≤25cm
+không sửa theo chuẩn hãng; clips/keo dán dùng 1 lần) → tiền chi tiết = phụ
+tùng + công + sơn; thay mới panel phải sơn cả trong + ngoài (×2,5); màu khó
+2 lớp cộng sơn lan panel kề 50%, màu 3 lớp (ngọc trai, pha lê) 70%. Backend
+vẫn chốt từng khoản về nấc min/giữa/max của bảng chi tiết và bỏ phiếu 3 lần
+chạy như cũ; tổng vết = tổng các chi tiết, đối chiếu ngược với bảng bộ phận ×
+mức độ ở trên. Thiệt hại gián tiếp (mất zin, hư ẩn cần tháo kiểm tra, thời
+gian nằm xưởng) hiển thị riêng dạng tham khảo, không tính vào bồi thường.
+Chi tiết chưa có giá công khai (khung xương cửa bán rời — thực tế không bán
+rời, thay cả vỏ cửa; loa cửa zin; tấm cách nhiệt capo; crash box) để 0đ +
+ghi "cần báo giá hãng". Xe điện nghi chạm pin → gắn cờ kiểm tra điện áp cao
+trực tiếp, không định giá pin qua ảnh.
 
 Khấu hao theo đời xe áp **chỉ vào tiền phụ tùng của chi tiết thay mới** theo
 bảng Bảo Việt gốc: dưới 3 năm 0%, 3–<6 năm 15%, 6–<10 năm 25%, 10–<15 năm

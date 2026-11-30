@@ -831,7 +831,8 @@ public class GeminiService {
                 + "đặt requiresHumanReview = true và ghi rõ humanReviewReason để giám định viên kiểm tra trực tiếp. "
                 + "Riêng từng BỘ PHẬN hư nặng tới mức không còn thấy được tình trạng cụ thể (vỡ nát, biến dạng hoàn toàn, mất hẳn bộ phận, VD cửa bị xé rách hoặc bung khỏi xe) "
                 + "thì chốt severityLevel = 3, damagePercent từ 90–100 và tính luôn tiền THAY MỚI của bộ phận đó (nấc max trong bảng giá) — không cần chờ kiểm tra trực tiếp mới định giá. "
-                + "Ngược lại, vết nhỏ (xước, trầy nhẹ, còn thấy rõ tình trạng) thì severityLevel = 1, tính tiền sơn dặm theo từng vết/bộ phận như bình thường.\n");
+                + "Ngược lại, vết nhỏ (xước, trầy nhẹ, còn thấy rõ tình trạng) thì severityLevel = 1, tính tiền sơn dặm theo từng vết/bộ phận như bình thường. "
+                + "XE ĐIỆN (VinFast và các hãng xe điện): nếu va chạm ở gầm/sàn xe hoặc nghi chạm vào pin (vỏ pin móp, xe bị vật lạ bắn vào gầm, ngập nước) thì KHÔNG định giá pin qua ảnh — đặt requiresHumanReview = true, ghi vào indirectNote 'cần kiểm tra điện áp cao (HV) trực tiếp tại hãng trước khi kết luận'.\n");
         sb.append("4) confidenceScore: 0.0-1.0 theo độ rõ ràng của vết trên ảnh. Vết mờ hoặc chỉ thấy lờ mờ thì hạ điểm mạnh tay.\n");
         sb.append("5) totalCompensationVnd = tổng estimatedCostVnd của các vết (sau khi đã gộp trùng lặp).\n");
         sb.append("6) ĐỊNH GIÁ THEO CHI TIẾT CẤU THÀNH (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");
