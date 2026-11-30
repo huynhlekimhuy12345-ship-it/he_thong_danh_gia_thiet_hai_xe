@@ -7,7 +7,7 @@ Ra:    db/price-data.sql  (schema + INSERT, de xem/sua bang tay)
        db/price-data.db   (file SQLite dung ngay, mo bang DB Browser for SQLite)
 
 Nguon du lieu:
-  - src/main/resources/price-table.json : bang gia 33 muc + 14 nguon + 4 moc tong
+  - src/main/resources/price-table.json : bang gia 33 muc + 20 nguon + 4 moc tong
   - Bang CASES ben duoi               : 14 case thuc te MoMo (42 anh, 3 anh/case)
 """
 import json
@@ -63,6 +63,15 @@ CASES = [
      "Móp lõm sâu + rách sơn mép dưới cửa trước bên phụ và tai xe. Báo giá hãng Prestige Sports Cars 238.250.692đ gồm VAT (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá).", 238_250_692, None, "ref-21-porsche-panamera-cua", 1),
     ("REF_22", "Không nêu tên", "Audi A8 2023", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
      "Va chạm với xe khách, hư góc trước trái (cản, đèn pha, tai xe). Báo giá Audi HCM 428.068.800đ (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá). Ảnh hiện trường, vết hư bị che một phần.", 428_068_800, None, "ref-22-audi-a8-dau-xe", 1),
+    # Case vong 2 (30/11/2026): REF_23 bao gia hang so bo; REF_24 bao gia 2018 da nop tien; REF_25/26 ton that toan bo (chi chuan muc do)
+    ("REF_23", "Chưa rõ (báo giá hãng)", "VinFast VF3 (vàng)", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Vỡ đầu xe góc trước phải, nổ túi khí lái. Báo giá sơ bộ chính hãng VinFast 34.094.405đ gồm VAT (chưa gồm sửa pin dự kiến ~7tr).", 34_094_405, None, "ref-23-vf3-vang-dau-xe", 3),
+    ("REF_24", "Bên gây tai nạn nộp tiền", "Toyota RAV4 Limited", "Trần xe / Nóc xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Bị xe tải lật đè: trần bẹp, kính chắn gió vỡ nát, cột A cong, capo móp. Báo giá Toyota Hải Phòng 244.599.850đ gồm VAT (2018), bên gây tai nạn đã nộp đủ. Tổng gồm kính/nội thất — chỉ chuẩn mức độ.", 244_599_850, None, "ref-24-rav4-tran-xe", 1),
+    ("REF_25", "VBI", "Kia Quoris", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Va container nát đầu xe + cửa/hông trước phải. VBI đã chi trả tổn thất toàn bộ 1.479.500.000đ (không phải chi phí sửa từng bộ phận — chỉ chuẩn mức độ).", 1_479_500_000, None, "ref-25-quoris-dau-xe", 1),
+    ("REF_26", "MIC", "VinFast VF5 Plus", "Toàn bộ xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Bị lũ cuốn phủ kín bùn, biến dạng gần hoàn toàn. MIC chấp thuận tổn thất toàn bộ 468.000.000đ (460tr giá trị xe + 8tr cẩu kéo — chỉ chuẩn mức độ).", 468_000_000, None, "ref-26-vf5-lu-cuon", 1),
 ]
 
 SCHEMA = """
@@ -71,7 +80,7 @@ CREATE TABLE IF NOT EXISTS meta (
     value TEXT NOT NULL
 );
 
--- 14 nguon uy tin dung de tong hop bang gia
+-- 20 nguon uy tin dung de tong hop bang gia
 CREATE TABLE IF NOT EXISTS price_sources (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     name     TEXT NOT NULL,
@@ -178,8 +187,8 @@ def main():
 
     # Kiem tra
     checks = {
-        "price_sources": 14, "price_items": 33, "case_level_anchors": 4,
-        "reference_cases": 18, "reference_photos": 46,
+        "price_sources": 20, "price_items": 33, "case_level_anchors": 4,
+        "reference_cases": 22, "reference_photos": 52,
     }
     ok = True
     for tbl, expect in checks.items():

@@ -222,7 +222,25 @@ public class DataSeeder implements CommandLineRunner {
                         238_250_692, "storage/reference-damages/ref-21-porsche-panamera-cua.jpg"),
                 new ReferenceDamage("REF_22", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
                         "Case thực tế Facebook - Audi A8 2023 (xanh rêu): va chạm với xe khách Vireak Buntham Express, hư góc trước trái (cản, đèn pha, tai xe). Ảnh hiện trường — vết hư bị che một phần bởi xe khách. Báo giá Audi HCM (CTy CP Liên Á Quốc Tế) ngày 23/06/2026: 428.068.800đ (riêng đèn pha 364.920.000đ). LƯU Ý: đây là giá hãng xe sang — case này CHỈ dùng để chuẩn mức độ hư hại, KHÔNG dùng làm giá theo bộ phận (giá bồi thường vẫn theo bảng giá xe phổ thông).",
-                        428_068_800, "storage/reference-damages/ref-22-audi-a8-dau-xe.jpg")
+                        428_068_800, "storage/reference-damages/ref-22-audi-a8-dau-xe.jpg"),
+                new ReferenceDamage("REF_23", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế Facebook nhóm Hội VinFast VF3 (chủ xe Lý Mai Linh, 05/02/2025) - VinFast VF3 vàng biển 30L-40728: vỡ đầu xe góc trước phải, nổ túi khí lái — ốp cua lốp xé mất, đèn pha vỡ, cản trước rách treo lệch, lót hốc bánh rách, khe cửa/tai xe hở. Báo giá sơ bộ chính hãng VinFast 04/02/2025: 34.094.405đ gồm VAT (phụ tùng 26.021.922đ + công 5.530.000đ + VAT 2.542.483đ; đèn pha phải 2.100.000đ, túi khí 1.380.556đ, hộp điều khiển túi khí 3.447.222đ...). LƯU Ý: báo giá sơ bộ, CHƯA gồm chi phí sửa pin dự kiến ~7.000.000đ (dòng để trống trong báo giá).",
+                        34_094_405, "storage/reference-damages/ref-23-vf3-vang-dau-xe.jpg"),
+                new ReferenceDamage("REF_23b", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế Facebook nhóm Hội VinFast VF3 (chủ xe Lý Mai Linh, 05/02/2025) - VinFast VF3 vàng biển 30L-40728: vỡ đầu xe góc trước phải, nổ túi khí lái — ốp cua lốp xé mất, đèn pha vỡ, cản trước rách treo lệch, lót hốc bánh rách, khe cửa/tai xe hở. Báo giá sơ bộ chính hãng VinFast 04/02/2025: 34.094.405đ gồm VAT (phụ tùng 26.021.922đ + công 5.530.000đ + VAT 2.542.483đ; đèn pha phải 2.100.000đ, túi khí 1.380.556đ, hộp điều khiển túi khí 3.447.222đ...). LƯU Ý: báo giá sơ bộ, CHƯA gồm chi phí sửa pin dự kiến ~7.000.000đ (dòng để trống trong báo giá). (Ảnh 2/3 của case này - cùng mức giá báo giá.)",
+                        34_094_405, "storage/reference-damages/ref-23b-vf3-vang-dau-xe.jpg"),
+                new ReferenceDamage("REF_23c", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế Facebook nhóm Hội VinFast VF3 (chủ xe Lý Mai Linh, 05/02/2025) - VinFast VF3 vàng biển 30L-40728: vỡ đầu xe góc trước phải, nổ túi khí lái — ốp cua lốp xé mất, đèn pha vỡ, cản trước rách treo lệch, lót hốc bánh rách, khe cửa/tai xe hở. Báo giá sơ bộ chính hãng VinFast 04/02/2025: 34.094.405đ gồm VAT (phụ tùng 26.021.922đ + công 5.530.000đ + VAT 2.542.483đ; đèn pha phải 2.100.000đ, túi khí 1.380.556đ, hộp điều khiển túi khí 3.447.222đ...). LƯU Ý: báo giá sơ bộ, CHƯA gồm chi phí sửa pin dự kiến ~7.000.000đ (dòng để trống trong báo giá). (Ảnh 3/3 của case này - cùng mức giá báo giá.)",
+                        34_094_405, "storage/reference-damages/ref-23c-vf3-vang-dau-xe.jpg"),
+                new ReferenceDamage("REF_24", "Trần xe / Nóc xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế Thanh Niên (Hải Phòng, 29/03/2018) - Toyota RAV4 Limited: bị xe tải lật đè lên nóc — trần xe bẹp biến dạng, kính chắn gió vỡ nát, cột A cong, nắp capo móp, tai xe móp, mất gương, kính hông vỡ. Báo giá chính thức Toyota Hải Phòng 244.599.850đ gồm VAT (45 phụ tùng + 11 hạng mục sơn + 16 công việc thân xe), bên gây tai nạn đã nộp đủ tiền vào hãng ngày 23/04/2018. LƯU Ý: giá năm 2018 và là TỔNG cả vụ gồm kính/nội thất — case này dùng để chuẩn mức độ hư hại nặng (đặc biệt trần xe), KHÔNG chép nguyên tổng làm giá từng vết.",
+                        244_599_850, "storage/reference-damages/ref-24-rav4-tran-xe.jpg"),
+                new ReferenceDamage("REF_25", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế VBI + Thanh Niên (Đại lộ Thăng Long, 22/02/2022) - Kia Quoris đen va chạm xe container: đầu xe biến dạng hoàn toàn, nát đầu + cửa/hông trước phải (ảnh hiện trường ban đêm). Bảo hiểm VBI đã chi trả bồi thường tổn thất toàn bộ 1.479.500.000đ. LƯU Ý: đây là tiền bồi thường tổn thất TOÀN BỘ xe, không phải chi phí sửa từng bộ phận — case này CHỈ dùng để chuẩn mức độ hư hại nặng nhất (Mức 3).",
+                        1_479_500_000, "storage/reference-damages/ref-25-quoris-dau-xe.jpg"),
+                new ReferenceDamage("REF_26", "Toàn bộ xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế VietnamNet (Lào Cai, 29/09/2025) - VinFast VF5 Plus biển 21C-109.49 bị lũ cuốn, tìm thấy phủ kín bùn, biến dạng gần hoàn toàn (ảnh cẩu xe lên sàn). Bảo hiểm MIC đã chấp thuận bồi thường tổn thất toàn bộ 468.000.000đ (460.000.000đ giá trị xe sau khấu hao + 8.000.000đ cẩu kéo). LƯU Ý: đây là giá trị xe thỏa thuận khi tổn thất TOÀN BỘ, không phải chi phí sửa từng bộ phận — case này CHỈ dùng để chuẩn mức độ hư hại nặng nhất (Mức 3).",
+                        468_000_000, "storage/reference-damages/ref-26-vf5-lu-cuon.jpg")
         );
 
         int seeded = 0;

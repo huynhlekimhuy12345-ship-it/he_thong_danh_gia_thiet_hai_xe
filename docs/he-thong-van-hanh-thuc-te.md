@@ -379,13 +379,13 @@ không trộn với nội dung đã xác minh.
 
 | Hạng mục | Số liệu | Nguồn |
 |---|---|---|
-| Tổng số ảnh mẫu | **50 ảnh** | kiểm chứng: `ls storage/reference-damages/*.jpg` = 50; `grep -c "new ReferenceDamage" DataSeeder.java` = 50 |
+| Tổng số ảnh mẫu | **56 ảnh** | kiểm chứng: `ls storage/reference-damages/*.jpg` = 56; `grep -c "new ReferenceDamage" DataSeeder.java` = 56 |
 | Ảnh seed test (AI tạo, cần thay bằng ảnh thật) | 4 ảnh (REF_01–04) | code: `DataSeeder.java` |
 | Ảnh case thực tế | 43 ảnh (42 MoMo + 1 Tuổi Trẻ) | kiểm chứng: `ls storage/reference-damages/*.json` = 43 (mỗi ảnh case có 1 file metadata .json) |
-| Tổng số case thực tế | **18 case** (chưa tính 4 ảnh seed REF_01–04 ở mục 3.2; tổng cộng 22 mã REF gốc) | db: `SELECT COUNT(*) FROM reference_cases` = 18 |
-| Tổng tiền 18 case thực tế | **1.029.906.397đ** (gồm 2 báo giá hãng xe sang REF_21/REF_22 = 666.319.492đ chỉ để chuẩn mức độ; 16 case có tiền bồi thường/chi phí sửa thật = 363.586.905đ; chưa tính 21.800.000đ giá mẫu của 4 ảnh seed) | db: `SELECT SUM(compensation_vnd) FROM reference_cases` = 1029906397 |
+| Tổng số case thực tế | **22 case** (chưa tính 4 ảnh seed REF_01–04 ở mục 3.2; tổng cộng 26 mã REF gốc) | db: `SELECT COUNT(*) FROM reference_cases` = 22 |
+| Tổng tiền 22 case thực tế | **3.256.100.652đ** (gồm 2 báo giá hãng xe sang REF_21/REF_22 = 666.319.492đ + 2 case tổn thất toàn bộ REF_25/REF_26 = 1.947.500.000đ, đều chỉ để chuẩn mức độ; chưa tính 21.800.000đ giá mẫu của 4 ảnh seed) | db: `SELECT SUM(compensation_vnd) FROM reference_cases` = 3256100652 |
 | Hãng bảo hiểm | 8 (PVI, PJICO, Bảo Việt, GIC, DBV, Liberty, Bảo Long, MIC + OPES) | db: `SELECT DISTINCT insurer FROM reference_cases` |
-| Số xe khác nhau | 18 xe (chỉ tính 18 case thực tế; 4 ảnh seed không gắn xe cụ thể) | db: `SELECT COUNT(DISTINCT vehicle) FROM reference_cases` |
+| Số xe khác nhau | 22 xe (chỉ tính 22 case thực tế; 4 ảnh seed không gắn xe cụ thể) | db: `SELECT COUNT(DISTINCT vehicle) FROM reference_cases` |
 | Phân bố mức độ | Mức 1: 3 case; Mức 2: 7 case; Mức 3: 5 case | db: `SELECT severity, COUNT(*) FROM reference_cases GROUP BY severity` |
 
 ### 3.2. 4 ảnh seed test (AI tạo — chưa phải ảnh thật)
@@ -450,6 +450,10 @@ Ghi chú riêng từng case (đã đối chiếu bài MoMo ngày 19/11/2026):
 | REF_20 | Tasco | VinFast VF 3 (năm sx 2026) | Đầu xe + Đèn pha trái | M3 | 7.086.905 (đề xuất sửa, bảo hiểm trả 100%) | web: https://dantri.com.vn/o-to-xe-may/toi-binh-tinh-du-bi-coi-thuong-la-phu-nu-lai-xe-trong-lan-dau-gap-tai-nan-20260506131932301.htm + https://www.facebook.com/minhhuyen.ngo.758/posts/pfbid02WbkztFNWnZUsJNqaTQYK9rKfC5f5w5NWbC9QWLc9CHCp77wQm3P8oLoTRfqSy2Dzl |
 | REF_21 | Liberty (đang làm hồ sơ) | Porsche Panamera | Cánh cửa | M2 | 238.250.692 (báo giá hãng xe sang — chỉ chuẩn mức độ) | web: https://www.facebook.com/dangbaotramuravietnamm/posts/pfbid0uKiR12eVDaraBUU8peYEB5j7mh5fJYGLtFyvYXd4qpSaPPHcW88JzRn8mD7Psauyl |
 | REF_22 | Không nêu tên | Audi A8 2023 | Đầu xe | M3 | 428.068.800 (báo giá hãng xe sang — chỉ chuẩn mức độ) | web: https://www.facebook.com/phianhtuan2911/posts/pfbid026wZG1C2fKe4jJ1hmSk8TqGyz6AdgLbSt1j5X7qzEdC4MGJESKUDWwawYzLhZyLcJl |
+| REF_23 | Chưa rõ (báo giá hãng) | VinFast VF3 (vàng) | Đầu xe | M3 | 34.094.405 (báo giá sơ bộ hãng, chưa gồm sửa pin ~7tr) | web: https://www.facebook.com/groups/1023069638660550/permalink/1163652914602221/ |
+| REF_24 | Bên gây tai nạn nộp tiền | Toyota RAV4 Limited | Trần xe / Nóc xe | M3 | 244.599.850 (báo giá 2018, đã nộp đủ — chỉ chuẩn mức độ) | web: https://thanhnien.vn/tai-sao-xe-toyota-bi-tai-xe-be-lai-dam-hong-phai-sua-het-245-trieu-dong-185750751.htm |
+| REF_25 | VBI | Kia Quoris | Đầu xe | M3 | 1.479.500.000 (tổn thất toàn bộ đã chi trả — chỉ chuẩn mức độ) | web: https://myvbi.vn/xe-4-cho-nat-dau-sau-va-cham-voi-container-o-dai-lo-thang-long-duoc-vbi-boi-thuong-gan-15-ty-dong |
+| REF_26 | MIC | VinFast VF5 Plus | Toàn bộ xe | M3 | 468.000.000 (tổn thất toàn bộ đã chấp thuận — chỉ chuẩn mức độ) | web: https://vietnamnet.vn/vinfast-vf-5-bi-lu-cuon-phu-kin-bun-6-thang-chu-xe-duoc-boi-thuong-468-trieu-2502099.html |
 
 Chi tiết 3 case Facebook (thêm 30/11/2026, đã mở bài kiểm chứng): REF_20 —
 chủ xe Ngô Minh Huyền (29/04/2026), VinFast VF 3 biển 30H-25185 (năm sx 2026;
@@ -465,6 +469,21 @@ trái; báo giá Audi HCM 428.068.800đ (riêng đèn pha 364.920.000đ); ảnh 
 trường, vết hư bị che một phần bởi xe khách. Hai case xe sang CHỈ dùng chuẩn
 mức độ hư hại, không dùng làm giá theo bộ phận.
 Nguồn: db: `reference_cases` (REF_20–22); file: `storage/reference-damages/ref-20-*.jpg`, `ref-21-*.jpg`, `ref-22-*.jpg`.
+
+Chi tiết 4 case vòng 2 (thêm 30/11/2026): REF_23 — VinFast VF3 vàng biển
+30L-40728 (chủ xe Lý Mai Linh, nhóm Hội VinFast VF3, 05/02/2025), vỡ đầu xe
+góc trước phải + nổ túi khí lái; báo giá sơ bộ chính hãng 04/02/2025:
+34.094.405đ gồm VAT (phụ tùng 26.021.922đ + công 5.530.000đ + VAT
+2.542.483đ), chưa gồm sửa pin dự kiến ~7tr; 3 ảnh hư thật. REF_24 — Toyota
+RAV4 Limited bị xe tải lật đè (Hải Phòng 29/03/2018), trần bẹp + kính chắn gió
+vỡ nát; báo giá Toyota Hải Phòng 244.599.850đ gồm VAT, bên gây tai nạn đã nộp
+đủ 23/04/2018; giá 2018 + tổng gồm kính/nội thất nên chỉ chuẩn mức độ (đặc
+biệt trần xe). REF_25 — Kia Quoris va container nát đầu (Đại lộ Thăng Long
+22/02/2022), VBI đã chi trả tổn thất toàn bộ 1.479.500.000đ. REF_26 — VinFast
+VF5 Plus bị lũ cuốn (Lào Cai 29/09/2025), MIC chấp thuận tổn thất toàn bộ
+468.000.000đ (460tr giá trị xe + 8tr cẩu kéo). REF_25/26 chỉ chuẩn mức độ
+nặng nhất, không dùng làm giá từng vết. Biển số trong ảnh REF_24/26 đã làm mờ.
+Nguồn: db: `reference_cases` (REF_23–26); file: `storage/reference-damages/ref-23*.jpg`, `ref-24-*.jpg`, `ref-25-*.jpg`, `ref-26-*.jpg`.
 
 Chi tiết đã đối chiếu bài báo ngày 19/11/2026: xe bị cào xước 7 vị trí trên
 thân xe (10/2026). Chi phí sửa thực tế 8.200.000đ (chủ xe trả 2.000.000đ, bảo
@@ -501,7 +520,7 @@ thường xác thực mới vào kho. Ảnh minh họa hoặc ảnh không thấ
 | Số mức giá | **33 mức** (12 bộ phận × 3 mức độ; riêng Khung sườn chỉ có M2/M3, Động cơ thủy kích chỉ có M3) | db: `SELECT COUNT(*) FROM price_items` = 33 |
 | Phạm vi giá | Xe ô tô phổ thông tại Việt Nam. Giá KHÔNG phân biệt hãng/model xe. Chưa gồm VAT. Giá gara tư nhân; hãng chính hãng thường cao hơn 30–50% | code: `price-table.json` (`scope`) |
 | Độ tin cậy | 18 mức `cao` (nhiều nguồn khớp) / 12 mức `trung bình` (ước tính thị trường) | db: `SELECT confidence, COUNT(*) FROM price_items GROUP BY confidence` (đếm lại ngày 19/11/2026: 18 cao / 12 trung bình) |
-| Số nguồn giá | **14 nguồn** (xem 4.3) | db: `SELECT COUNT(*) FROM price_sources` = 14 |
+| Số nguồn giá | **20 nguồn** (xem 4.3) | db: `SELECT COUNT(*) FROM price_sources` = 20 |
 | Mốc giá cấp vụ | **4 mốc** (xem 4.2) | db: `SELECT COUNT(*) FROM case_level_anchors` = 4 |
 | Cách cập nhật giá | Sửa `price-table.json` + khởi động lại app (không sửa code) | code: `PriceTableService.java`; `README.md` |
 
@@ -547,7 +566,7 @@ Nguồn: db: `SELECT * FROM case_level_anchors`.
 3. Giá ghi trên mỗi ảnh mẫu REF_xx là TỔNG TIỀN CẢ VỤ của case đó, không phải
    giá của riêng bộ phận — chỉ dùng để đối chiếu hình ảnh và mức độ.
 
-### 4.3. 14 nguồn giá (tên + URL — trích nguyên văn từ `price-table.json`)
+### 4.3. 20 nguồn giá (tên + URL — trích nguyên văn từ `price-table.json`)
 
 | # | Nguồn | URL |
 |---|---|---|
@@ -565,6 +584,12 @@ Nguồn: db: `SELECT * FROM case_level_anchors`.
 | 12 | Phúc Việt Auto — Làm đồng sơn ô tô | https://phucvietauto.com/lam-dong-son-o-to-gia-re-quan-12-uy-tin-chat-luong-hang-dau/ |
 | 13 | Mcar Pro — Bảng giá đồng sơn ô tô chi tiết | https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet |
 | 14 | Mercedes Bình Dương — Chi phí sửa xe ô tô bị móp | https://mercedesbinhduong.vn/bai-viet/chi-phi-sua-xe-o-to-bi-mop/ |
+| 15 | ZKar Auto — Dịch vụ đồng sơn xe ô tô TP.HCM | https://zkarauto.vn/dich-vu-dong-son-xe-o-to-gia-re-tai-tp-hcm/ |
+| 16 | Auto HC 579 — Giá sơn ba-đờ-sốc Hà Nội | https://autohc.vn/gia-son-badersoc-xe-o-to-moi-nhat-tai-ha-noi |
+| 17 | GlasWeld Âu Lạc — Hàn kính ô tô bị nứt | https://hankinhxeoto.com/han-kinh-o-to-bi-nut-tai-ha-noi-bang-gia-quy-trinh/ |
+| 18 | Thanh Phong Auto — Bảng giá thay thế phụ tùng Suzuki | https://thanhphongauto.com/bang-gia-thay-the-phu-tung-xe-suzuki/ |
+| 19 | Sửa Chữa Ô Tô TPHCM — Thay đèn pha tận nơi 2026 | https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/ |
+| 20 | Vietnam CarPro — Sơn xước xe ô tô giá bao nhiêu | https://vietnamcarpro.vn/son-xuoc-xe-o-to-gia-bao-nhieu/ |
 
 ### 4.4. Giá dịch vụ AI (Gemini 3.8 Flash) — tra cứu web ngày 19/11/2026
 
@@ -669,7 +694,7 @@ Nguồn: code: `src/main/resources/application.properties` (đọc ngày 19/11/2
 
 | Folder | Nội dung | Có commit lên git không |
 |---|---|---|
-| `storage/reference-damages/` | Kho ảnh mẫu (50 ảnh JPG + 46 file metadata `.json`) | **Có** (ảnh mẫu là dữ liệu chung) |
+| `storage/reference-damages/` | Kho ảnh mẫu (56 ảnh JPG + 52 file metadata `.json`) | **Có** (ảnh mẫu là dữ liệu chung) |
 | `storage/vehicles/<BIỂN-SỐ>/` | Ảnh gốc xe lúc mua bảo hiểm | **Không** (ảnh thật của khách) |
 | `storage/claims/<MÃ-HỒ-SƠ>/` | Ảnh gốc khách gửi thẩm định | **Không** (ảnh thật của khách) |
 | `storage/verification-audit.db` | Nhật ký xác minh (SQLite, mục 6.3) | **Không** |
@@ -773,7 +798,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
 
 - `pom.xml` — stack, phiên bản.
 - `src/main/resources/application.properties` — cổng, giới hạn ảnh, model, folder.
-- `src/main/resources/price-table.json` — bảng giá 33 mức + 14 nguồn + 4 mốc.
+- `src/main/resources/price-table.json` — bảng giá 33 mức + 20 nguồn + 4 mốc.
 - `src/main/resources/static/index.html` — giao diện 5 tab + toàn bộ luồng
   hiển thị (che biển số/SĐT, xác nhận xe gốc, tra cứu).
 - `src/main/java/com/aimotor/claim/service/GeminiService.java` — gọi API
@@ -796,7 +821,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
   `VehicleController.java`, `ReferenceController.java`, `ConfigController.java`.
 - `src/main/java/com/aimotor/claim/model/` — `CustomerVehicle.java`,
   `ClaimAssessment.java`, `ReferenceDamage.java`, `AppConfig.java`.
-- `src/main/java/com/aimotor/claim/seed/DataSeeder.java` — 50 ảnh mẫu seed +
+- `src/main/java/com/aimotor/claim/seed/DataSeeder.java` — 56 ảnh mẫu seed +
   tự quét folder lúc khởi động.
 - `src/main/java/com/aimotor/claim/dto/GeminiAssessmentResult.java` — cấu trúc
   JSON kết quả AI trả về.
@@ -813,7 +838,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
   https://otomydinhthc.com/chi-phi-sua-chua-xe-bmw-320i/
 - VietnamNet — Hyundai Accent bị cây đổ (đã kiểm tra, không lấy):
   https://vietnamnet.vn/cay-xanh-truong-hoc-do-de-len-o-to-chu-xe-bi-bac-yeu-cau-boi-thuong-71-trieu-2565305.html
-- 14 nguồn giá: xem bảng ở mục 4.3 (URL đầy đủ).
+- 20 nguồn giá: xem bảng ở mục 4.3 (URL đầy đủ).
 - Giá Gemini 3.8 Flash: https://humanrank.ai/models/gemini-3-8-flash/,
   https://models.litellm.ai/models/gemini-3-8-flash,
   https://apidog.com/blog/what-is-gemini-3-8-flash/,

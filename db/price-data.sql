@@ -86,6 +86,12 @@ INSERT INTO "price_sources" VALUES(11,'VietnamNet - Đèn pha ô tô ngày càng
 INSERT INTO "price_sources" VALUES(12,'Phúc Việt Auto - Làm đồng sơn ô tô','https://phucvietauto.com/lam-dong-son-o-to-gia-re-quan-12-uy-tin-chat-luong-hang-dau/','Làm đồng + sơn 1 cửa, 1 cản, toàn xe');
 INSERT INTO "price_sources" VALUES(13,'Mcar Pro - Bảng giá đồng sơn ô tô chi tiết','https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet','Đối chiếu giá theo bộ phận x phân khúc (sơn dặm cản, gò+sơn tai/cửa, sơn capo/mui 1,2-2,5tr, sơn quây)');
 INSERT INTO "price_sources" VALUES(14,'Mercedes Bình Dương - Chi phí sửa xe ô tô bị móp','https://mercedesbinhduong.vn/bai-viet/chi-phi-sua-xe-o-to-bi-mop/','Đối chiếu giá gò sơn (móp không sơn 300-700k, móp có sơn 800k-1,5tr, gò-sơn cản 1,2-2tr, cửa/hông 1,5-2,5tr)');
+INSERT INTO "price_sources" VALUES(15,'ZKar Auto - Dịch vụ đồng sơn xe ô tô TP.HCM','https://zkarauto.vn/dich-vu-dong-son-xe-o-to-gia-re-tai-tp-hcm/','Đối chiếu sơn dặm vết nhỏ 500-800k, cản 800k-1,2tr, cửa/cốp 1-1,5tr, capo 1,2-2tr, quây toàn xe 10-15tr');
+INSERT INTO "price_sources" VALUES(16,'Auto HC 579 - Giá sơn ba-đờ-sốc xe ô tô Hà Nội','https://autohc.vn/gia-son-badersoc-xe-o-to-moi-nhat-tai-ha-noi','Đối chiếu cản đủ 3 nấc: dặm 1/2 cản 400-500k, sơn cả cản 600-700k, thay cản mới từ 1,3tr, gò hàn từ 200-350k');
+INSERT INTO "price_sources" VALUES(17,'GlasWeld Âu Lạc - Hàn kính ô tô bị nứt Hà Nội','https://hankinhxeoto.com/han-kinh-o-to-bi-nut-tai-ha-noi-bang-gia-quy-trinh/','Đối chiếu hàn kính theo mức nứt: mắt bò <2,5cm 300-500k, <10cm 500-800k, 10-20cm 800k-1,2tr, >20cm 1,2-1,8tr');
+INSERT INTO "price_sources" VALUES(18,'Thanh Phong Auto - Bảng giá thay thế phụ tùng Suzuki','https://thanhphongauto.com/bang-gia-thay-the-phu-tung-xe-suzuki/','Đối chiếu phụ tùng thay mới: cụm đèn pha 2,8-6tr, đèn hậu 1,8-4tr, capo 4-7tr, cản trước 2,8-5,5tr, cánh cửa 4,5-8tr, kính chắn gió 5-9tr, gương 1,5-2,8tr');
+INSERT INTO "price_sources" VALUES(19,'Sửa Chữa Ô Tô TPHCM - Bảng giá thay đèn pha ô tô tận nơi 2026','https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/','Đối chiếu thay nguyên cụm đèn pha: phổ thông 1,5-3tr, tầm trung 2,5-4,5tr, sang/nhập 4,5-9tr');
+INSERT INTO "price_sources" VALUES(20,'Vietnam CarPro - Sơn xước xe ô tô giá bao nhiêu','https://vietnamcarpro.vn/son-xuoc-xe-o-to-gia-bao-nhieu/','Đối chiếu phụ: dặm vết nhỏ 300-500k, cản từ 800k, cửa/capo 1tr, toàn xe 14tr');
 CREATE TABLE reference_cases (
     ref_id           TEXT PRIMARY KEY,
     insurer          TEXT NOT NULL,
@@ -115,6 +121,10 @@ INSERT INTO "reference_cases" VALUES('REF_19','MIC + OPES','Mercedes-Benz GLC200
 INSERT INTO "reference_cases" VALUES('REF_20','Tasco','VinFast VF 3 (năm sx 2026)','Đầu xe + Đèn pha trái',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm liên hoàn 3 xe, hư góc trước trái (vỡ đèn pha, móp tai xe, hở cản trước). Đề xuất sửa gara Ô tô Điện Thăng Long 7.086.905đ (chưa VAT), bảo hiểm chi trả 100%, chủ xe trả khấu trừ 540.000đ.',7086905,5000000);
 INSERT INTO "reference_cases" VALUES('REF_21','Liberty (đang làm hồ sơ)','Porsche Panamera','Cánh cửa',2,'Mức 2: Móp vừa','Móp lõm sâu + rách sơn mép dưới cửa trước bên phụ và tai xe. Báo giá hãng Prestige Sports Cars 238.250.692đ gồm VAT (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá).',238250692,NULL);
 INSERT INTO "reference_cases" VALUES('REF_22','Không nêu tên','Audi A8 2023','Đầu xe',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm với xe khách, hư góc trước trái (cản, đèn pha, tai xe). Báo giá Audi HCM 428.068.800đ (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá). Ảnh hiện trường, vết hư bị che một phần.',428068800,NULL);
+INSERT INTO "reference_cases" VALUES('REF_23','Chưa rõ (báo giá hãng)','VinFast VF3 (vàng)','Đầu xe',3,'Mức 3: Vỡ/Biến dạng nặng','Vỡ đầu xe góc trước phải, nổ túi khí lái. Báo giá sơ bộ chính hãng VinFast 34.094.405đ gồm VAT (chưa gồm sửa pin dự kiến ~7tr).',34094405,NULL);
+INSERT INTO "reference_cases" VALUES('REF_24','Bên gây tai nạn nộp tiền','Toyota RAV4 Limited','Trần xe / Nóc xe',3,'Mức 3: Vỡ/Biến dạng nặng','Bị xe tải lật đè: trần bẹp, kính chắn gió vỡ nát, cột A cong, capo móp. Báo giá Toyota Hải Phòng 244.599.850đ gồm VAT (2018), bên gây tai nạn đã nộp đủ. Tổng gồm kính/nội thất — chỉ chuẩn mức độ.',244599850,NULL);
+INSERT INTO "reference_cases" VALUES('REF_25','VBI','Kia Quoris','Đầu xe',3,'Mức 3: Vỡ/Biến dạng nặng','Va container nát đầu xe + cửa/hông trước phải. VBI đã chi trả tổn thất toàn bộ 1.479.500.000đ (không phải chi phí sửa từng bộ phận — chỉ chuẩn mức độ).',1479500000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_26','MIC','VinFast VF5 Plus','Toàn bộ xe',3,'Mức 3: Vỡ/Biến dạng nặng','Bị lũ cuốn phủ kín bùn, biến dạng gần hoàn toàn. MIC chấp thuận tổn thất toàn bộ 468.000.000đ (460tr giá trị xe + 8tr cẩu kéo — chỉ chuẩn mức độ).',468000000,NULL);
 CREATE TABLE reference_photos (
     ref_id   TEXT PRIMARY KEY,
     case_ref TEXT NOT NULL REFERENCES reference_cases (ref_id),
@@ -167,8 +177,14 @@ INSERT INTO "reference_photos" VALUES('REF_19','REF_19','ref-19-merc-glc200-tray
 INSERT INTO "reference_photos" VALUES('REF_20','REF_20','ref-20-vf3-dau-xe-den-pha.jpg',1);
 INSERT INTO "reference_photos" VALUES('REF_21','REF_21','ref-21-porsche-panamera-cua.jpg',1);
 INSERT INTO "reference_photos" VALUES('REF_22','REF_22','ref-22-audi-a8-dau-xe.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_23','REF_23','ref-23-vf3-vang-dau-xe.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_23b','REF_23','ref-23b-vf3-vang-dau-xe.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_23c','REF_23','ref-23c-vf3-vang-dau-xe.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_24','REF_24','ref-24-rav4-tran-xe.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_25','REF_25','ref-25-quoris-dau-xe.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_26','REF_26','ref-26-vf5-lu-cuon.jpg',1);
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('price_sources',14);
+INSERT INTO "sqlite_sequence" VALUES('price_sources',20);
 INSERT INTO "sqlite_sequence" VALUES('price_items',33);
 INSERT INTO "sqlite_sequence" VALUES('case_level_anchors',4);
 COMMIT;

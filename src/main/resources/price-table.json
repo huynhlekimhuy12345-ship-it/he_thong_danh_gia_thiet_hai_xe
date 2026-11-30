@@ -409,6 +409,36 @@
       "name": "Mercedes Bình Dương - Chi phí sửa xe ô tô bị móp",
       "url": "https://mercedesbinhduong.vn/bai-viet/chi-phi-sua-xe-o-to-bi-mop/",
       "usedFor": "Đối chiếu giá gò sơn (móp không sơn 300-700k, móp có sơn 800k-1,5tr, gò-sơn cản 1,2-2tr, cửa/hông 1,5-2,5tr)"
+    },
+    {
+      "name": "ZKar Auto - Dịch vụ đồng sơn xe ô tô TP.HCM",
+      "url": "https://zkarauto.vn/dich-vu-dong-son-xe-o-to-gia-re-tai-tp-hcm/",
+      "usedFor": "Đối chiếu sơn dặm vết nhỏ 500-800k, cản 800k-1,2tr, cửa/cốp 1-1,5tr, capo 1,2-2tr, quây toàn xe 10-15tr"
+    },
+    {
+      "name": "Auto HC 579 - Giá sơn ba-đờ-sốc xe ô tô Hà Nội",
+      "url": "https://autohc.vn/gia-son-badersoc-xe-o-to-moi-nhat-tai-ha-noi",
+      "usedFor": "Đối chiếu cản đủ 3 nấc: dặm 1/2 cản 400-500k, sơn cả cản 600-700k, thay cản mới từ 1,3tr, gò hàn từ 200-350k"
+    },
+    {
+      "name": "GlasWeld Âu Lạc - Hàn kính ô tô bị nứt Hà Nội",
+      "url": "https://hankinhxeoto.com/han-kinh-o-to-bi-nut-tai-ha-noi-bang-gia-quy-trinh/",
+      "usedFor": "Đối chiếu hàn kính theo mức nứt: mắt bò <2,5cm 300-500k, <10cm 500-800k, 10-20cm 800k-1,2tr, >20cm 1,2-1,8tr"
+    },
+    {
+      "name": "Thanh Phong Auto - Bảng giá thay thế phụ tùng Suzuki",
+      "url": "https://thanhphongauto.com/bang-gia-thay-the-phu-tung-xe-suzuki/",
+      "usedFor": "Đối chiếu phụ tùng thay mới: cụm đèn pha 2,8-6tr, đèn hậu 1,8-4tr, capo 4-7tr, cản trước 2,8-5,5tr, cánh cửa 4,5-8tr, kính chắn gió 5-9tr, gương 1,5-2,8tr"
+    },
+    {
+      "name": "Sửa Chữa Ô Tô TPHCM - Bảng giá thay đèn pha ô tô tận nơi 2026",
+      "url": "https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/",
+      "usedFor": "Đối chiếu thay nguyên cụm đèn pha: phổ thông 1,5-3tr, tầm trung 2,5-4,5tr, sang/nhập 4,5-9tr"
+    },
+    {
+      "name": "Vietnam CarPro - Sơn xước xe ô tô giá bao nhiêu",
+      "url": "https://vietnamcarpro.vn/son-xuoc-xe-o-to-gia-bao-nhieu/",
+      "usedFor": "Đối chiếu phụ: dặm vết nhỏ 300-500k, cản từ 800k, cửa/capo 1tr, toàn xe 14tr"
     }
   ],
   "updated": "2026-11-30",
