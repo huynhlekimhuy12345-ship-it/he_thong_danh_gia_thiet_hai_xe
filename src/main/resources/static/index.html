@@ -102,6 +102,7 @@
   /* Che do chinh sua bao cao: o nhap gon trong bang */
   .edit-table input,.edit-table select{padding:8px 10px;font-size:13px;border-radius:9px}
   .edit-table td{padding:8px 6px}
+  .ed-hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45;min-width:150px}
   /* Form in danh gia: chi hien khi in */
   #printForm{display:none}
   @media print{
@@ -619,13 +620,13 @@ function startEditClaim(id, btn){
     + '<td><input class="ed-part" value="'+esc(d.partName||'')+'"></td>'
     + '<td><input class="ed-cond" value="'+esc(d.observedCondition||'')+'"></td>'
     + '<td><select class="ed-sev">'+sevOpts(d.severityLevel||2)+'</select></td>'
-    + '<td><input class="ed-price" type="number" min="0" value="'+(d.estimatedCostVnd||0)+'"></td>'
+    + '<td><input class="ed-price" type="number" min="0" value="'+(d.estimatedCostVnd||0)+'"><div class="ed-hint"></div></td>'
     + '<td><input type="hidden" class="ed-ref" value="'+esc(d.matchedReferenceId||'')+'">'
     + '<input type="hidden" class="ed-note" value="'+esc(d.referenceComparisonNote||'')+'">'
     + '<input type="hidden" class="ed-conf" value="'+(d.confidenceScore||0)+'">'
     + '<button class="btn danger" style="padding:7px 11px;font-size:12px" onclick="this.closest(\'tr\').remove();recalcEditTotal()">Xóa</button></td></tr>').join('');
   card.innerHTML = '<h2>✏️ Chỉnh sửa báo cáo — '+r.claimId+'</h2>'
-    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại.</p>'
+    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại. Đổi <b>mức độ</b> hoặc <b>bộ phận</b> thì giá tự gợi ý theo bảng giá (lấy nấc giữa) — vẫn gõ lại theo ý mình được.</p>'
     + '<table class="edit-table"><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Chi phí (VND)</th><th></th></tr></thead><tbody id="editRows">'+rows+'</tbody></table>'
     + '<div style="margin-top:12px"><button class="btn ghost" onclick="addEditRow()">➕ Thêm vết</button></div>'
     + '<div style="margin-top:14px;border-top:1px solid var(--card-border);padding-top:12px">'
@@ -637,6 +638,7 @@ function startEditClaim(id, btn){
     + '<button class="btn ghost" onclick="cancelEditClaim(\''+id+'\')">Hủy</button></div>'
     + '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   card.querySelectorAll('.ed-price').forEach(i=>i.addEventListener('input', recalcEditTotal));
+  card.querySelectorAll('.ed-sev, .ed-part').forEach(i=>i.addEventListener('change', e=>suggestTablePrice(e.target.closest('tr'))));
   recalcEditTotal();
   card.scrollIntoView({behavior:'smooth'});
 }
@@ -646,11 +648,34 @@ function addEditRow(){
   tr.innerHTML = '<td><input class="ed-part" placeholder="VD: Cản sau"></td>'
     + '<td><input class="ed-cond" placeholder="Mô tả tình trạng"></td>'
     + '<td><select class="ed-sev"><option value="1">Mức 1</option><option value="2" selected>Mức 2</option><option value="3">Mức 3</option></select></td>'
-    + '<td><input class="ed-price" type="number" min="0" value="0"></td>'
+    + '<td><input class="ed-price" type="number" min="0" value="0"><div class="ed-hint"></div></td>'
     + '<td><input type="hidden" class="ed-ref" value=""><input type="hidden" class="ed-note" value=""><input type="hidden" class="ed-conf" value="0">'
     + '<button class="btn danger" style="padding:7px 11px;font-size:12px" onclick="this.closest(\'tr\').remove();recalcEditTotal()">Xóa</button></td>';
   tb.appendChild(tr);
   tr.querySelector('.ed-price').addEventListener('input', recalcEditTotal);
+  tr.querySelector('.ed-sev').addEventListener('change', ()=>suggestTablePrice(tr));
+  tr.querySelector('.ed-part').addEventListener('change', ()=>suggestTablePrice(tr));
+  recalcEditTotal();
+}
+// Doi muc do / bo phan -> gia tu goi y theo bang gia tham chieu (backend tra
+// 3 nac min/giua/max, khong goi AI nen hien ngay). Gia dien san nac giua,
+// giam dinh vien van go lai theo y minh duoc.
+async function suggestTablePrice(tr){
+  if(!tr) return;
+  const part = tr.querySelector('.ed-part').value.trim();
+  const sev = tr.querySelector('.ed-sev').value;
+  const priceInput = tr.querySelector('.ed-price');
+  const hint = tr.querySelector('.ed-hint');
+  if(!part){ if(hint) hint.textContent = ''; return; }
+  try{
+    const s = await api('/api/prices/suggest?partName=' + encodeURIComponent(part) + '&severityLevel=' + encodeURIComponent(sev));
+    if(s.found){
+      priceInput.value = s.midVnd;
+      if(hint) hint.textContent = 'Bảng giá: ' + fmt(s.minVnd) + ' – ' + fmt(s.maxVnd) + ' (đang lấy nấc giữa, sửa tay được)';
+    }else{
+      if(hint) hint.textContent = 'Bộ phận này chưa có trong bảng giá — nhập giá tay.';
+    }
+  }catch(e){ if(hint) hint.textContent = ''; }
   recalcEditTotal();
 }
 function recalcEditTotal(){

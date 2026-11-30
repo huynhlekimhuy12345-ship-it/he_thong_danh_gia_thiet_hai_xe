@@ -201,6 +201,7 @@ sẽ vào thẳng kho chính thức, không cần bổ sung tay. 14 case MoMo (R
 | DELETE | `/api/vehicles/{id}` | Xóa hồ sơ xe + ảnh gốc của xe (lịch sử thẩm định vẫn giữ) |
 | POST | `/api/assessments` | Gửi hồ sơ thẩm định (multipart: `licensePlate`, `customerPhone`, `vehicleType`, `photos[]`, `customerNote` không bắt buộc) |
 | PUT | `/api/assessments/{id}/damages` | Giám định viên chỉnh sửa các vết/gia sau khi AI ra báo cáo (tính lại tổng, đánh dấu sửa tay) |
+| GET | `/api/prices/suggest?partName=&severityLevel=` | Gợi ý giá theo bảng giá (3 nấc min/giữa/max) cho màn hình chỉnh sửa báo cáo — đổi mức độ/bộ phận là giá tự gợi ý nấc giữa, vẫn sửa tay được |
 | POST | `/api/assessments/{id}/save-to-library` | Lưu hồ sơ đã thẩm định vào kho mẫu (mỗi vết → 1 ảnh mẫu) |
 | GET | `/api/assessments` | Lịch sử thẩm định |
 | GET | `/api/assessments/plate/{plate}` | Lịch sử theo biển số |

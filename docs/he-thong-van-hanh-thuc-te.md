@@ -273,6 +273,15 @@ không trộn với nội dung đã xác minh.
   Nguồn: code: `AssessmentController.java` (`updateDamages`);
   `ClaimAssessmentService.java` (hàm `updateDamages`); `index.html`
   (`startEditClaim`, `printClaimForm`, CSS `@media print`).
+- **Gợi ý giá khi chỉnh sửa** (thêm ngày 30/11/2026): trong chế độ chỉnh sửa
+  báo cáo, đổi **mức độ** hoặc **bộ phận** của 1 vết thì giá tự gợi ý theo
+  bảng giá tham chiếu (`GET /api/prices/suggest` → 3 nấc min/giữa/max của
+  bộ phận × mức độ; ô giá điền sẵn nấc giữa, dòng gợi ý hiện khoảng
+  min–max). Gợi ý tra thẳng bảng giá ở backend nên hiện ngay, không gọi AI;
+  giám định viên vẫn gõ lại giá theo ý mình được. Bộ phận chưa có trong bảng
+  giá thì báo rõ và giữ nguyên giá đang gõ.
+  Nguồn: code: `PriceController.java`; `PriceTableService.java` (hàm
+  `anchorsFor`); `index.html` (hàm `suggestTablePrice`).
 - **Màn hình chờ**: mọi lần AI chạy (quét ảnh gốc lúc đăng ký, thẩm định, gợi
   ý giá) đều hiện màn hình chờ "AI cần vài phút để xử lý thông tin, mong quý
   khách quay lại sau."
