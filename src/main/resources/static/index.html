@@ -91,6 +91,36 @@
   #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#101b31;border:1px solid var(--card-border);padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   .muted{color:var(--muted);font-size:13px}
+  .disclaimer{color:var(--muted);font-size:12.5px;font-style:italic;margin:8px 0 2px}
+  /* Man hinh cho moi lan AI chay (quet anh goc / tham dinh / goi y gia) */
+  .ai-waiting{position:fixed;inset:0;background:rgba(3,7,16,.82);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+  .ai-waiting.show{display:flex}
+  .ai-waiting .box{background:#0d1830;border:1px solid var(--card-border);border-radius:20px;padding:38px 34px;text-align:center;max-width:440px;width:100%}
+  .ai-waiting .big-spin{width:58px;height:58px;border:6px solid rgba(16,185,129,.22);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 20px}
+  .ai-waiting h3{font-family:Sora,sans-serif;font-size:18px;margin-bottom:10px}
+  .ai-waiting p{color:var(--muted);font-size:14px;line-height:1.65}
+  /* Che do chinh sua bao cao: o nhap gon trong bang */
+  .edit-table input,.edit-table select{padding:8px 10px;font-size:13px;border-radius:9px}
+  .edit-table td{padding:8px 6px}
+  /* Form in danh gia: chi hien khi in */
+  #printForm{display:none}
+  @media print{
+    body{background:#fff!important}
+    body>*:not(#printForm){display:none!important}
+    #printForm{display:block;color:#000;font-family:Inter,system-ui,sans-serif;padding:10px}
+    #printForm h1{font-size:20px;text-align:center;margin-bottom:2px;color:#000}
+    #printForm .pf-sub{text-align:center;color:#444;font-size:12.5px;margin-bottom:16px}
+    #printForm table{width:100%;border-collapse:collapse;font-size:12.5px;margin:12px 0}
+    #printForm th,#printForm td{border:1px solid #999;padding:7px 8px;text-align:left;color:#000}
+    #printForm th{background:#eee}
+    #printForm .pf-info{font-size:13px;line-height:1.8}
+    #printForm .pf-total{font-size:14px;line-height:1.9;text-align:right}
+    #printForm .pf-total b{font-size:16px}
+    #printForm .pf-note{font-size:11.5px;font-style:italic;color:#333;margin-top:14px}
+    #printForm .pf-sign{display:flex;justify-content:space-between;margin-top:44px;font-size:13px;text-align:center}
+    #printForm .pf-sign div{width:45%}
+    #printForm .pf-sign .line{border-top:1px solid #000;margin-top:56px;padding-top:6px}
+  }
 </style>
 </head>
 <body>
@@ -199,7 +229,7 @@
   <section class="panel active" id="panel-vehicle">
     <div class="card">
       <h2>Mua bảo hiểm — Đăng ký hồ sơ xe gốc</h2>
-      <p class="hint">Bước đầu tiên khi mua bảo hiểm: ghi đầy đủ thông tin chủ xe + xe, và chụp ảnh toàn bộ xe lúc còn nguyên vẹn (ảnh gốc). Sau này xe bị hư hại, AI sẽ đối chiếu ảnh mới với ảnh gốc này để loại vết cũ và xác minh đúng xe.</p>
+      <p class="hint">Bước đầu tiên khi mua bảo hiểm: ghi đầy đủ thông tin chủ xe + xe, và chụp ảnh toàn bộ xe lúc còn nguyên vẹn (ảnh gốc). Khi bấm lưu, <b>AI sẽ quét ảnh gốc</b>: biển số trong ảnh phải khớp biển số đã nhập, các ảnh phải cùng 1 xe và khớp thông tin đã khai — sai là từ chối đăng ký. AI cũng ghi lại các lỗi nhỏ có sẵn trên xe; sau này xe hư hại, AI đối chiếu với tình trạng ban đầu này và chỉ tính tiền phần hư mới phát sinh.</p>
       <div class="grid2">
         <div><label>Tên chủ xe *</label><input id="v-owner" placeholder="VD: Nguyễn Văn A"><div class="field-err" id="err-v-owner"></div></div>
         <div><label>Ngày sinh chủ xe *</label><input id="v-dob" type="text" inputmode="numeric" placeholder="dd/mm/yyyy — VD: 15/05/1990"><div class="field-err" id="err-v-dob"></div></div>
@@ -227,6 +257,7 @@
         <div><b>☐</b> Biển số / VIN · Cốp xe · (khuyến nghị) cận cảnh các vết xước cũ nếu có</div>
       </div>
       <div style="margin-top:16px"><button class="btn" id="btnRegister">💾 Lưu hồ sơ xe</button></div>
+      <div id="registerResult" style="margin-top:14px"></div>
     </div>
     <div class="card">
       <h2>Xe đã đăng ký</h2>
@@ -291,8 +322,8 @@
       <h2>Hướng dẫn nhanh</h2>
       <p class="hint" style="line-height:1.8">
         1️⃣ Vào tab <b>Cài đặt</b> nhập Gemini API key.<br>
-        2️⃣ Khi mua bảo hiểm, vào tab <b>Mua bảo hiểm</b>: ghi đầy đủ thông tin chủ xe + xe, chụp ảnh toàn bộ xe lúc còn nguyên vẹn.<br>
-        3️⃣ Khi xe bị hư hại, vào tab <b>Thẩm định</b>: nhập biển số + SĐT + loại xe đã đăng ký, bấm "Tìm xe của tôi", xác nhận đúng xe gốc, rồi mới chụp ảnh hư hại và gửi.<br>
+        2️⃣ Khi mua bảo hiểm, vào tab <b>Mua bảo hiểm</b>: ghi đầy đủ thông tin chủ xe + xe, chụp ảnh toàn bộ xe lúc còn nguyên vẹn — AI quét ảnh gốc (biển số phải khớp, cùng 1 xe) và ghi lại lỗi có sẵn.<br>
+        3️⃣ Khi xe bị hư hại, vào tab <b>Thẩm định</b>: nhập biển số + SĐT + loại xe đã đăng ký, bấm "Tìm xe của tôi", xác nhận đúng xe gốc, rồi mới chụp ảnh hư hại và gửi. AI ra báo cáo xong, giám định viên có thể <b>chỉnh sửa</b> từng vết rồi <b>in form đánh giá</b>.<br>
         4️⃣ Muốn xem tình trạng bồi thường: vào tab <b>Tra cứu bồi thường</b>, nhập biển số + loại xe + SĐT.<br>
         5️⃣ AI sẽ phản biện nếu ảnh mờ, không phải xe, thiếu góc hoặc sai xe — bổ sung ảnh theo yêu cầu rồi gửi lại.<br>
         6️⃣ Kết quả chỉ là <b>mức đề xuất</b> — giám định viên chốt cuối cùng, nhất là khi có cảnh báo kiểm tra trực tiếp.
@@ -302,6 +333,18 @@
 </div>
 
 <div id="toast"></div>
+
+<!-- Man hinh cho: hien moi lan AI chay (quet anh goc / tham dinh / goi y gia) -->
+<div class="ai-waiting" id="aiWaiting">
+  <div class="box">
+    <div class="big-spin"></div>
+    <h3 id="aiWaitingTitle">AI đang xử lý…</h3>
+    <p>AI cần vài phút để xử lý thông tin, mong quý khách quay lại sau.<br>Vui lòng không tắt trang trong lúc chờ.</p>
+  </div>
+</div>
+
+<!-- Form danh gia de in (chi hien khi in) -->
+<div id="printForm"></div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -319,6 +362,13 @@ async function api(path, opts={}){
   if(!res.ok) throw new Error(data.error || ('Lỗi HTTP ' + res.status));
   return data;
 }
+
+// ---------- Man hinh cho: hien moi lan AI chay (quet anh goc / tham dinh / goi y gia) ----------
+function showAiWaiting(title){
+  $('#aiWaitingTitle').textContent = title || 'AI đang xử lý…';
+  $('#aiWaiting').classList.add('show');
+}
+function hideAiWaiting(){ $('#aiWaiting').classList.remove('show'); }
 
 // ---------- Che thong tin nhay cam khi hien thi ----------
 // Bien so: giu 3 ky tu dau + 2 ky tu cuoi (51H12345 -> 51H***45). SDT: giu 3 so dau + 2 so cuoi.
@@ -432,6 +482,10 @@ $('#btnFindVehicle').addEventListener('click', async ()=>{
     let html = '<div class="card" style="margin:0"><div class="banner ok"><b>✅ Tìm thấy xe của bạn — hãy xác nhận đúng xe trước khi chụp ảnh hư hại.</b></div>'
       + '<p style="margin:12px 0 4px"><b>'+(v.ownerName||'—')+'</b> (sinh: '+(v.ownerDateOfBirth||'—')+') · Biển số: <b>'+maskPlate(v.licensePlate)+'</b> · '+v.vehicleType+' '+(v.brand||'')+' '+(v.model||'')+' '+(v.year||'')
       + '<br>Màu: '+v.color+' · SĐT: '+maskPhone(v.customerPhone)+' · Đăng ký ngày: '+(v.registeredAt?new Date(v.registeredAt).toLocaleDateString('vi-VN'):'—')+'</p>';
+    if(v.baselineDefects && v.baselineDefects.length){
+      html += '<p style="font-size:13.5px;line-height:1.65;margin:8px 0">📌 <b>Lỗi có sẵn lúc mua bảo hiểm</b> (AI đã ghi nhận khi quét ảnh gốc — các lỗi này sẽ không tính tiền khi thẩm định):</p><ul style="margin:0 0 8px 18px;font-size:13.5px;line-height:1.65">'
+        + v.baselineDefects.map(d=>'<li>'+esc(d.partName)+': '+esc(d.description||'')+'</li>').join('') + '</ul>';
+    }
     if(v.baselinePhotoUrls && v.baselinePhotoUrls.length){
       html += '<p class="hint">Ảnh gốc lúc mua bảo hiểm ('+v.baselinePhotoUrls.length+' ảnh):</p><div class="thumbs">'
         + v.baselinePhotoUrls.map(u=>'<img src="'+u+'" style="width:120px;height:90px;object-fit:cover;border-radius:8px">').join('') + '</div>';
@@ -471,6 +525,7 @@ $('#btnAssess').addEventListener('click', async ()=>{
   const btn = $('#btnAssess');
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> AI đang thẩm định…';
   $('#result').innerHTML = '';
+  showAiWaiting('AI đang thẩm định thiệt hại…');
   try{
     const fd = new FormData();
     fd.append('licensePlate', plate); fd.append('customerPhone', phone); fd.append('vehicleType', vtype);
@@ -481,17 +536,21 @@ $('#btnAssess').addEventListener('click', async ()=>{
   }catch(e){
     $('#result').innerHTML = '<div class="banner bad"><b>Không gửi được hồ sơ.</b><br>' + e.message + '</div>';
   }finally{
+    hideAiWaiting();
     btn.disabled = false; btn.textContent = '🚀 Gửi thẩm định bằng AI';
   }
 });
 
 function renderResult(r, target){
   const box = target || $('#result');
+  window._claims = window._claims || {};
+  window._claims[r.id] = r;
   const v = r.validationStatus;
   let bannerCls = 'ok', bannerTitle = '✅ Ảnh hợp lệ — AI đã thẩm định xong.';
   if(v === 'NEEDS_MORE_INFO'){ bannerCls='warn'; bannerTitle='⚠️ Cần bổ sung thêm ảnh / thông tin.'; }
   if(v === 'REJECTED'){ bannerCls='bad'; bannerTitle='⛔ Hồ sơ bị từ chối.'; }
-  let html = '<div class="card"><div class="banner '+bannerCls+'"><b>'+bannerTitle+'</b><br><span class="muted">Mã hồ sơ: '+r.claimId+' · Chủ xe: '+(r.ownerName||'—')+' · Biển số: '+maskPlate(r.licensePlate)+'</span>';
+  let html = '<div class="card"><div class="banner '+bannerCls+'"><b>'+bannerTitle+'</b><br><span class="muted">Mã hồ sơ: '+r.claimId+' · Chủ xe: '+(r.ownerName||'—')+' · Biển số: '+maskPlate(r.licensePlate)+'</span>'
+    + (r.manuallyEdited?' <span class="pill warn">✏️ Đã chỉnh sửa thủ công</span>':'');
   if(r.validationIssues && r.validationIssues.length){
     html += '<ul>' + r.validationIssues.map(i=>'<li>'+i+'</li>').join('') + '</ul>';
   }
@@ -510,6 +569,7 @@ function renderResult(r, target){
       + '<br><span class="muted">'+(id.reason||'')+'</span></p>';
   }
   if(r.assessmentSummary) html += '<p style="font-size:14.5px;line-height:1.7;margin:12px 0">'+r.assessmentSummary+'</p>';
+  html += '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   if(r.consensusNote) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#34d399">🔁 '+esc(r.consensusNote)+'</p>';
   if(r.customerNote) html += '<p style="font-size:14px;line-height:1.7;margin:12px 0">📝 <b>Mô tả của khách:</b> '+esc(r.customerNote)+'</p>';
 
@@ -533,11 +593,121 @@ function renderResult(r, target){
     html += '<div class="banner warn" style="margin-top:14px"><b>👨‍🔧 Cần giám định viên kiểm tra trực tiếp.</b><br>' + (r.humanReviewReason||'') + '</div>';
   }
   if(r.damages && r.damages.length){
-    html += '<div style="margin-top:14px"><button class="btn" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu hồ sơ này vào kho mẫu</button> <span class="muted">Lưu từng vết hư hại + ảnh + thông tin xe vào kho để AI đối chiếu vụ sau.</span></div>';
+    html += '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">'
+      + '<button class="btn" onclick="startEditClaim(\''+r.id+'\', this)">✏️ Chỉnh sửa báo cáo</button>'
+      + '<button class="btn ghost" onclick="printClaimForm(\''+r.id+'\')">🖨️ In form đánh giá</button>'
+      + '<button class="btn ghost" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button></div>'
+      + '<p class="muted" style="margin-top:8px">Giám định viên kiểm tra lại từng vết, chỉnh sửa nếu cần, rồi in form đánh giá. Lưu vào kho mẫu để AI đối chiếu vụ sau.</p>';
   }
   html += '</div>';
   box.innerHTML = html;
   if(!target) box.scrollIntoView({behavior:'smooth'});
+}
+
+// ---------- Chinh sua bao cao + in form danh gia ----------
+// Sau khi AI ra bao cao, giam dinh vien sua tung vet (bo phan, tinh trang, muc do, gia),
+// them/xoa vet, tong tu tinh lai; bam Luu de cap nhat ho so roi moi in form danh gia.
+function startEditClaim(id, btn){
+  const r = (window._claims||{})[id];
+  if(!r) return;
+  const card = btn.closest('.card');
+  const box = card ? card.parentElement : $('#result');
+  window._editBox = box;
+  window._editDeductible = r.deductibleVnd||0;
+  const sevOpts = sel => [1,2,3].map(n=>'<option value="'+n+'"'+(n===sel?' selected':'')+'>Mức '+n+'</option>').join('');
+  const rows = (r.damages||[]).map(d=>'<tr>'
+    + '<td><input class="ed-part" value="'+esc(d.partName||'')+'"></td>'
+    + '<td><input class="ed-cond" value="'+esc(d.observedCondition||'')+'"></td>'
+    + '<td><select class="ed-sev">'+sevOpts(d.severityLevel||2)+'</select></td>'
+    + '<td><input class="ed-price" type="number" min="0" value="'+(d.estimatedCostVnd||0)+'"></td>'
+    + '<td><input type="hidden" class="ed-ref" value="'+esc(d.matchedReferenceId||'')+'">'
+    + '<input type="hidden" class="ed-note" value="'+esc(d.referenceComparisonNote||'')+'">'
+    + '<input type="hidden" class="ed-conf" value="'+(d.confidenceScore||0)+'">'
+    + '<button class="btn danger" style="padding:7px 11px;font-size:12px" onclick="this.closest(\'tr\').remove();recalcEditTotal()">Xóa</button></td></tr>').join('');
+  card.innerHTML = '<h2>✏️ Chỉnh sửa báo cáo — '+r.claimId+'</h2>'
+    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại.</p>'
+    + '<table class="edit-table"><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Chi phí (VND)</th><th></th></tr></thead><tbody id="editRows">'+rows+'</tbody></table>'
+    + '<div style="margin-top:12px"><button class="btn ghost" onclick="addEditRow()">➕ Thêm vết</button></div>'
+    + '<div style="margin-top:14px;border-top:1px solid var(--card-border);padding-top:12px">'
+    + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại</span><b id="editTotal">—</b></div>'
+    + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><span>Trừ mức miễn thường</span><b>− '+fmt(r.deductibleVnd||0)+'</b></div>'
+    + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><span>Bồi thường thực nhận</span><b id="editNet" style="color:var(--accent)">—</b></div></div>'
+    + '<div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap">'
+    + '<button class="btn" onclick="saveEditClaim(\''+id+'\')">💾 Lưu chỉnh sửa</button>'
+    + '<button class="btn ghost" onclick="cancelEditClaim(\''+id+'\')">Hủy</button></div>'
+    + '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
+  card.querySelectorAll('.ed-price').forEach(i=>i.addEventListener('input', recalcEditTotal));
+  recalcEditTotal();
+  card.scrollIntoView({behavior:'smooth'});
+}
+function addEditRow(){
+  const tb = $('#editRows'); if(!tb) return;
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td><input class="ed-part" placeholder="VD: Cản sau"></td>'
+    + '<td><input class="ed-cond" placeholder="Mô tả tình trạng"></td>'
+    + '<td><select class="ed-sev"><option value="1">Mức 1</option><option value="2" selected>Mức 2</option><option value="3">Mức 3</option></select></td>'
+    + '<td><input class="ed-price" type="number" min="0" value="0"></td>'
+    + '<td><input type="hidden" class="ed-ref" value=""><input type="hidden" class="ed-note" value=""><input type="hidden" class="ed-conf" value="0">'
+    + '<button class="btn danger" style="padding:7px 11px;font-size:12px" onclick="this.closest(\'tr\').remove();recalcEditTotal()">Xóa</button></td>';
+  tb.appendChild(tr);
+  tr.querySelector('.ed-price').addEventListener('input', recalcEditTotal);
+  recalcEditTotal();
+}
+function recalcEditTotal(){
+  let total = 0;
+  document.querySelectorAll('#editRows .ed-price').forEach(i=>{ total += parseInt(i.value)||0; });
+  const t = $('#editTotal'); if(t) t.textContent = fmt(total);
+  const n = $('#editNet'); if(n) n.textContent = fmt(Math.max(0, total - (window._editDeductible||0)));
+}
+async function saveEditClaim(id){
+  const damages = [];
+  document.querySelectorAll('#editRows tr').forEach(tr=>{
+    const part = tr.querySelector('.ed-part').value.trim();
+    if(!part) return;
+    damages.push({
+      partName: part,
+      observedCondition: tr.querySelector('.ed-cond').value.trim(),
+      severityLevel: parseInt(tr.querySelector('.ed-sev').value)||2,
+      estimatedCostVnd: parseInt(tr.querySelector('.ed-price').value)||0,
+      matchedReferenceId: tr.querySelector('.ed-ref').value || null,
+      referenceComparisonNote: tr.querySelector('.ed-note').value,
+      confidenceScore: parseFloat(tr.querySelector('.ed-conf').value)||0
+    });
+  });
+  try{
+    const updated = await api('/api/assessments/'+id+'/damages', {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({damages})});
+    toast('Đã lưu chỉnh sửa. Giờ có thể in form đánh giá.');
+    renderResult(updated, window._editBox);
+    loadHistory();
+  }catch(e){ toast('Lỗi: ' + e.message); }
+}
+function cancelEditClaim(id){
+  const r = (window._claims||{})[id];
+  if(r) renderResult(r, window._editBox);
+}
+
+// In form danh gia: dung form trang den (thong tin xe + bang vet + tong tien + cho ky)
+// roi mo hop thoai in cua trinh duyet (in giay hoac luu PDF).
+async function printClaimForm(id){
+  const r = (window._claims||{})[id];
+  if(!r) return;
+  let veh = null;
+  try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate)); }catch(e){}
+  const sevLabel = n => n===1?'Mức 1: Xước nhẹ':n===3?'Mức 3: Vỡ/Biến dạng nặng':'Mức 2: Móp vừa';
+  const rows = (r.damages||[]).map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.partName)+'</td><td>'+esc(d.observedCondition||'')+'</td><td>'+sevLabel(d.severityLevel)+'</td><td style="text-align:right">'+fmt(d.estimatedCostVnd)+'</td></tr>').join('');
+  $('#printForm').innerHTML = '<h1>FORM ĐÁNH GIÁ THIỆT HẠI XE</h1>'
+    + '<div class="pf-sub">AI Motor Claim Assessor · Hệ thống thẩm định thiệt hại xe bằng AI</div>'
+    + '<div class="pf-info">'
+    + 'Mã hồ sơ: <b>'+r.claimId+'</b> · Ngày thẩm định: '+(r.createdAt?new Date(r.createdAt).toLocaleDateString('vi-VN'):'—')+'<br>'
+    + 'Chủ xe: <b>'+(r.ownerName||'—')+'</b> · Biển số: <b>'+maskPlate(r.licensePlate)+'</b><br>'
+    + 'Xe: '+(veh?((veh.vehicleType||'')+' '+(veh.brand||'')+' '+(veh.model||'')+' '+(veh.year||'')+' · Màu: '+(veh.color||'—')):'—')
+    + (r.manuallyEdited?'<br><i>Hồ sơ đã được giám định viên chỉnh sửa thủ công sau khi AI đánh giá.</i>':'')
+    + '</div>'
+    + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + '<div class="pf-total">Tổng thiệt hại ước tính: <b>'+fmt(r.totalCompensationVnd)+'</b><br>Trừ mức miễn thường: <b>− '+fmt(r.deductibleVnd||0)+'</b><br>BỒI THƯỜNG THỰC NHẬN (ĐỀ XUẤT): <b>'+fmt(r.netCompensationVnd||0)+'</b></div>'
+    + '<p class="pf-note">Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao. Kết quả do AI đề xuất, giám định viên chốt cuối cùng.</p>'
+    + '<div class="pf-sign"><div>Khách hàng<div class="line">(Ký, ghi rõ họ tên)</div></div><div>Giám định viên<div class="line">(Ký, ghi rõ họ tên)</div></div></div>';
+  window.print();
 }
 
 // ---------- Chi tiet ho so ----------
@@ -563,7 +733,7 @@ async function loadHistory(){
     const box = $('#history');
     if(!list.length){ box.innerHTML = '<span class="muted">Chưa có hồ sơ nào.</span>'; return; }
     box.innerHTML = '<table><thead><tr><th>Mã hồ sơ</th><th>Chủ xe</th><th>Biển số</th><th>Trạng thái</th><th>Bồi thường thực nhận</th><th>Giám định viên</th><th>Kho mẫu</th></tr></thead><tbody>'
-      + list.slice(0,20).map(r=>'<tr><td><span class="claim-link" title="Bấm để xem chi tiết" onclick="showClaimDetail(\''+r.claimId+'\')">'+r.claimId+'</span></td><td>'+(r.ownerName||'—')+'</td><td>'+maskPlate(r.licensePlate)+'</td><td>'
+      + list.slice(0,20).map(r=>'<tr><td><span class="claim-link" title="Bấm để xem chi tiết" onclick="showClaimDetail(\''+r.claimId+'\')">'+r.claimId+'</span>'+(r.manuallyEdited?' <span class="pill warn" title="Đã chỉnh sửa thủ công">✏️ Sửa tay</span>':'')+'</td><td>'+(r.ownerName||'—')+'</td><td>'+maskPlate(r.licensePlate)+'</td><td>'
         + (r.validationStatus==='OK'?'<span class="pill ok">OK</span>':r.validationStatus==='NEEDS_MORE_INFO'?'<span class="pill warn">Cần bổ sung</span>':'<span class="pill bad">Từ chối</span>')
         + '</td><td class="money">'+fmt((r.netCompensationVnd!=null&&r.netCompensationVnd!==undefined)?r.netCompensationVnd:(r.totalCompensationVnd||0))+'</td><td>'
         + (r.requiresHumanReview?'<span class="pill warn">Cần kiểm tra</span>':'<span class="muted">Không cần</span>')+'</td><td>'
@@ -749,17 +919,33 @@ $('#btnRegister').addEventListener('click', async ()=>{
   fd.append('year', String(year));
   fd.append('color', color);
   for(const f of baselineFiles) fd.append('baselinePhotos', f);
+  showAiWaiting('AI đang quét ảnh gốc…');
   try{
-    await api('/api/vehicles', {method:'POST', body:fd});
+    const saved = await api('/api/vehicles', {method:'POST', body:fd});
     toast('Đã lưu hồ sơ xe.'); loadVehicles();
+    // Hien ket qua quet anh goc: bien so khop + loi co san da ghi nhan (neu co).
+    const defects = saved.baselineDefects || [];
+    let html = '<div class="banner ok"><b>✅ AI đã quét ảnh gốc: biển số khớp, cùng 1 xe, khớp thông tin đã khai.</b>';
+    if(defects.length){
+      html += '<br>Đã ghi nhận <b>'+defects.length+' lỗi có sẵn</b> (lúc thẩm định sẽ không tính tiền các lỗi này):<ul>'
+        + defects.map(d=>'<li>'+esc(d.partName)+': '+esc(d.description||'')+'</li>').join('') + '</ul>';
+    } else {
+      html += '<br>Không phát hiện lỗi có sẵn trên xe.';
+    }
+    if(saved.baselineScanNote) html += '<br><span class="muted">Nhận xét của AI: '+esc(saved.baselineScanNote)+'</span>';
+    html += '</div>';
+    $('#registerResult').innerHTML = html;
     resetRegisterForm();
   }catch(e){
-    // Loi server cung gan dung o: bien so trung -> o bien so, ngay sinh -> o ngay sinh...
+    // Loi server cung gan dung o: bien so trung/sai -> o bien so, ngay sinh -> o ngay sinh...
     const m = e.message || '';
     if(/đã có hồ sơ/i.test(m)) setFieldErr('v-plate','Biển số này đã có hồ sơ. Dùng biển số khác hoặc cập nhật hồ sơ cũ.');
+    else if(/biển số/i.test(m)) setFieldErr('v-plate', m);
     else if(/ngày sinh/i.test(m)) setFieldErr('v-dob', m);
     else if(/tên chủ xe/i.test(m)) setFieldErr('v-owner', m);
     else toast('Lỗi: ' + m);
+  }finally{
+    hideAiWaiting();
   }
 });
 async function loadVehicles(){
@@ -768,9 +954,39 @@ async function loadVehicles(){
     const box = $('#vehicleList');
     if(!list.length){ box.innerHTML = '<span class="muted">Chưa có xe nào.</span>'; return; }
     box.innerHTML = list.map(v=>'<div class="veh" style="padding:10px 0;border-bottom:1px solid var(--card-border)"><b>'+(v.ownerName||'—')+'</b> (sinh: '+fmtDate(v.ownerDateOfBirth)+') · <b>'+maskPlate(v.licensePlate)+'</b> · '+v.vehicleType+' '+(v.brand||'')+' '+(v.model||'')+' '+(v.year||'')
-      +' · Màu: '+v.color+' · SĐT: '+maskPhone(v.customerPhone)+' · Ảnh gốc: '+(v.baselinePhotoPaths||[]).length+' ảnh</div>').join('');
+      +' · Màu: '+v.color+' · SĐT: '+maskPhone(v.customerPhone)+' · Ảnh gốc: '+(v.baselinePhotoPaths||[]).length+' ảnh'
+      + ' · Lỗi có sẵn: '+((v.baselineDefects||[]).length)
+      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px;margin-left:8px" onclick="showConditionHistory(\''+v.id+'\', \''+esc(v.ownerName||'')+'\', \''+maskPlate(v.licensePlate)+'\')">📋 Lịch sử tình trạng</button></div>').join('');
   }catch(e){ $('#vehicleList').innerHTML = '<span class="muted">Không tải được: '+e.message+'</span>'; }
 }
+
+// ---------- Lich su tinh trang xe ----------
+// Moi moc AI quet anh (dang ky luc mua bao hiem, tham dinh thiet hai) + cac lan
+// giam dinh vien sua tay deu duoc ghi lai de doi chieu tinh trang theo thoi gian.
+async function showConditionHistory(vehicleId, ownerName, maskedPlate){
+  const modal = $('#conditionModal'), box = $('#conditionDetail');
+  box.innerHTML = '<span class="muted">Đang tải lịch sử tình trạng…</span>';
+  modal.style.display = 'flex';
+  try{
+    const list = await api('/api/vehicles/by-id/' + encodeURIComponent(vehicleId) + '/condition-history');
+    const srcLabel = s => s==='REGISTRATION'?'<span class="pill ok">Đăng ký mua bảo hiểm</span>':s==='MANUAL_EDIT'?'<span class="pill warn">Giám định viên sửa tay</span>':'<span class="pill ok">Thẩm định thiệt hại</span>';
+    let html = '<h2>📋 Lịch sử tình trạng xe</h2><p class="hint">'+esc(ownerName||'—')+' · Biển số: '+maskedPlate+'</p>';
+    if(!list.length){
+      html += '<span class="muted">Chưa có mốc tình trạng nào (xe đăng ký trước khi có tính năng quét ảnh gốc).</span>';
+    } else {
+      html += list.map(e=>'<div style="padding:12px 0;border-bottom:1px solid var(--card-border)">'
+        + srcLabel(e.source) + ' <span class="muted">'+(e.createdAt?new Date(e.createdAt).toLocaleString('vi-VN'):'')+'</span>'
+        + (e.claimId?' · <span class="claim-link" title="Bấm để xem hồ sơ" onclick="closeConditionHistory();showClaimDetail(\''+e.claimId+'\')">'+e.claimId+'</span>':'')
+        + '<div style="font-size:14px;line-height:1.65;margin-top:6px">'+esc(e.summary||'')+'</div>'
+        + ((e.details&&e.details.length)?'<ul style="margin:6px 0 0 18px;font-size:13.5px;line-height:1.65">'+e.details.map(d=>'<li>'+esc(d)+'</li>').join('')+'</ul>':'')
+        + '</div>').join('');
+    }
+    box.innerHTML = html;
+  }catch(e){
+    box.innerHTML = '<div class="banner bad"><b>Không tải được lịch sử tình trạng.</b><br>' + e.message + '</div>';
+  }
+}
+function closeConditionHistory(){ $('#conditionModal').style.display = 'none'; }
 
 // ---------- Kho anh mau ----------
 async function loadRefs(){
@@ -822,6 +1038,7 @@ $('#btnSuggestPrice').addEventListener('click', async ()=>{
   if(!id) return;
   const note = $('#suggestNote');
   note.textContent = 'Đang so sánh với ảnh mẫu cũ…';
+  showAiWaiting('AI đang gợi ý giá…');
   try{
     const s = await api('/api/references/'+id+'/suggest-price', {method:'POST'});
     if(!s.matchedReferenceId){
@@ -834,6 +1051,7 @@ $('#btnSuggestPrice').addEventListener('click', async ()=>{
     note.textContent = '💡 Gợi ý từ ' + s.matchedReferenceId + ' (' + Math.round((s.confidenceScore||0)*100) + '% giống): ' + fmt(s.suggestedPriceVnd) + ' — ' + (s.reason||'');
     toast('Đã điền giá gợi ý — kiểm tra rồi bấm Lưu.');
   }catch(e){ note.textContent = 'Lỗi gợi ý giá: ' + e.message; }
+  finally{ hideAiWaiting(); }
 });
 $('#btnSaveRef').addEventListener('click', async ()=>{
   const id = $('#e-id').value;
@@ -856,6 +1074,14 @@ loadConfig(); loadHistory(); loadVehicles(); loadRefs();
   <div class="card modal-card">
     <div style="text-align:right"><button class="btn ghost" onclick="closeClaimDetail()">✕ Đóng</button></div>
     <div id="claimDetail"></div>
+  </div>
+</div>
+
+<!-- Lich su tinh trang xe -->
+<div id="conditionModal" class="overlay" style="display:none" onclick="if(event.target===this)closeConditionHistory()">
+  <div class="card modal-card">
+    <div style="text-align:right"><button class="btn ghost" onclick="closeConditionHistory()">✕ Đóng</button></div>
+    <div id="conditionDetail"></div>
   </div>
 </div>
 </body>

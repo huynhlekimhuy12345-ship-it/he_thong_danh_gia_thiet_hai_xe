@@ -46,6 +46,31 @@ public class VehicleController {
     }
 
     /**
+     * Lich su tinh trang cua 1 xe: moi moc AI quet anh (dang ky luc mua bao
+     * hiem, tham dinh thiet hai) + cac lan giam dinh vien sua tay, moi nhat truoc.
+     */
+    @GetMapping("/{plate}/condition-history")
+    public List<ConditionEntryDto> conditionHistory(@PathVariable String plate) {
+        return service.conditionHistory(plate).stream().map(ConditionEntryDto::from).toList();
+    }
+
+    /** Lich su tinh trang theo id xe (giao dien dung id de URL khong lo bien so). */
+    @GetMapping("/by-id/{id}/condition-history")
+    public List<ConditionEntryDto> conditionHistoryById(@PathVariable String id) {
+        return service.conditionHistoryByVehicleId(id).stream().map(ConditionEntryDto::from).toList();
+    }
+
+    /** 1 moc lich su tinh trang xe (khong tra bien so tho). */
+    public record ConditionEntryDto(String source, String summary, List<String> details,
+                                    String claimId, String createdAt) {
+        static ConditionEntryDto from(com.aimotor.claim.model.VehicleConditionLog e) {
+            return new ConditionEntryDto(e.getSource(), e.getSummary(),
+                    e.getDetails() == null ? List.of() : e.getDetails(),
+                    e.getClaimId(), e.getCreatedAt() == null ? null : e.getCreatedAt().toString());
+        }
+    }
+
+    /**
      * Xac nhan xe goc truoc khi chup anh hu hai: nhap dung bien so + SDT + loai xe
      * da dang ky khi mua bao hiem -> he thong hien xe goc (thong tin + anh goc)
      * de nguoi dung xac nhan dung xe cua minh. Sai thong tin -> 403 chung chung,
@@ -103,12 +128,14 @@ public class VehicleController {
         return ResponseEntity.status(HttpStatus.CREATED).body(VehicleService.maskedCopy(saved));
     }
 
-    /** Xe goc tra ve cho buoc xac nhan: bien so + SDT da che, kem link anh goc. */
+    /** Xe goc tra ve cho buoc xac nhan: bien so + SDT da che, kem link anh goc + loi co san. */
     public record VehicleConfirmDto(String vehicleId, String ownerName, String ownerDateOfBirth,
                                     String licensePlate,
                                     String customerPhone, String vehicleType, String brand, String model,
                                     int year, String color, List<String> baselinePhotoUrls,
-                                    String registeredAt) {
+                                    String registeredAt,
+                                    List<CustomerVehicle.BaselineDefect> baselineDefects,
+                                    String baselineScanNote) {
         static VehicleConfirmDto from(CustomerVehicle v) {
             List<String> urls = new ArrayList<>();
             List<String> paths = v.getBaselinePhotoPaths() == null ? List.of() : v.getBaselinePhotoPaths();
@@ -121,7 +148,9 @@ public class VehicleController {
                     VehicleService.maskPlate(v.getLicensePlate()),
                     VehicleService.maskPhone(v.getCustomerPhone()),
                     v.getVehicleType(), v.getBrand(), v.getModel(), v.getYear(), v.getColor(),
-                    urls, v.getCreatedAt() == null ? null : v.getCreatedAt().toString());
+                    urls, v.getCreatedAt() == null ? null : v.getCreatedAt().toString(),
+                    v.getBaselineDefects() == null ? List.of() : v.getBaselineDefects(),
+                    v.getBaselineScanNote());
         }
     }
 }

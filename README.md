@@ -9,6 +9,10 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
 1. Mua bảo hiểm — đăng ký hồ sơ xe gốc (tab Mua bảo hiểm)
    Ghi đầy đủ: tên chủ xe + ngày sinh chủ xe + biển số + SĐT + loại xe + hãng/dòng/năm + màu xe
    + chụp ảnh toàn bộ xe lúc còn nguyên vẹn (4 góc + biển số/VIN + cốp)
+   → AI QUÉT ảnh gốc trước khi nhận hồ sơ: biển số trong ảnh phải khớp biển số
+     đã nhập, các ảnh phải cùng 1 xe và khớp thông tin đã khai — sai thì TỪ CHỐI
+     đăng ký; AI đồng thời ghi lại các lỗi nhỏ có sẵn trên xe (mốc tình trạng
+     ban đầu) — lúc thẩm định các lỗi này KHÔNG tính tiền, chỉ tính hư mới phát sinh
    → Lưu xong form tự xóa sạch để đăng ký xe khác ngay
         ↓
 2. Xe bị thiệt hại → nhập biển số + SĐT + loại xe đã đăng ký (tab Thẩm định)
@@ -37,6 +41,17 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
         ↓
 6. Kết quả JSON → lưu SQLite → hiển thị + giám định viên chốt cuối
    (cùng 1 xe mà tổng lệch quá 1tr so với lần thẩm định trước thì gắn cờ kiểm tra tay)
+   - Dưới nhận xét của AI luôn có dòng: "Mọi thông tin đều mang tính chất tham
+     khảo, không có tính xác thực cao."
+   - Giám định viên bấm "✏️ Chỉnh sửa báo cáo" để sửa từng vết (bộ phận, tình
+     trạng, mức độ, giá, thêm/xóa vết — tổng tự tính lại), lưu vào hồ sơ (đánh
+     dấu "đã chỉnh sửa thủ công") rồi mới bấm "🖨️ In form đánh giá" để in form
+     (thông tin xe + bảng vết + tổng tiền + chỗ ký tên; in giấy hoặc lưu PDF)
+   - Mọi lần AI chạy (quét ảnh gốc / thẩm định / gợi ý giá) đều hiện màn hình
+     chờ "AI cần vài phút để xử lý thông tin, mong quý khách quay lại sau."
+   - Mỗi lần AI quét ảnh (đăng ký / thẩm định / sửa tay) đều ghi 1 mốc vào
+     LỊCH SỬ TÌNH TRẠNG XE (xem ở tab Mua bảo hiểm → nút "📋 Lịch sử tình trạng"
+     cạnh từng xe)
         ↓
 7. Tra cứu tình trạng bồi thường (tab Tra cứu bồi thường)
    Nhập biển số + loại xe + SĐT → chỉ xe mình mới xem được hồ sơ của mình
@@ -171,10 +186,12 @@ sẽ vào thẳng kho chính thức, không cần bổ sung tay. 14 case MoMo (R
 | POST | `/api/references/{id}/suggest-price` | Gemini gợi ý giá chuẩn cho ảnh mẫu mới theo ảnh mẫu cũ |
 | GET | `/api/references/{id}/image` | Xem ảnh mẫu |
 | DELETE | `/api/references/{id}` | Xóa ảnh mẫu |
-| POST | `/api/vehicles` | Đăng ký hồ sơ xe + ảnh gốc (multipart) |
+| POST | `/api/vehicles` | Đăng ký hồ sơ xe + ảnh gốc (multipart) — AI quét ảnh gốc trước khi nhận: biển số trong ảnh phải khớp, cùng 1 xe, khớp thông tin đã khai; ghi lại lỗi có sẵn |
 | GET | `/api/vehicles` | Liệt kê xe đã đăng ký |
 | GET | `/api/vehicles/{plate}` | Tra xe theo biển số |
+| GET | `/api/vehicles/by-id/{id}/condition-history` | Lịch sử tình trạng xe (mốc đăng ký / thẩm định / sửa tay) |
 | POST | `/api/assessments` | Gửi hồ sơ thẩm định (multipart: `licensePlate`, `customerPhone`, `vehicleType`, `photos[]`, `customerNote` không bắt buộc) |
+| PUT | `/api/assessments/{id}/damages` | Giám định viên chỉnh sửa các vết/gia sau khi AI ra báo cáo (tính lại tổng, đánh dấu sửa tay) |
 | POST | `/api/assessments/{id}/save-to-library` | Lưu hồ sơ đã thẩm định vào kho mẫu (mỗi vết → 1 ảnh mẫu) |
 | GET | `/api/assessments` | Lịch sử thẩm định |
 | GET | `/api/assessments/plate/{plate}` | Lịch sử theo biển số |

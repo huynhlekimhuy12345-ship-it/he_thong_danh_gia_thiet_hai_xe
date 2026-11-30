@@ -469,6 +469,133 @@ public class GeminiService {
         }
     }
 
+    /** 1 loi nho co san tren xe, AI phat hien khi quet anh goc luc mua bao hiem. */
+    public record BaselineDefectItem(String partName, String description) {
+    }
+
+    /**
+     * Ket qua quet anh goc luc mua bao hiem: doc bien so trong anh, kiem tra
+     * cac anh co cung 1 xe khong, xe co khop thong tin da khai khong, va ghi
+     * lai cac loi nho co san de luc tham dinh khong tinh tien cac loi cu.
+     * (plateMatch do backend tu so sanh bien so doc duoc voi bien so da nhap.)
+     */
+    public record BaselineScanResult(boolean plateReadable, String plateDetected, boolean sameCar,
+                                     boolean carMatchesInfo, List<BaselineDefectItem> defects, String note) {
+    }
+
+    /**
+     * Quet anh goc luc mua bao hiem (1 lan goi, nhiet do 0): xac minh bien so
+     * trong anh + cung 1 xe + khop thong tin da khai, dong thoi ghi nhan cac
+     * loi nho co san tren xe lam moc tinh trang ban dau.
+     */
+    public BaselineScanResult scanBaseline(String vehicleType, String color, String brand,
+                                           String model, int year, List<String> baselineBase64) {
+        String apiKey = resolveApiKey();
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException("Chưa cấu hình Gemini API key. "
+                    + "Đặt biến môi trường GEMINI_API_KEY hoặc nhập key ở tab Cài đặt.");
+        }
+        if (baselineBase64 == null || baselineBase64.isEmpty()) {
+            throw new IllegalArgumentException("Chưa có ảnh gốc nào để quét. Hãy chụp ảnh toàn bộ xe lúc mua bảo hiểm.");
+        }
+        String modelName = resolveModel();
+
+        StringBuilder declared = new StringBuilder("THÔNG TIN XE ĐÃ KHAI: loại xe ").append(vehicleType);
+        if (brand != null && !brand.isBlank()) declared.append(", hãng ").append(brand);
+        if (model != null && !model.isBlank()) declared.append(" ").append(model);
+        if (year > 0) declared.append(", năm ").append(year);
+        declared.append(", màu ").append(color).append(".");
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        String scanInstruction = "Bạn là giám định viên bảo hiểm đang kiểm tra ẢNH GỐC của xe lúc mua bảo hiểm (xe chưa bị hư hại mới). "
+                + "Trả lời HOÀN TOÀN bằng tiếng Việt có dấu, chỉ theo đúng JSON schema đã cho.\n"
+                + declared + "\n"
+                + "NHIỆM VỤ (làm đủ 4 việc, phải phản biện thẳng thắn):\n"
+                + "1) ĐỌC BIỂN SỐ: tìm biển số xe nhìn thấy trong các ảnh. Đọc được rõ ràng thì plateReadable = true và plateDetected = biển số đọc được (ghi đúng như thấy trên biển). "
+                + "Không thấy biển số hoặc mờ không đọc chắc chắn thì plateReadable = false, plateDetected = \"\". KHÔNG đoán biển số.\n"
+                + "2) CÙNG 1 XE: các ảnh có phải cùng 1 chiếc xe không (cùng màu, cùng dáng, cùng chi tiết nhận diện)? Khác xe hoặc lẫn ảnh xe khác thì sameCar = false.\n"
+                + "3) KHỚP THÔNG TIN ĐÃ KHAI: xe trong ảnh có khớp loại xe + màu (+ hãng/dòng nếu nhận diện được) đã khai không? Khác rõ ràng thì carMatchesInfo = false.\n"
+                + "4) GHI NHẬN LỖI CÓ SẴN: liệt kê MỌI lỗi nhỏ đã có sẵn trên xe nhìn thấy trong ảnh (xước, móp nhẹ, nứt, bong sơn, trầy...) theo từng bộ phận vào defects (partName dùng tên bộ phận rõ ràng, description mô tả ngắn). "
+                + "Xe nguyên vẹn không thấy lỗi nào thì defects = []. Đây là mốc tình trạng ban đầu: sau này xe hư hại, các lỗi này sẽ không được tính tiền bồi thường.\n"
+                + "note: nhận xét ngắn gọn về bộ ảnh (thiếu góc nào, ảnh nào mờ...). Ảnh chụp giấy tờ tùy thân (CCCD/CMND, giấy phép lái xe, giấy đăng ký xe) thì ghi vào note là không hợp lệ: hệ thống không thu thập giấy tờ.";
+        body.put("system_instruction", Map.of("parts", List.of(Map.of("text", scanInstruction))));
+        List<Map<String, Object>> parts = new ArrayList<>();
+        parts.add(Map.of("text", "Dưới đây là ẢNH GỐC CỦA XE lúc mua bảo hiểm. Hãy quét theo đúng 4 nhiệm vụ trong System Prompt."));
+        for (int i = 0; i < baselineBase64.size(); i++) {
+            parts.add(Map.of("text", "[ẢNH GỐC " + (i + 1) + "]"));
+            parts.add(Map.of("inline_data", Map.of("mime_type", "image/jpeg", "data", baselineBase64.get(i))));
+        }
+        body.put("contents", List.of(Map.of("parts", parts)));
+        Map<String, Object> generationConfig = new LinkedHashMap<>();
+        generationConfig.put("temperature", 0);
+        generationConfig.put("responseMimeType", "application/json");
+        generationConfig.put("responseSchema", buildScanSchema());
+        body.put("generationConfig", generationConfig);
+
+        String url = apiBaseUrl + "/" + modelName + ":generateContent";
+        String raw;
+        try {
+            byte[] bytes = restClient.post()
+                    .uri(url)
+                    .header("x-goog-api-key", apiKey)
+                    .header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(byte[].class);
+            raw = bytes == null ? null : new String(bytes, StandardCharsets.UTF_8);
+        } catch (RestClientResponseException e) {
+            log.error("Gemini API loi {}: {}", e.getStatusCode(), e.getResponseBodyAsString());
+            throw new GeminiException("Gemini API trả lời " + e.getStatusCode()
+                    + ". Kiểm tra API key / model / hạn mức. Chi tiết: " + e.getResponseBodyAsString(), e);
+        } catch (RestClientException e) {
+            log.error("Khong goi duoc Gemini API: {}", e.getMessage());
+            throw new GeminiException("Không gọi được Gemini API (" + e.getMessage()
+                    + "). Kiểm tra mạng, API key và thử lại.", e);
+        }
+        if (raw == null || raw.isBlank()) {
+            throw new GeminiException("Gemini trả về phản hồi rỗng khi quét ảnh gốc.");
+        }
+        try {
+            JsonNode root = objectMapper.readTree(raw);
+            JsonNode error = root.get("error");
+            if (error != null) {
+                throw new GeminiException("Gemini API báo lỗi: " + error.path("message").asText());
+            }
+            String text = root.path("candidates").path(0).path("content").path("parts").path(0).path("text").asText(null);
+            if (text == null || text.isBlank()) {
+                throw new GeminiException("Gemini không trả về kết quả quét ảnh gốc.");
+            }
+            return objectMapper.readValue(stripCodeFences(text), BaselineScanResult.class);
+        } catch (GeminiException e) {
+            throw e;
+        } catch (Exception e) {
+            log.error("Khong phan tich duoc JSON quet anh goc tu Gemini: {}", raw, e);
+            throw new GeminiException("Không phân tích được kết quả quét ảnh gốc từ Gemini.", e);
+        }
+    }
+
+    private Map<String, Object> buildScanSchema() {
+        Map<String, Object> defectItem = new LinkedHashMap<>();
+        defectItem.put("type", "OBJECT");
+        defectItem.put("properties", Map.of(
+                "partName", Map.of("type", "STRING"),
+                "description", Map.of("type", "STRING")));
+        defectItem.put("required", List.of("partName", "description"));
+
+        Map<String, Object> schema = new LinkedHashMap<>();
+        schema.put("type", "OBJECT");
+        schema.put("properties", Map.of(
+                "plateReadable", Map.of("type", "BOOLEAN"),
+                "plateDetected", Map.of("type", "STRING"),
+                "sameCar", Map.of("type", "BOOLEAN"),
+                "carMatchesInfo", Map.of("type", "BOOLEAN"),
+                "defects", Map.of("type", "ARRAY", "items", defectItem),
+                "note", Map.of("type", "STRING")));
+        schema.put("required", List.of("plateReadable", "plateDetected", "sameCar", "carMatchesInfo", "defects", "note"));
+        return schema;
+    }
+
     private Map<String, Object> buildSuggestionSchema() {
         Map<String, Object> schema = new LinkedHashMap<>();
         schema.put("type", "OBJECT");
@@ -546,6 +673,17 @@ public class GeminiService {
         if (vehicle.getYear() > 0) sb.append(", năm ").append(vehicle.getYear());
         sb.append(", màu gốc ").append(vehicle.getColor()).append(".\n\n");
 
+        // Moc tinh trang ban dau: cac loi nho AI da ghi nhan khi quet anh goc luc mua
+        // bao hiem. Luc tham dinh chi tinh tien phan hu MOI phat sinh so voi moc nay.
+        if (vehicle.getBaselineDefects() != null && !vehicle.getBaselineDefects().isEmpty()) {
+            sb.append("LỖI CÓ SẴN LÚC MUA BẢO HIỂM (AI đã quét ảnh gốc và ghi nhận — các lỗi này KHÔNG được tính tiền bồi thường; "
+                    + "chỉ tính phần hư MỚI phát sinh so với tình trạng ban đầu này):\n");
+            for (CustomerVehicle.BaselineDefect d : vehicle.getBaselineDefects()) {
+                sb.append("- ").append(d.getPartName()).append(": ").append(d.getDescription()).append("\n");
+            }
+            sb.append("Nếu cùng vị trí đó phát sinh thêm hư hại mới nặng hơn lỗi cũ, chỉ tính phần hư mới phát sinh, không tính lại lỗi cũ.\n\n");
+        }
+
         if (blurryHints != null && !blurryHints.isEmpty()) {
             sb.append("CẢNH BÁO TỪ HỆ THỐNG KIỂM TRA ẢNH: ").append(String.join("; ", blurryHints)).append("\n\n");
         }
@@ -560,7 +698,9 @@ public class GeminiService {
         sb.append("c) Ảnh có đủ để đánh giá không? Bộ ảnh tối thiểu: 4 góc ngoại thất (trước, sau, sườn trái, sườn phải) + cốp + biển số/VIN + cận cảnh từng vết. "
                 + "KHÔNG cần ảnh nội thất. Thiếu góc nào thì liệt kê vào missingPhotos và validation.status = NEEDS_MORE_INFO.\n");
         sb.append("d) Đúng xe không? So màu xe, loại xe, biển số trong ảnh khách với thông tin xe gốc và ảnh gốc. Khác màu, khác loại xe, biển số khác -> validation.status = REJECTED, ghi lý do.\n");
-        sb.append("e) Vết hư hại đã có sẵn trong ẢNH GỐC thì KHÔNG phải thiệt hại mới: không tính tiền cho vết đó, ghi chú trong assessmentSummary.\n");
+        sb.append("e) Vết hư hại đã có sẵn trong ẢNH GỐC thì KHÔNG phải thiệt hại mới: không tính tiền cho vết đó, ghi chú trong assessmentSummary. "
+                + "Đặc biệt: các lỗi đã liệt kê ở mục LỖI CÓ SẴN LÚC MUA BẢO HIỂM (nếu có) thì tuyệt đối không tính tiền; "
+                + "chỉ tính phần hư hại mới phát sinh thêm so với tình trạng ban đầu.\n");
         sb.append("Nếu validation.status != OK: damages = [], totalCompensationVnd = 0, requiresHumanReview = false (trừ REJECTED thì ghi rõ lý do từ chối). "
                 + "KHÔNG được đoán mò hay đánh giá khi ảnh không đủ yêu cầu.\n\n");
 

@@ -1,7 +1,11 @@
 package com.aimotor.claim.service;
 
 import com.aimotor.claim.model.CustomerVehicle;
+import com.aimotor.claim.model.VehicleConditionLog;
 import com.aimotor.claim.repository.CustomerVehicleRepository;
+import com.aimotor.claim.repository.VehicleConditionLogRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,16 +20,24 @@ import java.util.Optional;
 @Service
 public class VehicleService {
 
+    private static final Logger log = LoggerFactory.getLogger(VehicleService.class);
+
     private final CustomerVehicleRepository repository;
     private final ImagePreprocessingService imageService;
+    private final GeminiService geminiService;
+    private final VehicleConditionLogRepository conditionLogRepository;
 
     @Value("${app.storage.vehicle-dir:./storage/vehicles}")
     private String vehicleDir;
 
     public VehicleService(CustomerVehicleRepository repository,
-                          ImagePreprocessingService imageService) {
+                          ImagePreprocessingService imageService,
+                          GeminiService geminiService,
+                          VehicleConditionLogRepository conditionLogRepository) {
         this.repository = repository;
         this.imageService = imageService;
+        this.geminiService = geminiService;
+        this.conditionLogRepository = conditionLogRepository;
     }
 
     /** Chuan hoa bien so: viet hoa, bo khoang trang / gach ngang / cham. */
@@ -90,6 +102,8 @@ public class VehicleService {
         c.setYear(v.getYear());
         c.setColor(v.getColor());
         c.setBaselinePhotoPaths(v.getBaselinePhotoPaths());
+        c.setBaselineDefects(v.getBaselineDefects());
+        c.setBaselineScanNote(v.getBaselineScanNote());
         c.setCreatedAt(v.getCreatedAt());
         return c;
     }
@@ -111,12 +125,50 @@ public class VehicleService {
         if (repository.existsByLicensePlate(plate)) {
             throw new IllegalArgumentException("Biển số " + plate + " đã có hồ sơ xe. Dùng chức năng cập nhật hoặc dùng biển số khác.");
         }
-        List<String> photoPaths = new ArrayList<>();
+        // ---- Quet anh goc bang AI truoc khi nhan ho so ----
+        // Bien so trong anh phai khop bien so da nhap, cac anh phai cung 1 xe va
+        // khop thong tin da khai; sai thi TU CHOI dang ky. AI dong thoi ghi lai
+        // cac loi nho co san lam moc tinh trang ban dau (luc tham dinh khong tinh tien loi cu).
+        List<MultipartFile> photos = new ArrayList<>();
         if (baselinePhotos != null) {
             for (MultipartFile photo : baselinePhotos) {
                 if (photo != null && !photo.isEmpty()) {
                     imageService.validateImage(photo);
-                    photoPaths.add(imageService.storeFile(photo, Paths.get(vehicleDir, plate)));
+                    photos.add(photo);
+                }
+            }
+        }
+        if (photos.isEmpty()) {
+            throw new IllegalArgumentException("Hãy chụp ảnh gốc của xe lúc mua bảo hiểm (4 góc ngoại thất + biển số + cốp) để AI quét đối chiếu.");
+        }
+        List<String> baselineBase64 = new ArrayList<>();
+        for (MultipartFile photo : photos) {
+            baselineBase64.add(imageService.toBase64(photo));
+        }
+        GeminiService.BaselineScanResult scan = geminiService.scanBaseline(
+                vehicleType.trim(), color, brand, model, year, baselineBase64);
+        if (!scan.plateReadable() || scan.plateDetected() == null || scan.plateDetected().isBlank()) {
+            throw new IllegalArgumentException("AI không đọc được biển số trong ảnh gốc. Hãy chụp rõ biển số (thẳng, đủ sáng) rồi đăng ký lại.");
+        }
+        if (!normalizePlate(scan.plateDetected()).equals(plate)) {
+            throw new IllegalArgumentException("Biển số trong ảnh không khớp biển số đã nhập. Kiểm tra lại ảnh biển số và biển số đã gõ, rồi đăng ký lại.");
+        }
+        if (!scan.sameCar()) {
+            throw new IllegalArgumentException("Các ảnh gốc không phải cùng 1 xe. Hãy chụp lại toàn bộ ảnh của đúng 1 chiếc xe rồi đăng ký lại.");
+        }
+        if (!scan.carMatchesInfo()) {
+            throw new IllegalArgumentException("Xe trong ảnh không khớp thông tin đã khai (loại xe / màu / hãng). Kiểm tra lại thông tin và ảnh rồi đăng ký lại.");
+        }
+        // Quet dat -> moi luu anh xuong dia (dang ky that bai khong de lai file rac).
+        List<String> photoPaths = new ArrayList<>();
+        for (MultipartFile photo : photos) {
+            photoPaths.add(imageService.storeFile(photo, Paths.get(vehicleDir, plate)));
+        }
+        List<CustomerVehicle.BaselineDefect> defects = new ArrayList<>();
+        if (scan.defects() != null) {
+            for (GeminiService.BaselineDefectItem d : scan.defects()) {
+                if (d != null && d.partName() != null && !d.partName().isBlank()) {
+                    defects.add(new CustomerVehicle.BaselineDefect(d.partName(), d.description()));
                 }
             }
         }
@@ -131,7 +183,44 @@ public class VehicleService {
         vehicle.setYear(year);
         vehicle.setColor(color);
         vehicle.setBaselinePhotoPaths(photoPaths);
-        return repository.save(vehicle);
+        vehicle.setBaselineDefects(defects);
+        vehicle.setBaselineScanNote(scan.note());
+        CustomerVehicle saved = repository.save(vehicle);
+        // Ghi moc tinh trang ban dau vao lich su tinh trang xe (loi ghi log khong lam hong dang ky).
+        try {
+            VehicleConditionLog entry = new VehicleConditionLog();
+            entry.setVehicleId(saved.getId());
+            entry.setLicensePlate(plate);
+            entry.setSource("REGISTRATION");
+            entry.setSummary("Đăng ký mua bảo hiểm — AI đã quét ảnh gốc: biển số khớp, cùng 1 xe, khớp thông tin đã khai."
+                    + (defects.isEmpty() ? " Không phát hiện lỗi có sẵn." : " Ghi nhận " + defects.size() + " lỗi có sẵn."));
+            List<String> details = new ArrayList<>();
+            if (defects.isEmpty()) {
+                details.add("Không phát hiện lỗi có sẵn trên xe.");
+            } else {
+                for (CustomerVehicle.BaselineDefect d : defects) {
+                    details.add(d.getPartName() + ": " + d.getDescription());
+                }
+            }
+            if (scan.note() != null && !scan.note().isBlank()) details.add("Nhận xét của AI: " + scan.note());
+            entry.setDetails(details);
+            conditionLogRepository.save(entry);
+        } catch (Exception e) {
+            log.warn("Khong ghi duoc moc tinh trang ban dau cho xe {}: {}", plate, e.getMessage());
+        }
+        return saved;
+    }
+
+    /** Lich su tinh trang cua 1 xe theo bien so (moi nhat truoc). */
+    public List<VehicleConditionLog> conditionHistory(String licensePlate) {
+        return conditionLogRepository.findByLicensePlateOrderByCreatedAtDesc(normalizePlate(licensePlate));
+    }
+
+    /** Lich su tinh trang theo id xe (de URL khong lo bien so). */
+    public List<VehicleConditionLog> conditionHistoryByVehicleId(String vehicleId) {
+        return findById(vehicleId)
+                .map(v -> conditionLogRepository.findByLicensePlateOrderByCreatedAtDesc(v.getLicensePlate()))
+                .orElse(List.of());
     }
 
     public Optional<CustomerVehicle> findByPlate(String licensePlate) {

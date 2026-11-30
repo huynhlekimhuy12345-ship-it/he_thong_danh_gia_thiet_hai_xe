@@ -62,6 +62,21 @@ public class AssessmentController {
     }
 
     /**
+     * Giam dinh vien chinh sua thu cong cac vet/gia sau khi AI ra bao cao,
+     * truoc khi in form danh gia: he thong tinh lai tong + so thuc nhan va
+     * danh dau ho so da sua tay.
+     */
+    @PutMapping("/{id}/damages")
+    public ClaimAssessment updateDamages(@PathVariable String id,
+                                         @RequestBody UpdateDamagesRequest request) {
+        return service.updateDamages(id, request.damages());
+    }
+
+    /** Danh sach vet sau chinh sua (gui tu giao dien sua bao cao). */
+    public record UpdateDamagesRequest(List<ClaimAssessment.DamageItem> damages) {
+    }
+
+    /**
      * Luu 1 ho so tham dinh da dinh gia vao Kho anh mau: moi vet hu hai thanh
      * 1 anh mau (anh khach gui + bo phan + muc do + gia uoc tinh + thong tin
      * xe). De AI doi chieu cho cac vu tuong tu sau nay, ke ca khac loai xe.

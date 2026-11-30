@@ -95,9 +95,9 @@ public class ClaimAssessmentRepository {
                     + " missing_photos = ?, identity_json = ?, damages_json = ?, claim_photo_paths = ?,"
                     + " total_compensation_vnd = ?, deductible_vnd = ?, net_compensation_vnd = ?,"
                     + " requires_human_review = ?, human_review_reason = ?, assessment_summary = ?,"
-                    + " customer_note = ?, consensus_note = ?, created_at = ? WHERE id = ?")) {
+                    + " customer_note = ?, consensus_note = ?, created_at = ?, manually_edited = ? WHERE id = ?")) {
                 bind(ps, a);
-                ps.setString(21, a.getId());
+                ps.setString(22, a.getId());
                 if (ps.executeUpdate() > 0) return a;
             }
             try (PreparedStatement ps = conn.prepareStatement(
@@ -106,10 +106,10 @@ public class ClaimAssessmentRepository {
                     + " missing_photos, identity_json, damages_json, claim_photo_paths,"
                     + " total_compensation_vnd, deductible_vnd, net_compensation_vnd,"
                     + " requires_human_review, human_review_reason, assessment_summary,"
-                    + " customer_note, consensus_note, created_at, id)"
-                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    + " customer_note, consensus_note, created_at, manually_edited, id)"
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 bind(ps, a);
-                ps.setString(21, a.getId());
+                ps.setString(22, a.getId());
                 ps.executeUpdate();
             }
             return a;
@@ -139,6 +139,7 @@ public class ClaimAssessmentRepository {
         ps.setString(18, a.getCustomerNote());
         ps.setString(19, a.getConsensusNote());
         ps.setString(20, a.getCreatedAt() == null ? Instant.now().toString() : a.getCreatedAt().toString());
+        ps.setInt(21, a.isManuallyEdited() ? 1 : 0);
     }
 
     private ClaimAssessment mapRow(ResultSet rs) throws Exception {
@@ -167,6 +168,7 @@ public class ClaimAssessmentRepository {
         a.setAssessmentSummary(rs.getString("assessment_summary"));
         a.setCustomerNote(rs.getString("customer_note"));
         a.setConsensusNote(rs.getString("consensus_note"));
+        a.setManuallyEdited(rs.getInt("manually_edited") == 1);
         String created = rs.getString("created_at");
         a.setCreatedAt(created == null || created.isBlank() ? Instant.now() : Instant.parse(created));
         return a;

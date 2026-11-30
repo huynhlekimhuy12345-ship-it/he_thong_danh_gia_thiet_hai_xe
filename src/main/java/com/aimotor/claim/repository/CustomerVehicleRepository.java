@@ -78,18 +78,19 @@ public class CustomerVehicleRepository {
             try (PreparedStatement ps = conn.prepareStatement(
                     "UPDATE customer_vehicles SET owner_name = ?, owner_dob = ?, license_plate = ?,"
                     + " customer_phone = ?, vehicle_type = ?, brand = ?, model = ?, year = ?,"
-                    + " color = ?, baseline_photo_paths = ?, created_at = ? WHERE id = ?")) {
+                    + " color = ?, baseline_photo_paths = ?, created_at = ?,"
+                    + " baseline_defects = ?, baseline_scan_note = ? WHERE id = ?")) {
                 bind(ps, v);
-                ps.setString(12, v.getId());
+                ps.setString(14, v.getId());
                 if (ps.executeUpdate() > 0) return v;
             }
             try (PreparedStatement ps = conn.prepareStatement(
                     "INSERT INTO customer_vehicles (owner_name, owner_dob, license_plate,"
                     + " customer_phone, vehicle_type, brand, model, year,"
-                    + " color, baseline_photo_paths, created_at, id)"
-                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    + " color, baseline_photo_paths, created_at, baseline_defects, baseline_scan_note, id)"
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 bind(ps, v);
-                ps.setString(12, v.getId());
+                ps.setString(14, v.getId());
                 ps.executeUpdate();
             }
             return v;
@@ -110,6 +111,8 @@ public class CustomerVehicleRepository {
         ps.setString(9, v.getColor());
         ps.setString(10, DatabaseService.toJson(om, v.getBaselinePhotoPaths()));
         ps.setString(11, v.getCreatedAt() == null ? Instant.now().toString() : v.getCreatedAt().toString());
+        ps.setString(12, DatabaseService.toJson(om, v.getBaselineDefects()));
+        ps.setString(13, v.getBaselineScanNote());
     }
 
     private CustomerVehicle mapRow(ResultSet rs) throws Exception {
@@ -126,6 +129,10 @@ public class CustomerVehicleRepository {
         v.setYear(rs.getInt("year"));
         v.setColor(rs.getString("color"));
         v.setBaselinePhotoPaths(DatabaseService.stringList(om, rs.getString("baseline_photo_paths")));
+        String defectsJson = rs.getString("baseline_defects");
+        v.setBaselineDefects(defectsJson == null || defectsJson.isBlank() ? List.of()
+                : om.readValue(defectsJson, new com.fasterxml.jackson.core.type.TypeReference<List<CustomerVehicle.BaselineDefect>>() {}));
+        v.setBaselineScanNote(rs.getString("baseline_scan_note"));
         String created = rs.getString("created_at");
         v.setCreatedAt(created == null || created.isBlank() ? Instant.now() : Instant.parse(created));
         return v;

@@ -39,9 +39,35 @@ public class CustomerVehicle {
     /** Duong dan cac anh goc cua xe (chup luc mua bao hiem) */
     private List<String> baselinePhotoPaths = new ArrayList<>();
 
+    /** Loi nho co san tren xe luc mua bao hiem, do AI quet anh goc phat hien.
+     *  Luc tham dinh, cac loi nay KHONG tinh tien (chi tinh hu moi phat sinh). */
+    private List<BaselineDefect> baselineDefects = new ArrayList<>();
+
+    /** Nhan xet tom tat cua AI sau khi quet anh goc luc dang ky. */
+    private String baselineScanNote;
+
     private Instant createdAt = Instant.now();
 
     public CustomerVehicle() {
+    }
+
+    /** 1 loi co san tren xe luc mua bao hiem (AI quet anh goc phat hien). */
+    public static class BaselineDefect {
+        private String partName;
+        private String description;
+
+        public BaselineDefect() {
+        }
+
+        public BaselineDefect(String partName, String description) {
+            this.partName = partName;
+            this.description = description;
+        }
+
+        public String getPartName() { return partName; }
+        public void setPartName(String partName) { this.partName = partName; }
+        public String getDescription() { return description; }
+        public void setDescription(String description) { this.description = description; }
     }
 
     public String getOwnerName() { return ownerName; }
@@ -66,6 +92,10 @@ public class CustomerVehicle {
     public void setColor(String color) { this.color = color; }
     public List<String> getBaselinePhotoPaths() { return baselinePhotoPaths; }
     public void setBaselinePhotoPaths(List<String> baselinePhotoPaths) { this.baselinePhotoPaths = baselinePhotoPaths; }
+    public List<BaselineDefect> getBaselineDefects() { return baselineDefects; }
+    public void setBaselineDefects(List<BaselineDefect> baselineDefects) { this.baselineDefects = baselineDefects; }
+    public String getBaselineScanNote() { return baselineScanNote; }
+    public void setBaselineScanNote(String baselineScanNote) { this.baselineScanNote = baselineScanNote; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

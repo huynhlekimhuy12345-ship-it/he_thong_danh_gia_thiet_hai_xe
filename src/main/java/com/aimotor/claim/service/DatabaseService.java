@@ -67,7 +67,18 @@ public class DatabaseService {
                     + "year INTEGER NOT NULL DEFAULT 0, "
                     + "color TEXT, "
                     + "baseline_photo_paths TEXT NOT NULL DEFAULT '[]', "
+                    + "baseline_defects TEXT NOT NULL DEFAULT '[]', "
+                    + "baseline_scan_note TEXT, "
                     + "created_at TEXT NOT NULL)");
+            // Migration: DB da tao tu ban truoc (chua co cot quet anh goc) thi them cot.
+            try {
+                st.execute("ALTER TABLE customer_vehicles ADD COLUMN baseline_defects TEXT NOT NULL DEFAULT '[]'");
+            } catch (Exception ignored) {
+            }
+            try {
+                st.execute("ALTER TABLE customer_vehicles ADD COLUMN baseline_scan_note TEXT");
+            } catch (Exception ignored) {
+            }
             st.execute("CREATE TABLE IF NOT EXISTS claim_assessments ("
                     + "id TEXT PRIMARY KEY, "
                     + "claim_id TEXT NOT NULL UNIQUE, "
@@ -89,6 +100,7 @@ public class DatabaseService {
                     + "assessment_summary TEXT, "
                     + "customer_note TEXT, "
                     + "consensus_note TEXT, "
+                    + "manually_edited INTEGER NOT NULL DEFAULT 0, "
                     + "created_at TEXT NOT NULL)");
             // Migration: DB da tao tu ban truoc (chua co cot customer_note) thi them cot.
             // Cot da ton tai thi SQLite bao loi "duplicate column name" -> bo qua.
@@ -101,6 +113,24 @@ public class DatabaseService {
                 st.execute("ALTER TABLE claim_assessments ADD COLUMN consensus_note TEXT");
             } catch (Exception ignored) {
             }
+            // Migration: danh dau ho so da duoc giam dinh vien chinh sua thu cong truoc khi in.
+            try {
+                st.execute("ALTER TABLE claim_assessments ADD COLUMN manually_edited INTEGER NOT NULL DEFAULT 0");
+            } catch (Exception ignored) {
+            }
+            // Lich su tinh trang xe: moi lan AI quet anh (dang ky / tham dinh / sua tay)
+            // deu ghi 1 moc tinh trang de doi chieu theo thoi gian.
+            st.execute("CREATE TABLE IF NOT EXISTS vehicle_condition_log ("
+                    + "id TEXT PRIMARY KEY, "
+                    + "vehicle_id TEXT, "
+                    + "license_plate TEXT NOT NULL, "
+                    + "source TEXT NOT NULL, "
+                    + "summary TEXT, "
+                    + "details_json TEXT NOT NULL DEFAULT '[]', "
+                    + "claim_id TEXT, "
+                    + "created_at TEXT NOT NULL)");
+            st.execute("CREATE INDEX IF NOT EXISTS idx_condition_plate "
+                    + "ON vehicle_condition_log(license_plate, created_at DESC)");
             st.execute("CREATE INDEX IF NOT EXISTS idx_claims_plate "
                     + "ON claim_assessments(license_plate, created_at DESC)");
             st.execute("CREATE TABLE IF NOT EXISTS reference_damages ("

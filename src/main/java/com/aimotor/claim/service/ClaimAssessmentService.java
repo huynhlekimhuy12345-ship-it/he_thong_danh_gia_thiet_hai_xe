@@ -3,7 +3,9 @@ package com.aimotor.claim.service;
 import com.aimotor.claim.dto.GeminiAssessmentResult;
 import com.aimotor.claim.model.ClaimAssessment;
 import com.aimotor.claim.model.CustomerVehicle;
+import com.aimotor.claim.model.VehicleConditionLog;
 import com.aimotor.claim.repository.ClaimAssessmentRepository;
+import com.aimotor.claim.repository.VehicleConditionLogRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -37,6 +39,7 @@ public class ClaimAssessmentService {
     private final ClaimAssessmentRepository repository;
     private final AppConfigService appConfigService;
     private final VerificationAuditService auditService;
+    private final VehicleConditionLogRepository conditionLogRepository;
 
     @Value("${app.assessment.min-photos:2}")
     private int minPhotos;
@@ -51,7 +54,8 @@ public class ClaimAssessmentService {
                                   GeminiService geminiService,
                                   ClaimAssessmentRepository repository,
                                   AppConfigService appConfigService,
-                                  VerificationAuditService auditService) {
+                                  VerificationAuditService auditService,
+                                  VehicleConditionLogRepository conditionLogRepository) {
         this.vehicleService = vehicleService;
         this.referenceService = referenceService;
         this.imageService = imageService;
@@ -60,6 +64,7 @@ public class ClaimAssessmentService {
         this.repository = repository;
         this.appConfigService = appConfigService;
         this.auditService = auditService;
+        this.conditionLogRepository = conditionLogRepository;
     }
 
     public ClaimAssessment assess(String licensePlate, String customerPhone, String vehicleType,
@@ -217,7 +222,79 @@ public class ClaimAssessmentService {
                 log.warn("Khong doi chieu duoc voi lan tham dinh truoc: {}", e.getMessage());
             }
         }
-        return repository.save(assessment);
+        ClaimAssessment saved = repository.save(assessment);
+        // Ghi moc tinh trang sau tham dinh vao lich su tinh trang xe.
+        logCondition(saved, "ASSESSMENT");
+        return saved;
+    }
+
+    /**
+     * Giam dinh vien chinh sua thu cong cac vet/gia sau khi AI ra bao cao, truoc
+     * khi in form danh gia: thay danh sach vet, tinh lai tong + so thuc nhan
+     * (giu nguyen muc mien thuong cua ho so), danh dau da sua tay va ghi 1 moc
+     * vao lich su tinh trang xe.
+     */
+    public ClaimAssessment updateDamages(String key, List<ClaimAssessment.DamageItem> damages) {
+        ClaimAssessment a = getClaim(key);
+        if (!"OK".equals(a.getValidationStatus())) {
+            throw new IllegalArgumentException("Chỉ chỉnh sửa được hồ sơ đã thẩm định xong (trạng thái OK).");
+        }
+        List<ClaimAssessment.DamageItem> cleaned = new ArrayList<>();
+        long total = 0;
+        if (damages != null) {
+            for (ClaimAssessment.DamageItem d : damages) {
+                if (d == null || d.getPartName() == null || d.getPartName().isBlank()) continue;
+                if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
+                cleaned.add(d);
+                total += d.getEstimatedCostVnd();
+            }
+        }
+        a.setDamages(cleaned);
+        a.setTotalCompensationVnd(total);
+        a.setNetCompensationVnd(Math.max(0, total - a.getDeductibleVnd()));
+        a.setManuallyEdited(true);
+        ClaimAssessment saved = repository.save(a);
+        logCondition(saved, "MANUAL_EDIT");
+        return saved;
+    }
+
+    /** Ghi 1 moc vao lich su tinh trang xe (loi ghi log chi canh bao, khong lam hong luong chinh). */
+    private void logCondition(ClaimAssessment a, String source) {
+        try {
+            VehicleConditionLog entry = new VehicleConditionLog();
+            entry.setVehicleId(a.getVehicleId());
+            entry.setLicensePlate(a.getLicensePlate());
+            entry.setSource(source);
+            entry.setClaimId(a.getClaimId());
+            List<String> details = new ArrayList<>();
+            if ("MANUAL_EDIT".equals(source)) {
+                entry.setSummary("Giám định viên chỉnh sửa thủ công hồ sơ " + a.getClaimId() + ": "
+                        + a.getDamages().size() + " vết, tổng thiệt hại "
+                        + String.format("%,d", a.getTotalCompensationVnd()) + " đ, bồi thường thực nhận "
+                        + String.format("%,d", a.getNetCompensationVnd()) + " đ.");
+            } else if ("OK".equals(a.getValidationStatus())) {
+                entry.setSummary("Thẩm định " + a.getClaimId() + ": " + a.getDamages().size()
+                        + " vết hư hại, tổng thiệt hại " + String.format("%,d", a.getTotalCompensationVnd())
+                        + " đ, bồi thường thực nhận " + String.format("%,d", a.getNetCompensationVnd()) + " đ.");
+            } else if ("NEEDS_MORE_INFO".equals(a.getValidationStatus())) {
+                entry.setSummary("Thẩm định " + a.getClaimId() + ": chưa đủ điều kiện, cần bổ sung ảnh/thông tin.");
+            } else {
+                entry.setSummary("Thẩm định " + a.getClaimId() + ": bị từ chối ở bước kiểm tra ảnh.");
+            }
+            if (a.getDamages() != null) {
+                for (ClaimAssessment.DamageItem d : a.getDamages()) {
+                    details.add(d.getPartName() + " — Mức " + d.getSeverityLevel() + " — "
+                            + String.format("%,d", d.getEstimatedCostVnd()) + " đ");
+                }
+            }
+            if (details.isEmpty() && a.getValidationIssues() != null) {
+                details.addAll(a.getValidationIssues());
+            }
+            entry.setDetails(details);
+            conditionLogRepository.save(entry);
+        } catch (Exception e) {
+            log.warn("Khong ghi duoc lich su tinh trang cho ho so {}: {}", a.getClaimId(), e.getMessage());
+        }
     }
 
     private ClaimAssessment saveRejected(ClaimAssessment assessment, String status,

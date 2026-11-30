@@ -87,6 +87,19 @@ không trộn với nội dung đã xác minh.
   `storage/vehicles/<BIỂN-SỐ>/`.
   Nguồn: code: `VehicleService.java` (lưu qua `ImagePreprocessingService.storeFile`);
   `index.html` (checklist ảnh gốc); `storage/vehicles/README.md`.
+- **AI quét ảnh gốc trước khi nhận hồ sơ** (thêm ngày 30/11/2026): biển số đọc
+  được trong ảnh phải khớp biển số đã nhập (backend tự so sánh sau khi chuẩn
+  hóa), các ảnh phải cùng 1 xe và khớp thông tin đã khai (loại xe/màu/hãng) —
+  sai thì **từ chối đăng ký** với thông báo tiếng Việt; không đọc được biển số
+  trong ảnh cũng bị từ chối (yêu cầu chụp rõ biển số). AI đồng thời ghi lại
+  các **lỗi nhỏ có sẵn** trên xe (`baselineDefects`, cột `baseline_defects`) làm
+  mốc tình trạng ban đầu; lúc thẩm định, danh sách này được đưa vào prompt và
+  các lỗi đó **không tính tiền** — chỉ tính phần hư mới phát sinh. Quét 1 lần
+  gọi Gemini, nhiệt độ 0. Xe đăng ký trước ngày này chưa có danh sách lỗi có
+  sẵn (danh sách rỗng).
+  Nguồn: code: `GeminiService.java` (hàm `scanBaseline`); `VehicleService.java`
+  (hàm `register`); `DatabaseService.java` (cột `baseline_defects`,
+  `baseline_scan_note` + migration).
 - Biển số trùng (đã có hồ sơ) thì báo lỗi, không tạo trùng.
   Nguồn: code: `VehicleService.java` (`existsByLicensePlate`).
 - Hồ sơ xe lưu vào SQLite, bảng `customer_vehicles`.
@@ -228,6 +241,35 @@ không trộn với nội dung đã xác minh.
 - Kết quả chỉ là **mức đề xuất** — giám định viên chốt cuối cùng, nhất là khi
   có cảnh báo kiểm tra trực tiếp.
   Nguồn: quyết định của người dùng ngày 19/11/2026; `README.md`.
+- Dưới nhận xét của AI luôn có dòng: **"Mọi thông tin đều mang tính chất tham
+  khảo, không có tính xác thực cao."** (cả ở màn hình kết quả, chế độ chỉnh sửa
+  và form in).
+  Nguồn: quyết định của người dùng ngày 30/11/2026; code: `index.html`
+  (`renderResult`, `printClaimForm`).
+- **Chỉnh sửa trước khi in** (thêm ngày 30/11/2026): giám định viên bấm
+  "✏️ Chỉnh sửa báo cáo" để sửa từng vết (bộ phận, tình trạng, mức độ, giá,
+  thêm/xóa vết; tổng tự tính lại), bấm "Lưu chỉnh sửa" → `PUT
+  /api/assessments/{id}/damages` cập nhật hồ sơ (giữ nguyên mức miễn thường,
+  đánh dấu `manually_edited`) rồi mới bấm "🖨️ In form đánh giá" để in form
+  (thông tin xe + bảng vết + tổng tiền + chỗ ký tên; in giấy hoặc lưu PDF qua
+  hộp thoại in của trình duyệt). Biển số trên form vẫn hiển thị dạng che.
+  Nguồn: code: `AssessmentController.java` (`updateDamages`);
+  `ClaimAssessmentService.java` (hàm `updateDamages`); `index.html`
+  (`startEditClaim`, `printClaimForm`, CSS `@media print`).
+- **Màn hình chờ**: mọi lần AI chạy (quét ảnh gốc lúc đăng ký, thẩm định, gợi
+  ý giá) đều hiện màn hình chờ "AI cần vài phút để xử lý thông tin, mong quý
+  khách quay lại sau."
+  Nguồn: quyết định của người dùng ngày 30/11/2026; code: `index.html`
+  (`showAiWaiting`/`hideAiWaiting`, overlay `#aiWaiting`).
+- **Lịch sử tình trạng xe** (thêm ngày 30/11/2026): mỗi lần AI quét ảnh (đăng
+  ký / thẩm định) và mỗi lần giám định viên sửa tay đều ghi 1 mốc vào bảng
+  `vehicle_condition_log` (nguồn `REGISTRATION`/`ASSESSMENT`/`MANUAL_EDIT`,
+  tóm tắt + chi tiết từng vết). Xem ở tab Mua bảo hiểm → nút "📋 Lịch sử tình
+  trạng" cạnh từng xe (`GET /api/vehicles/by-id/{id}/condition-history`). Lỗi
+  ghi lịch sử chỉ cảnh báo log, không làm hỏng luồng chính.
+  Nguồn: code: `VehicleConditionLogRepository.java`; `VehicleService.java`;
+  `ClaimAssessmentService.java` (hàm `logCondition`); `index.html`
+  (`showConditionHistory`).
 
 ### Bước 8 — Tra cứu tình trạng bồi thường (tab "Tra cứu bồi thường")
 

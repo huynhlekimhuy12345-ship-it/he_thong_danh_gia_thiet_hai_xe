@@ -54,6 +54,9 @@ public class ClaimAssessment {
     /** Ghi chu ve qua trinh kiem chung 3 lan (chi tra ve kem ket qua, KHONG luu xuong SQLite). */
     private String consensusNote;
 
+    /** true neu giam dinh vien da chinh sua thu cong cac vet/gia sau khi AI ra bao cao. */
+    private boolean manuallyEdited;
+
     private Instant createdAt = Instant.now();
 
     public ClaimAssessment() {
@@ -149,6 +152,8 @@ public class ClaimAssessment {
     public void setCustomerNote(String customerNote) { this.customerNote = customerNote; }
     public String getConsensusNote() { return consensusNote; }
     public void setConsensusNote(String consensusNote) { this.consensusNote = consensusNote; }
+    public boolean isManuallyEdited() { return manuallyEdited; }
+    public void setManuallyEdited(boolean manuallyEdited) { this.manuallyEdited = manuallyEdited; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }
