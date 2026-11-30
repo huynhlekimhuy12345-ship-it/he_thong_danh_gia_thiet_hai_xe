@@ -1,0 +1,209 @@
+package com.aimotor.claim.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+import java.io.InputStream;
+import java.text.Normalizer;
+import java.text.NumberFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+
+/**
+ * Bang gia theo CHI TIET CAU THANH (component-table.json): moi bo phan chia
+ * thanh cac chi tiet (khung vo / kinh-gioang / co khi-dien tu / noi that),
+ * moi chi tiet co gia phu tung thay moi + cong thao lap/go + son.
+ * AI liet ke chi tiet bi hu + quyet SUA/THAY tung chi tiet; backend chot tung
+ * khoan ve nac min/giua/max cua bang nay (giong co che chong chenh gia cu).
+ * Chi tiet co gia 0 = khong co gia cong khai, can bao gia hang/kiem tra truc tiep.
+ */
+@Service
+public class ComponentTableService {
+
+    private static final Logger log = LoggerFactory.getLogger(ComponentTableService.class);
+    private static final NumberFormat VND = NumberFormat.getInstance(new Locale("vi", "VN"));
+
+    /** Chi tiet panel kim loai: thay moi phai son ca mat trong + mat ngoai (he so x2). */
+    private static final Set<String> PANEL_COMPONENTS = Set.of(
+            "Tôn vỏ ngoài", "Tôn capo", "Vỏ cốp", "Tai trước (bắt vít)", "Tai sau (hàn liền thân)", "Tôn nóc");
+
+    public record ComponentRow(String part, String name, String group, boolean repairable,
+                               long partMin, long partMax, long laborMin, long laborMax,
+                               long paintMin, long paintMax) {
+        public long totalMin() { return partMin + laborMin + paintMin; }
+        public long totalMax() { return partMax + laborMax + paintMax; }
+    }
+
+    private final ObjectMapper objectMapper;
+    private volatile List<ComponentRow> rows;
+    private volatile String promptBlock;
+    private volatile double replacePanelFactor = 2.0;
+    private volatile double blendFactor = 0.5;
+
+    public ComponentTableService(ObjectMapper objectMapper) {
+        this.objectMapper = objectMapper;
+    }
+
+    private List<ComponentRow> rows() {
+        List<ComponentRow> r = rows;
+        if (r == null) {
+            synchronized (this) {
+                r = rows;
+                if (r == null) {
+                    r = loadRows();
+                    rows = r;
+                }
+            }
+        }
+        return r;
+    }
+
+    private List<ComponentRow> loadRows() {
+        List<ComponentRow> out = new ArrayList<>();
+        try (InputStream in = getClass().getResourceAsStream("/component-table.json")) {
+            if (in == null) return out;
+            JsonNode root = objectMapper.readTree(in);
+            JsonNode pr = root.path("paintRules");
+            if (pr.has("replacePanelFactor")) replacePanelFactor = pr.path("replacePanelFactor").asDouble(2.0);
+            if (pr.has("blendFactor")) blendFactor = pr.path("blendFactor").asDouble(0.5);
+            for (JsonNode p : root.path("parts")) {
+                String part = p.path("part").asText();
+                for (JsonNode c : p.path("components")) {
+                    out.add(new ComponentRow(part, c.path("name").asText(), c.path("group").asText(""),
+                            c.path("repairable").asBoolean(true),
+                            c.path("partMinVnd").asLong(), c.path("partMaxVnd").asLong(),
+                            c.path("laborMinVnd").asLong(), c.path("laborMaxVnd").asLong(),
+                            c.path("paintMinVnd").asLong(), c.path("paintMaxVnd").asLong()));
+                }
+            }
+            log.info("Da nap bang gia chi tiet: {} chi tiet", out.size());
+        } catch (Exception e) {
+            log.warn("Khong doc duoc component-table.json: {}", e.getMessage());
+        }
+        return out;
+    }
+
+    /** Khoi van ban bang gia chi tiet de chen vao System Prompt. */
+    public String formatForPrompt() {
+        String block = promptBlock;
+        if (block == null) {
+            synchronized (this) {
+                block = promptBlock;
+                if (block == null) {
+                    block = buildPromptBlock();
+                    promptBlock = block;
+                }
+            }
+        }
+        return block;
+    }
+
+    private String buildPromptBlock() {
+        List<ComponentRow> all = rows();
+        if (all.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        sb.append("BẢNG GIÁ THEO CHI TIẾT CẤU THÀNH (xe phổ thông, VND, chưa VAT). ")
+                .append("Mỗi vết hư phải liệt kê các CHI TIẾT bị hư trong bộ phận đó, mỗi chi tiết quyết SỬA hoặc THAY và định giá 3 khoản: phụ tùng + công + sơn:\n");
+        String currentPart = null;
+        for (ComponentRow r : all) {
+            if (!r.part().equals(currentPart)) {
+                currentPart = r.part();
+                sb.append("- ").append(currentPart).append(":\n");
+            }
+            sb.append("  + ").append(r.name())
+                    .append(r.repairable() ? " [sửa được]" : " [chỉ thay]");
+            if (r.partMax() > 0) sb.append(" phụ tùng ").append(VND.format(r.partMin())).append("-").append(VND.format(r.partMax()));
+            else sb.append(" phụ tùng: chưa có giá công khai (để 0, ghi cần báo giá hãng)");
+            if (r.laborMax() > 0) sb.append(", công ").append(VND.format(r.laborMin())).append("-").append(VND.format(r.laborMax()));
+            if (r.paintMax() > 0) sb.append(", sơn mặt ngoài ").append(VND.format(r.paintMin())).append("-").append(VND.format(r.paintMax()));
+            sb.append("\n");
+        }
+        sb.append("QUY TẮC SỬA/THAY TỪNG CHI TIẾT: vỏ kim loại biến dạng dưới 30-40% chưa gãy gân/rách tôn -> SỬA (gò + sơn); ")
+                .append("nhựa, kính, gioăng, phe cài vỡ/rách -> THAY MỚI; chi phí sửa vượt 50% giá thay mới của chi tiết -> THAY; ")
+                .append("thanh gia cường/khung xương đã cong -> THAY. Chi tiết ẩn (dây điện, cảm biến, xốp cản, xà ngang nóc) không thấy trong ảnh -> KHÔNG tính tiền, chỉ ghi vào indirectNote là cần tháo kiểm tra trực tiếp.\n");
+        sb.append("QUY TẮC SƠN: sửa -> sơn mặt ngoài; thay mới panel kim loại (cửa/capo/cốp/tai/nóc) -> sơn cả mặt trong + mặt ngoài, tiền sơn gấp ")
+                .append(String.format(Locale.ROOT, "%.1f", replacePanelFactor)).append(" lần sơn mặt ngoài. ")
+                .append("Màu khó (trắng ngọc trai, đỏ pha lê, kim loại) -> cộng sơn lan panel kề bằng ")
+                .append(Math.round(blendFactor * 100)).append("% tiền sơn mặt ngoài của panel chính, ghi thành 1 chi tiết riêng tên \"Sơn lan panel kề (màu khó)\".\n");
+        sb.append("THIỆT HẠI GIÁN TIẾP (ghi vào indirectNote, KHÔNG tính vào tiền bồi thường): mất zin/mất keo chỉ nguyên bản, hư ẩn cần tháo kiểm tra, thời gian nằm xưởng ước tính (repairDays: sơn dặm 1 ngày, gò+sơn 1 chi tiết 1-2 ngày, thay panel + sơn 2-4 ngày, nhiều panel 5-7 ngày, khung 1-3 tuần).\n");
+        return sb.toString();
+    }
+
+    /** Tim chi tiet trong bang theo bo phan chuan + ten AI goi (so token da bo dau). */
+    public ComponentRow findComponent(String canonicalPart, String aiComponentName) {
+        if (aiComponentName == null || aiComponentName.isBlank()) return null;
+        String norm = normalize(aiComponentName);
+        ComponentRow best = null;
+        int bestScore = 0;
+        for (ComponentRow r : rows()) {
+            if (canonicalPart != null && !r.part().equals(canonicalPart)) continue;
+            String rn = normalize(r.name());
+            int score = 0;
+            for (String tok : rn.split(" ")) {
+                if (tok.length() >= 3 && norm.contains(tok)) score++;
+            }
+            if (norm.contains(rn) || rn.contains(norm)) score += 3;
+            if (score > bestScore) { bestScore = score; best = r; }
+        }
+        return bestScore >= 1 ? best : null;
+    }
+
+    /**
+     * Chot 3 khoan cua 1 chi tiet ve nac min/giua/max cua bang.
+     * action = "SUA" -> phu tung = 0. action = "THAY" + panel kim loai -> son x he so.
+     * Tra ve {part, labor, paint} da chot; khong tim thay chi tiet -> tra nguyen gia AI.
+     */
+    public long[] snapComponent(String canonicalPart, String aiComponentName, String action,
+                                long part, long labor, long paint) {
+        ComponentRow r = findComponent(canonicalPart, aiComponentName);
+        if (r == null) return new long[]{part, labor, paint};
+        boolean replace = "THAY".equalsIgnoreCase(action == null ? "" : action.trim());
+        long p = replace ? snap(part, r.partMin(), r.partMax()) : 0;
+        long l = snap(labor, r.laborMin(), r.laborMax());
+        long paintMin = r.paintMin(), paintMax = r.paintMax();
+        if (replace && PANEL_COMPONENTS.contains(r.name())) {
+            paintMin = Math.round(paintMin * replacePanelFactor);
+            paintMax = Math.round(paintMax * replacePanelFactor);
+        }
+        long s = snap(paint, paintMin, paintMax);
+        return new long[]{p, l, s};
+    }
+
+    /** Khoang tong (min, max) cua 1 chi tiet theo action - dung cho nac min cua vet thieu so. */
+    public long[] totalRange(String canonicalPart, String aiComponentName, String action) {
+        ComponentRow r = findComponent(canonicalPart, aiComponentName);
+        if (r == null) return null;
+        boolean replace = "THAY".equalsIgnoreCase(action == null ? "" : action.trim());
+        long paintMin = r.paintMin(), paintMax = r.paintMax();
+        if (replace && PANEL_COMPONENTS.contains(r.name())) {
+            paintMin = Math.round(paintMin * replacePanelFactor);
+            paintMax = Math.round(paintMax * replacePanelFactor);
+        }
+        long min = (replace ? r.partMin() : 0) + r.laborMin() + paintMin;
+        long max = (replace ? r.partMax() : 0) + r.laborMax() + paintMax;
+        return new long[]{min, max};
+    }
+
+    private static long snap(long value, long min, long max) {
+        if (max <= 0) return Math.max(0, value);
+        long mid = (min + max) / 2;
+        long best = min;
+        long bestDist = Math.abs(value - best);
+        for (long a : new long[]{mid, max}) {
+            long d = Math.abs(value - a);
+            if (d < bestDist) { bestDist = d; best = a; }
+        }
+        return best;
+    }
+
+    static String normalize(String s) {
+        String n = s.replace('đ', 'd').replace('Đ', 'd');
+        n = Normalizer.normalize(n, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        return n.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 ]", " ").replaceAll(" +", " ").trim();
+    }
+}

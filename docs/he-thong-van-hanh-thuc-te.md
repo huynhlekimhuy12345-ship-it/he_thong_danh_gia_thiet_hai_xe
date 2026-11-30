@@ -222,15 +222,34 @@ không trộn với nội dung đã xác minh.
   ý khi sửa báo cáo và lịch sử tình trạng.
   Nguồn: code: `PriceTableService.java` (`actionFor`), `ClaimAssessmentService.java`
   (`fillRepairInfo`), `PriceController.java`, `index.html`.
-- **Khấu hao theo đời xe (30/11/2026):** giá gốc vẫn theo bộ phận × mức độ
-  (không theo hãng xe), nhưng phụ tùng THAY MỚI (vết Mức 3) bị trừ khấu hao
-  theo tuổi xe theo bảng của Bảo Việt (Quy tắc bảo hiểm vật chất ô tô): dưới 3
-  năm 0%, 3 đến dưới 6 năm 15%, 6 đến dưới 15 năm 25%, từ 15 năm 50% — xe
-  2025 thay cửa được đủ tiền, xe 2013 chỉ còn 75%. Kính chắn gió và gương chiếu
-  hậu không khấu hao (theo DBV); sơn dặm/gò sơn là tiền công + sơn nên không
-  trừ. Backend áp sau khi chốt giá, hiện dòng khấu hao ở kết quả + form in;
-  giám định viên sửa tay thì số sửa tay là cuối cùng (không áp lại).
-  Nguồn: web: quy tắc Bảo Việt qua https://tinhte.vn/thread/bao-hiem-vat-chat-o-to-bao-viet-co-gi-can-biet.3982188/ (tra cứu 30/11/2026); https://dbv247.com.vn/bao-hiem-vat-chat-oto (miễn khấu hao kính/gương); code: `ClaimAssessmentService.java` (`depreciationPercentForAge`).
+- **Khấu hao theo đời xe (30/11/2026, đính chính cùng ngày theo văn bản gốc):**
+  giá gốc vẫn theo bộ phận × mức độ (không theo hãng xe), nhưng phụ tùng THAY
+  MỚI bị trừ khấu hao theo tuổi xe theo bảng Bảo Việt (QĐ 6556/QĐ-BHBV, Điều
+  11.1b): dưới 3 năm 0%, 3 đến dưới 6 năm 15%, 6 đến dưới 10 năm 25%, 10 đến
+  dưới 15 năm **35%**, từ 15 năm 50% — xe 2025 thay cửa được đủ tiền, xe 2013
+  (13 năm) chỉ còn 65%. (Bản đầu gộp 6–<15 năm thành 25%, đã sửa theo văn bản
+  gốc; PVI có bảng tương tự 0/15/25/35/45%.) Kính chắn gió và gương chiếu hậu
+  không khấu hao (theo DBV/PVI); công + sơn không khấu hao. Từ bản giá theo
+  chi tiết, khấu hao chỉ trừ vào tiền phụ tùng của từng chi tiết thay mới.
+  Backend áp sau khi chốt giá, hiện dòng khấu hao ở kết quả + form in; giám
+  định viên sửa tay thì số sửa tay là cuối cùng (không áp lại).
+  Nguồn: web: quy tắc Bảo Việt qua https://tinhte.vn/thread/bao-hiem-vat-chat-o-to-bao-viet-co-gi-can-biet.3982188/ + văn bản gốc https://www.scribd.com/document/599590101/QT-BHVC-OTO (tra cứu 30/11/2026); https://dbv247.com.vn/bao-hiem-vat-chat-oto (miễn khấu hao kính/gương); code: `ClaimAssessmentService.java` (`depreciationPercentForAge`).
+- **Giá theo chi tiết cấu thành (30/11/2026 tối):** mỗi bộ phận chia thành các
+  chi tiết (khung vỏ / kính-gioăng / cơ khí-điện tử / nội thất) trong
+  `component-table.json` (52 chi tiết, 11 bộ phận; động cơ thủy kích giữ cách
+  cũ). AI liệt kê chi tiết bị hư từng vết, quyết SỬA/THAY theo ngưỡng (vỏ kim
+  loại biến dạng <30–40% chưa gãy gân → sửa; nhựa/kính/gioăng vỡ → thay; chi
+  phí sửa >50% giá thay → thay theo PVI Điều 15.1.6; thanh gia cường cong →
+  thay), định giá 3 khoản phụ tùng + công + sơn; thay panel sơn trong+ngoài
+  ×2; màu khó cộng sơn lan 50% (chuẩn Mitchell). Backend bỏ phiếu chi tiết qua
+  3 lần chạy + chốt nấc từng khoản; tổng vết = tổng chi tiết. Thiệt hại gián
+  tiếp (mất zin, hư ẩn, nằm xưởng) tách dòng tham khảo — bảo hiểm VN loại trừ
+  (PVI Điều 13.2). Chi tiết chưa có giá công khai (cảm biến túi khí hông, dây
+  điện, công tắc, tôn nóc thay mới...) để 0đ + cờ "cần báo giá hãng".
+  Nguồn: web: 1CAR Gara, Ô tô Mỹ Đình THC, Thiên Minh, Mcar Pro, Thanh Phong
+  Auto, Mytour, Auto HC 579, Sửa Chữa Ô Tô TPHCM, quy tắc PVI (cms.pvi.digital)
+  + Bảo Việt (Scribd), Mitchell guide qua peachyback.com (tra cứu 30/11/2026);
+  code: `component-table.json`, `ComponentTableService.java`, `GeminiService.java`.
 - **Ảnh trần xe bắt buộc (30/11/2026):** bộ ảnh tối thiểu phải phủ toàn bộ bên
   ngoài xe gồm cả trần xe (nóc xe) — checklist 2 tab, prompt AI (thiếu ảnh trần
   thì yêu cầu bổ sung) và thông báo thiếu ảnh đều có mục này. Bảng giá thêm

@@ -18,7 +18,9 @@ import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
@@ -228,14 +230,16 @@ public class ClaimAssessmentService {
 
     /**
      * % khau hao phu tung thay moi theo tuoi xe — bang cua Bao Viet (Quy tac bao hiem
-     * vat chat o to): duoi 3 nam 0%, 3 den duoi 6 nam 15%, 6 den duoi 15 nam 25%,
-     * tu 15 nam 50%. Chi ap cho vet Muc 3 (thay moi); kinh chan gio va guong chieu
-     * hau khong khau hao (theo DBV). Son dam / go son la tien cong + son nen khong tru.
+     * vat chat o to, QD 6556/QD-BHBV Dieu 11.1b): duoi 3 nam 0%, 3 den duoi 6 nam
+     * 15%, 6 den duoi 10 nam 25%, 10 den duoi 15 nam 35%, tu 15 nam 50%. Chi ap
+     * cho phu tung THAY MOI; kinh chan gio va guong chieu hau khong khau hao (theo
+     * DBV/PVI). Cong + son khong khau hao.
      */
     static int depreciationPercentForAge(int ageYears) {
         if (ageYears < 3) return 0;
         if (ageYears < 6) return 15;
-        if (ageYears < 15) return 25;
+        if (ageYears < 10) return 25;
+        if (ageYears < 15) return 35;
         return 50;
     }
 
@@ -267,6 +271,22 @@ public class ClaimAssessmentService {
                 item.setReferenceComparisonNote(d.getReferenceComparisonNote());
                 item.setSeverityLevel(d.getSeverityLevel());
                 item.setDamagePercent(d.getDamagePercent());
+                List<ClaimAssessment.ComponentItem> comps = new ArrayList<>();
+                if (d.getComponents() != null) {
+                    for (GeminiAssessmentResult.Component c : d.getComponents()) {
+                        ClaimAssessment.ComponentItem ci = new ClaimAssessment.ComponentItem();
+                        ci.setName(c.getName());
+                        ci.setAction(c.getAction());
+                        ci.setPartCostVnd(Math.max(0, c.getPartCostVnd()));
+                        ci.setLaborCostVnd(Math.max(0, c.getLaborCostVnd()));
+                        ci.setPaintCostVnd(Math.max(0, c.getPaintCostVnd()));
+                        ci.setNote(c.getNote());
+                        comps.add(ci);
+                    }
+                }
+                item.setComponents(comps);
+                item.setIndirectNote(d.getIndirectNote());
+                item.setRepairDays(Math.max(0, d.getRepairDays()));
                 item.setEstimatedCostVnd(d.getEstimatedCostVnd());
                 item.setConfidenceScore(d.getConfidenceScore());
                 fillRepairInfo(item);
@@ -286,18 +306,32 @@ public class ClaimAssessmentService {
             depPct = depreciationPercentForAge(age);
             if (depPct > 0) {
                 for (ClaimAssessment.DamageItem item : damages) {
-                    if (item.getSeverityLevel() != 3) continue;
                     String canon = priceTableService.canonicalPart(item.getPartName());
                     if ("Kính chắn gió".equals(canon) || "Gương chiếu hậu".equals(canon)) continue;
                     long before = item.getEstimatedCostVnd();
-                    long after = Math.round(before * (100 - depPct) / 100000.0) * 1000;
-                    item.setEstimatedCostVnd(after);
-                    if (item.getPriceMinVnd() > 0) item.setPriceMinVnd(Math.round(item.getPriceMinVnd() * (100 - depPct) / 100000.0) * 1000);
-                    if (item.getPriceMaxVnd() > 0) item.setPriceMaxVnd(Math.round(item.getPriceMaxVnd() * (100 - depPct) / 100000.0) * 1000);
-                    total += after - before;
+                    if (item.getComponents() != null && !item.getComponents().isEmpty()) {
+                        // Khau hao theo CHI TIET: chi tru tien phu tung cua chi tiet THAY moi
+                        // (cong + son khong tru), roi cong lai tong vet tu cac chi tiet.
+                        long compSum = 0;
+                        for (ClaimAssessment.ComponentItem ci : item.getComponents()) {
+                            if ("THAY".equalsIgnoreCase(ci.getAction() == null ? "" : ci.getAction().trim())
+                                    && ci.getPartCostVnd() > 0) {
+                                ci.setPartCostVnd(Math.round(ci.getPartCostVnd() * (100 - depPct) / 100000.0) * 1000);
+                            }
+                            compSum += ci.getPartCostVnd() + ci.getLaborCostVnd() + ci.getPaintCostVnd();
+                        }
+                        if (compSum > 0) item.setEstimatedCostVnd(compSum);
+                    } else if (item.getSeverityLevel() == 3) {
+                        // Ho so khong co chi tiet: giu cach cu (tru ca vet Muc 3).
+                        long after = Math.round(before * (100 - depPct) / 100000.0) * 1000;
+                        item.setEstimatedCostVnd(after);
+                        if (item.getPriceMinVnd() > 0) item.setPriceMinVnd(Math.round(item.getPriceMinVnd() * (100 - depPct) / 100000.0) * 1000);
+                        if (item.getPriceMaxVnd() > 0) item.setPriceMaxVnd(Math.round(item.getPriceMaxVnd() * (100 - depPct) / 100000.0) * 1000);
+                    }
+                    total += item.getEstimatedCostVnd() - before;
                 }
                 String note = "Đã trừ khấu hao theo đời xe: xe năm " + vehicleYear + " khấu hao " + depPct
-                        + "% cho phụ tùng thay mới (vết Mức 3, trừ kính chắn gió/gương chiếu hậu).";
+                        + "% cho phụ tùng thay mới (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu; công và sơn không khấu hao).";
                 String cn = assessment.getConsensusNote();
                 assessment.setConsensusNote(cn == null || cn.isBlank() ? note : cn + " " + note);
             }
@@ -350,11 +384,24 @@ public class ClaimAssessmentService {
         if (!"OK".equals(a.getValidationStatus())) {
             throw new IllegalArgumentException("Chỉ chỉnh sửa được hồ sơ đã thẩm định xong (trạng thái OK).");
         }
+        // Giu lai chi tiet cau thanh cua vet cu neu form sua khong gui kem (sua o cap vet).
+        Map<String, ClaimAssessment.DamageItem> oldByPart = new HashMap<>();
+        if (a.getDamages() != null) {
+            for (ClaimAssessment.DamageItem old : a.getDamages()) {
+                if (old.getPartName() != null) oldByPart.put(old.getPartName(), old);
+            }
+        }
         List<ClaimAssessment.DamageItem> cleaned = new ArrayList<>();
         long total = 0;
         if (damages != null) {
             for (ClaimAssessment.DamageItem d : damages) {
                 if (d == null || d.getPartName() == null || d.getPartName().isBlank()) continue;
+                if ((d.getComponents() == null || d.getComponents().isEmpty()) && oldByPart.containsKey(d.getPartName())) {
+                    ClaimAssessment.DamageItem old = oldByPart.get(d.getPartName());
+                    d.setComponents(old.getComponents());
+                    if (d.getIndirectNote() == null) d.setIndirectNote(old.getIndirectNote());
+                    if (d.getRepairDays() <= 0) d.setRepairDays(old.getRepairDays());
+                }
                 if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
                 if (d.getDamagePercent() < 0) d.setDamagePercent(0);
                 if (d.getDamagePercent() > 100) d.setDamagePercent(100);
@@ -400,6 +447,11 @@ public class ClaimAssessmentService {
                     details.add(d.getPartName() + " — Mức " + d.getSeverityLevel()
                             + (d.getDamagePercent() > 0 ? " (hư hại ~" + d.getDamagePercent() + "%)" : "")
                             + (d.getRepairMethod() != null && !d.getRepairMethod().isBlank() ? " — cách sửa: " + d.getRepairMethod() : "")
+                            + (d.getComponents() != null && !d.getComponents().isEmpty()
+                                    ? " [" + d.getComponents().size() + " chi tiết: "
+                                            + String.join(", ", d.getComponents().stream()
+                                                    .map(c -> c.getName() + " (" + ("THAY".equalsIgnoreCase(c.getAction() == null ? "" : c.getAction().trim()) ? "thay" : "sửa") + ")")
+                                                    .toList()) + "]" : "")
                             + " — " + String.format("%,d", d.getEstimatedCostVnd()) + " đ");
                 }
             }

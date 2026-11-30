@@ -114,6 +114,11 @@
   .bell-empty{padding:16px;color:var(--muted);font-size:13.5px}
   .pct-bar{height:6px;border-radius:99px;background:rgba(148,163,184,.25);margin-top:5px;overflow:hidden;min-width:74px}
   .pct-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#f59e0b,#ef4444);border-radius:99px}
+  .comp-row td{background:rgba(16,185,129,.05);padding:8px 10px}
+  .comp-box{font-size:13.5px}
+  .comp-table{width:100%;border-collapse:collapse;margin-top:6px;font-size:13px}
+  .comp-table th,.comp-table td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+  .comp-table td.money,.comp-table th.money{text-align:right}
   .pill.proc{background:rgba(59,130,246,.16);color:#60a5fa}
   .map-frame{width:100%;height:480px;border:1px solid var(--card-border);border-radius:14px;background:#0d1830}
   .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
@@ -673,7 +678,7 @@ function renderResult(r, target){
   if(r.assessmentSummary) html += '<p style="font-size:14.5px;line-height:1.7;margin:12px 0">'+r.assessmentSummary+'</p>';
   html += '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   if(r.consensusNote) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#34d399">🔁 '+esc(r.consensusNote)+'</p>';
-  if(r.depreciationPercent>0) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#fbbf24">🚗 Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (vết Mức 3, trừ kính chắn gió/gương chiếu hậu). Sơn dặm/gò sơn không trừ khấu hao.</p>';
+  if(r.depreciationPercent>0) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#fbbf24">🚗 Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu). Công và sơn không khấu hao.</p>';
   if(r.customerNote) html += '<p style="font-size:14px;line-height:1.7;margin:12px 0">📝 <b>Mô tả của khách:</b> '+esc(r.customerNote)+'</p>';
 
   if(r.damages && r.damages.length){
@@ -688,6 +693,18 @@ function renderResult(r, target){
         + ((d.priceMinVnd>0&&d.priceMaxVnd>0)?'<br><span class="muted" style="font-size:12px">dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+'</span>':'')
         + '</td>'
         + '<td>'+Math.round((d.confidenceScore||0)*100)+'%</td></tr>';
+      if(d.components && d.components.length){
+        html += '<tr class="comp-row"><td colspan="7"><div class="comp-box"><b>Chi tiết cấu thành bị hư:</b>'
+          + '<table class="comp-table"><thead><tr><th>Chi tiết</th><th>Sửa / Thay</th><th>Phụ tùng</th><th>Công</th><th>Sơn</th><th>Thành tiền</th></tr></thead><tbody>'
+          + d.components.map(c=>'<tr><td>'+esc(c.name||'')+(c.note?'<br><span class="muted" style="font-size:12px">'+esc(c.note)+'</span>':'')+'</td>'
+              + '<td>'+(String(c.action||'').toUpperCase()==='THAY'?'<span class="pill warn">Thay mới</span>':'<span class="pill ok">Sửa</span>')+'</td>'
+              + '<td class="money">'+fmt(c.partCostVnd||0)+'</td><td class="money">'+fmt(c.laborCostVnd||0)+'</td><td class="money">'+fmt(c.paintCostVnd||0)+'</td>'
+              + '<td class="money"><b>'+fmt((c.partCostVnd||0)+(c.laborCostVnd||0)+(c.paintCostVnd||0))+'</b></td></tr>').join('')
+          + '</tbody></table>'
+          + (d.repairDays>0?'<div style="margin-top:6px;font-size:13px">🕐 Thời gian nằm xưởng ước tính: <b>'+d.repairDays+' ngày</b></div>':'')
+          + (d.indirectNote?'<div style="margin-top:6px;font-size:13px;color:#fbbf24">⚠️ Thiệt hại gián tiếp (tham khảo, không tính vào bồi thường): '+esc(d.indirectNote)+'</div>':'')
+          + '</div></td></tr>';
+      }
     }
     html += '</tbody></table>';
     const ded = r.deductibleVnd||0;
@@ -853,7 +870,14 @@ async function printClaimForm(id){
   let veh = null;
   try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate)); }catch(e){}
   const sevLabel = n => n===1?'Mức 1: Xước nhẹ':n===3?'Mức 3: Vỡ/Biến dạng nặng':'Mức 2: Móp vừa';
-  const rows = (r.damages||[]).map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.partName)+'</td><td>'+esc(d.observedCondition||'')+'</td><td>'+sevLabel(d.severityLevel)+(d.damagePercent>0?'<br>(hư hại ~'+d.damagePercent+'%)':'')+'</td><td>'+esc(d.repairMethod||'—')+'</td><td style="text-align:right">'+fmt(d.estimatedCostVnd)+((d.priceMinVnd>0&&d.priceMaxVnd>0)?'<br><span style="font-size:11px;color:#555">(dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+')</span>':'')+'</td></tr>').join('');
+  const compRows = d => (d.components&&d.components.length)
+    ? '<tr><td colspan="6" style="background:#f7f7f7"><b>Chi tiết cấu thành:</b><table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:4px"><thead><tr><th>Chi tiết</th><th>Sửa/Thay</th><th>Phụ tùng</th><th>Công</th><th>Sơn</th><th>Thành tiền</th></tr></thead><tbody>'
+      + d.components.map(c=>'<tr><td>'+esc(c.name||'')+'</td><td>'+(String(c.action||'').toUpperCase()==='THAY'?'Thay mới':'Sửa')+'</td><td style="text-align:right">'+fmt(c.partCostVnd||0)+'</td><td style="text-align:right">'+fmt(c.laborCostVnd||0)+'</td><td style="text-align:right">'+fmt(c.paintCostVnd||0)+'</td><td style="text-align:right"><b>'+fmt((c.partCostVnd||0)+(c.laborCostVnd||0)+(c.paintCostVnd||0))+'</b></td></tr>').join('')
+      + '</tbody></table>'
+      + (d.repairDays>0?'<div>Thời gian nằm xưởng ước tính: '+d.repairDays+' ngày</div>':'')
+      + (d.indirectNote?'<div>Thiệt hại gián tiếp (tham khảo, không tính vào bồi thường): '+esc(d.indirectNote)+'</div>':'')
+      + '</td></tr>' : '';
+  const rows = (r.damages||[]).map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.partName)+'</td><td>'+esc(d.observedCondition||'')+'</td><td>'+sevLabel(d.severityLevel)+(d.damagePercent>0?'<br>(hư hại ~'+d.damagePercent+'%)':'')+'</td><td>'+esc(d.repairMethod||'—')+'</td><td style="text-align:right">'+fmt(d.estimatedCostVnd)+((d.priceMinVnd>0&&d.priceMaxVnd>0)?'<br><span style="font-size:11px;color:#555">(dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+')</span>':'')+'</td></tr>' + compRows(d)).join('');
   $('#printForm').innerHTML = '<h1>FORM ĐÁNH GIÁ THIỆT HẠI XE</h1>'
     + '<div class="pf-sub">AI Motor Claim Assessor · Hệ thống thẩm định thiệt hại xe bằng AI</div>'
     + '<div class="pf-info">'
@@ -863,7 +887,7 @@ async function printClaimForm(id){
     + (r.manuallyEdited?'<br><i>Hồ sơ đã được giám định viên chỉnh sửa thủ công sau khi AI đánh giá.</i>':'')
     + '</div>'
     + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Cách sửa đề xuất</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    + (r.depreciationPercent>0 ? '<p style="font-size:13px">Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (vết Mức 3, trừ kính chắn gió/gương chiếu hậu).</p>' : '')
+    + (r.depreciationPercent>0 ? '<p style="font-size:13px">Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu; công và sơn không khấu hao).</p>' : '')
     + '<div class="pf-total">Tổng thiệt hại ước tính: <b>'+fmt(r.totalCompensationVnd)+'</b><br>Trừ mức miễn thường: <b>− '+fmt(r.deductibleVnd||0)+'</b><br>BỒI THƯỜNG THỰC NHẬN (ĐỀ XUẤT): <b>'+fmt(r.netCompensationVnd||0)+'</b></div>'
     + '<p class="pf-note">Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao. Kết quả do AI đề xuất, giám định viên chốt cuối cùng.</p>'
     + '<div class="pf-sign"><div>Khách hàng<div class="line">(Ký, ghi rõ họ tên)</div></div><div>Giám định viên<div class="line">(Ký, ghi rõ họ tên)</div></div></div>';

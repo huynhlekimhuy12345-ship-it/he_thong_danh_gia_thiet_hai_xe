@@ -38,6 +38,7 @@ public class GeminiService {
     private final ObjectMapper objectMapper;
     private final AppConfigService appConfigService;
     private final PriceTableService priceTableService;
+    private final ComponentTableService componentTableService;
 
     @Value("${gemini.api.key:}")
     private String apiKeyProperty;
@@ -49,10 +50,11 @@ public class GeminiService {
     private String apiBaseUrl;
 
     public GeminiService(ObjectMapper objectMapper, AppConfigService appConfigService,
-                         PriceTableService priceTableService) {
+                         PriceTableService priceTableService, ComponentTableService componentTableService) {
         this.objectMapper = objectMapper;
         this.appConfigService = appConfigService;
         this.priceTableService = priceTableService;
+        this.componentTableService = componentTableService;
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(60_000);
         factory.setReadTimeout(180_000);
@@ -234,6 +236,23 @@ public class GeminiService {
                     anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, cần giám định viên xác nhận.";
                 }
             }
+            // Bo phieu tung CHI TIET trong vet (gop theo ten qua cac lan chay, chot nac
+            // tung khoan phu tung/cong/son). Co chi tiet -> gia vet = tong chi tiet;
+            // hu nang >=90% thi gia vet khong thap hon nac max thay moi cua bo phan.
+            List<GeminiAssessmentResult.Component> mergedComps = mergeComponents(g, rep.getPartName(), confident);
+            long compSum = 0;
+            for (GeminiAssessmentResult.Component c : mergedComps) {
+                compSum += c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
+            }
+            if (compSum > 0) {
+                price = destroyed && anchors != null ? Math.max(compSum, anchors[2]) : compSum;
+            }
+            List<Integer> days = new ArrayList<>();
+            for (GeminiAssessmentResult.Damage d : g) {
+                if (d.getRepairDays() > 0) days.add(d.getRepairDays());
+            }
+            days.sort(Integer::compareTo);
+            int votedDays = days.isEmpty() ? 0 : days.get((days.size() - 1) / 2);
             GeminiAssessmentResult.Damage out = new GeminiAssessmentResult.Damage();
             out.setPartName(rep.getPartName());
             out.setObservedCondition(rep.getObservedCondition());
@@ -241,6 +260,9 @@ public class GeminiService {
             out.setReferenceComparisonNote((rep.getReferenceComparisonNote() == null ? "" : rep.getReferenceComparisonNote()) + anchorNote);
             out.setSeverityLevel(votedSev);
             out.setDamagePercent(votedPct);
+            out.setComponents(mergedComps);
+            out.setIndirectNote(rep.getIndirectNote());
+            out.setRepairDays(votedDays);
             out.setEstimatedCostVnd(price);
             out.setConfidenceScore(confSum / g.size());
             voted.add(out);
@@ -276,6 +298,57 @@ public class GeminiService {
         note.append(").");
         chosen.setConsensusNote(note.toString());
         return chosen;
+    }
+
+    /**
+     * Gop cac chi tiet cau thanh cua 1 nhom vet qua cac lan chay: nhom theo ten
+     * (da bo dau), action theo da so (THAY thang khi hoa), moi khoan lay trung vi
+     * thap roi chot nac theo bang gia chi tiet. Vet du da so -> chot theo gia tri
+     * da bo phieu; vet thieu da so -> chot voi gia 0 de roi ve nac min.
+     */
+    private List<GeminiAssessmentResult.Component> mergeComponents(
+            List<GeminiAssessmentResult.Damage> group, String partName, boolean confident) {
+        String canon = priceTableService.canonicalPart(partName);
+        Map<String, List<GeminiAssessmentResult.Component>> byName = new LinkedHashMap<>();
+        for (GeminiAssessmentResult.Damage d : group) {
+            if (d.getComponents() == null) continue;
+            for (GeminiAssessmentResult.Component c : d.getComponents()) {
+                if (c == null || c.getName() == null || c.getName().isBlank()) continue;
+                byName.computeIfAbsent(ComponentTableService.normalize(c.getName()), k -> new ArrayList<>()).add(c);
+            }
+        }
+        List<GeminiAssessmentResult.Component> out = new ArrayList<>();
+        for (List<GeminiAssessmentResult.Component> cs : byName.values()) {
+            int thayCount = 0;
+            List<Long> parts = new ArrayList<>(), labors = new ArrayList<>(), paints = new ArrayList<>();
+            for (GeminiAssessmentResult.Component c : cs) {
+                if ("THAY".equalsIgnoreCase(c.getAction() == null ? "" : c.getAction().trim())) thayCount++;
+                parts.add(Math.max(0, c.getPartCostVnd()));
+                labors.add(Math.max(0, c.getLaborCostVnd()));
+                paints.add(Math.max(0, c.getPaintCostVnd()));
+            }
+            String action = thayCount * 2 >= cs.size() ? "THAY" : "SUA";
+            long part = confident ? lowerMedian(parts) : 0;
+            long labor = confident ? lowerMedian(labors) : 0;
+            long paint = confident ? lowerMedian(paints) : 0;
+            long[] snapped = componentTableService.snapComponent(canon, cs.get(0).getName(), action, part, labor, paint);
+            GeminiAssessmentResult.Component merged = new GeminiAssessmentResult.Component();
+            merged.setName(cs.get(0).getName());
+            merged.setAction(action);
+            merged.setPartCostVnd(snapped[0]);
+            merged.setLaborCostVnd(snapped[1]);
+            merged.setPaintCostVnd(snapped[2]);
+            merged.setNote(cs.get(0).getNote());
+            out.add(merged);
+        }
+        return out;
+    }
+
+    private static long lowerMedian(List<Long> values) {
+        if (values.isEmpty()) return 0;
+        List<Long> sorted = new ArrayList<>(values);
+        sorted.sort(Long::compareTo);
+        return sorted.get((sorted.size() - 1) / 2);
     }
 
     /** Chi so nac gan nhat (0=min, 1=giua, 2=max) cua gia theo o (bo phan x muc do); khong co o -> -1. */
@@ -704,7 +777,7 @@ public class GeminiService {
         sb.append("Nhiệm vụ: đánh giá thiệt hại của 1 chiếc xe từ ảnh khách gửi, đối chiếu với Kho ảnh mẫu dự trữ, ");
         sb.append("đề xuất mức bồi thường hợp lý. Trả lời HOÀN TOÀN bằng tiếng Việt có dấu, chỉ theo đúng JSON schema đã cho, ");
         sb.append("không thêm markdown hay giải thích ngoài JSON. Tất cả các trường văn bản trong JSON (assessmentSummary, observedCondition, ");
-        sb.append("referenceComparisonNote, humanReviewReason, issues, missingPhotos) đều phải viết bằng tiếng Việt có dấu đầy đủ.\n\n");
+        sb.append("referenceComparisonNote, humanReviewReason, issues, missingPhotos, indirectNote, note của từng chi tiết) đều phải viết bằng tiếng Việt có dấu đầy đủ.\n\n");
 
         sb.append("THÔNG TIN XE GỐC (hồ sơ bảo hiểm): biển số ").append(vehicle.getLicensePlate())
                 .append(", loại xe ").append(vehicle.getVehicleType());
@@ -761,13 +834,18 @@ public class GeminiService {
                 + "Ngược lại, vết nhỏ (xước, trầy nhẹ, còn thấy rõ tình trạng) thì severityLevel = 1, tính tiền sơn dặm theo từng vết/bộ phận như bình thường.\n");
         sb.append("4) confidenceScore: 0.0-1.0 theo độ rõ ràng của vết trên ảnh. Vết mờ hoặc chỉ thấy lờ mờ thì hạ điểm mạnh tay.\n");
         sb.append("5) totalCompensationVnd = tổng estimatedCostVnd của các vết (sau khi đã gộp trùng lặp).\n");
-        sb.append("6) ĐỊNH GIÁ THEO BẢNG GIÁ THAM CHIẾU (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");
+        sb.append("6) ĐỊNH GIÁ THEO CHI TIẾT CẤU THÀNH (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");
+        sb.append(componentTableService.formatForPrompt());
         sb.append(priceTableService.formatForPrompt());
         sb.append("   a) Ảnh mẫu REF_xx chỉ dùng để NHẬN DIỆN bộ phận + mức độ (so sánh hình ảnh). Nhãn ảnh mẫu KHÔNG kèm giá — "
                 + "giá của case mẫu (thường là TỔNG TIỀN CẢ VỤ) không được dùng làm estimatedCostVnd của 1 vết.\n");
-        sb.append("   b) Với mỗi vết: xác định bộ phận + mức độ (severityLevel) -> tra BẢNG GIÁ trên -> estimatedCostVnd CHỈ được chọn 1 trong 3 nấc: "
-                + "giá MIN của khoảng (hư hại nhẹ trong mức độ), giá GIỮA khoảng (trung bình), giá MAX của khoảng (nặng trong mức độ). "
-                + "KHÔNG chọn số khác ngoài 3 nấc này. Ghi rõ nấc đã chọn (min/giữa/max) trong referenceComparisonNote.\n");
+        sb.append("   b) Với mỗi vết: xác định bộ phận + mức độ (severityLevel) -> LIỆT KÊ TỪNG CHI TIẾT CẤU THÀNH bị hư trong bộ phận đó (trường components, dùng đúng tên chi tiết trong BẢNG GIÁ THEO CHI TIẾT) -> "
+                + "mỗi chi tiết quyết action = SUA (gò/sơn/hàn) hoặc THAY (thay mới) theo QUY TẮC SỬA/THAY -> định giá 3 khoản của chi tiết: partCostVnd (phụ tùng, = 0 khi SUA), laborCostVnd (công tháo lắp/gò), paintCostVnd (sơn). "
+                + "Mỗi khoản CHỈ được chọn 1 trong 3 nấc của khoảng giá chi tiết đó: MIN (nhẹ), GIỮA (trung bình), MAX (nặng). KHÔNG chọn số khác ngoài 3 nấc này. "
+                + "estimatedCostVnd của vết = TỔNG (phụ tùng + công + sơn) của tất cả chi tiết trong vết. "
+                + "Chỉ liệt kê chi tiết THẤY ĐƯỢC hư hại trong ảnh; chi tiết ẩn không thấy thì ghi vào indirectNote (cần tháo kiểm tra), không tính tiền. "
+                + "Chi tiết có phụ tùng 'chưa có giá công khai' thì để partCostVnd = 0 và ghi note 'cần báo giá hãng'. "
+                + "Đối chiếu tổng của vết với BẢNG GIÁ THAM CHIẾU theo bộ phận × mức độ ở trên: tổng chi tiết phải nằm trong khoảng của ô (bộ phận × mức độ) tương ứng; lệch xa thì rà soát lại chi tiết và đặt requiresHumanReview = true.\n");
         sb.append("   c) Giá KHÔNG phụ thuộc hãng/model xe: cùng bộ phận + cùng mức độ thì cùng giá bảng, dù là Seltos hay Everest. "
                 + "Xe sang/nhập khẩu, đèn LED/laser/adaptive, cảm biến ADAS, khung sườn biến dạng nặng: nếu vượt bảng thì giải thích rõ và đặt requiresHumanReview = true, KHÔNG tự nhân hệ số.\n");
         sb.append("   d) Nếu bộ phận không có trong bảng: ước lượng theo mức tương đương gần nhất, ghi rõ trong referenceComparisonNote và đặt requiresHumanReview = true.\n");
@@ -778,18 +856,34 @@ public class GeminiService {
 
     /** JSON Schema ep Gemini tra ve dung cau truc, khong markdown thua. */
     private Map<String, Object> buildResponseSchema() {
+        Map<String, Object> componentItem = new LinkedHashMap<>();
+        componentItem.put("type", "OBJECT");
+        componentItem.put("properties", Map.of(
+                "name", Map.of("type", "STRING"),
+                "action", Map.of("type", "STRING", "enum", List.of("SUA", "THAY")),
+                "partCostVnd", Map.of("type", "NUMBER"),
+                "laborCostVnd", Map.of("type", "NUMBER"),
+                "paintCostVnd", Map.of("type", "NUMBER"),
+                "note", Map.of("type", "STRING")));
+        componentItem.put("required", List.of("name", "action", "partCostVnd", "laborCostVnd", "paintCostVnd"));
+
+        Map<String, Object> damageProps = new LinkedHashMap<>();
+        damageProps.put("partName", Map.of("type", "STRING"));
+        damageProps.put("observedCondition", Map.of("type", "STRING"));
+        damageProps.put("matchedReferenceId", Map.of("type", "STRING"));
+        damageProps.put("referenceComparisonNote", Map.of("type", "STRING"));
+        damageProps.put("severityLevel", Map.of("type", "INTEGER"));
+        damageProps.put("damagePercent", Map.of("type", "INTEGER"));
+        damageProps.put("components", Map.of("type", "ARRAY", "items", componentItem));
+        damageProps.put("indirectNote", Map.of("type", "STRING"));
+        damageProps.put("repairDays", Map.of("type", "INTEGER"));
+        damageProps.put("estimatedCostVnd", Map.of("type", "NUMBER"));
+        damageProps.put("confidenceScore", Map.of("type", "NUMBER"));
+
         Map<String, Object> damageItem = new LinkedHashMap<>();
         damageItem.put("type", "OBJECT");
-        damageItem.put("properties", Map.of(
-                "partName", Map.of("type", "STRING"),
-                "observedCondition", Map.of("type", "STRING"),
-                "matchedReferenceId", Map.of("type", "STRING"),
-                "referenceComparisonNote", Map.of("type", "STRING"),
-                "severityLevel", Map.of("type", "INTEGER"),
-                "damagePercent", Map.of("type", "INTEGER"),
-                "estimatedCostVnd", Map.of("type", "NUMBER"),
-                "confidenceScore", Map.of("type", "NUMBER")));
-        damageItem.put("required", List.of("partName", "observedCondition", "severityLevel", "damagePercent", "estimatedCostVnd", "confidenceScore"));
+        damageItem.put("properties", damageProps);
+        damageItem.put("required", List.of("partName", "observedCondition", "severityLevel", "damagePercent", "components", "estimatedCostVnd", "confidenceScore"));
 
         Map<String, Object> validation = new LinkedHashMap<>();
         validation.put("type", "OBJECT");

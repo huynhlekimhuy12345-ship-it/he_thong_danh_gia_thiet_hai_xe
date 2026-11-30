@@ -31,6 +31,31 @@ public class GeminiAssessmentResult {
         public void setMissingPhotos(List<String> missingPhotos) { this.missingPhotos = missingPhotos; }
     }
 
+    /** 1 chi tiet cau thanh bi hu trong 1 bo phan: SUA/THAY + 3 khoan phu tung/cong/son. */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public static class Component {
+        private String name;
+        /** SUA (go/son/han) hoac THAY (thay moi). */
+        private String action;
+        private long partCostVnd;
+        private long laborCostVnd;
+        private long paintCostVnd;
+        private String note;
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getAction() { return action; }
+        public void setAction(String action) { this.action = action; }
+        public long getPartCostVnd() { return partCostVnd; }
+        public void setPartCostVnd(long partCostVnd) { this.partCostVnd = partCostVnd; }
+        public long getLaborCostVnd() { return laborCostVnd; }
+        public void setLaborCostVnd(long laborCostVnd) { this.laborCostVnd = laborCostVnd; }
+        public long getPaintCostVnd() { return paintCostVnd; }
+        public void setPaintCostVnd(long paintCostVnd) { this.paintCostVnd = paintCostVnd; }
+        public String getNote() { return note; }
+        public void setNote(String note) { this.note = note; }
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Damage {
         private String partName;
@@ -41,6 +66,12 @@ public class GeminiAssessmentResult {
         private int severityLevel;
         /** Phan tram hu hai cua bo phan (0-100): lam ro muc do, nhat quan voi severityLevel. */
         private int damagePercent;
+        /** Cac chi tiet cau thanh bi hu trong bo phan nay (dinh gia tung chi tiet). */
+        private List<Component> components;
+        /** Thiet hai gian tiep (mat zin, hu an can thao kiem tra...) - tham khao, khong tinh vao boi thuong. */
+        private String indirectNote;
+        /** Thoi gian nam xuong uoc tinh (ngay) cho vet nay. */
+        private int repairDays;
         private long estimatedCostVnd;
         private double confidenceScore;
 
@@ -56,6 +87,12 @@ public class GeminiAssessmentResult {
         public void setSeverityLevel(int severityLevel) { this.severityLevel = severityLevel; }
         public int getDamagePercent() { return damagePercent; }
         public void setDamagePercent(int damagePercent) { this.damagePercent = damagePercent; }
+        public List<Component> getComponents() { return components; }
+        public void setComponents(List<Component> components) { this.components = components; }
+        public String getIndirectNote() { return indirectNote; }
+        public void setIndirectNote(String indirectNote) { this.indirectNote = indirectNote; }
+        public int getRepairDays() { return repairDays; }
+        public void setRepairDays(int repairDays) { this.repairDays = repairDays; }
         public long getEstimatedCostVnd() { return estimatedCostVnd; }
         public void setEstimatedCostVnd(long estimatedCostVnd) { this.estimatedCostVnd = estimatedCostVnd; }
         public double getConfidenceScore() { return confidenceScore; }

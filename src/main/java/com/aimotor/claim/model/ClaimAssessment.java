@@ -90,6 +90,30 @@ public class ClaimAssessment {
         public void setReason(String reason) { this.reason = reason; }
     }
 
+    /** 1 chi tiet cau thanh bi hu trong 1 vet: SUA/THAY + phu tung/cong/son (backend da chot nac). */
+    public static class ComponentItem {
+        private String name;
+        /** SUA (go/son/han) hoac THAY (thay moi). */
+        private String action;
+        private long partCostVnd;
+        private long laborCostVnd;
+        private long paintCostVnd;
+        private String note;
+
+        public String getName() { return name; }
+        public void setName(String name) { this.name = name; }
+        public String getAction() { return action; }
+        public void setAction(String action) { this.action = action; }
+        public long getPartCostVnd() { return partCostVnd; }
+        public void setPartCostVnd(long partCostVnd) { this.partCostVnd = partCostVnd; }
+        public long getLaborCostVnd() { return laborCostVnd; }
+        public void setLaborCostVnd(long laborCostVnd) { this.laborCostVnd = laborCostVnd; }
+        public long getPaintCostVnd() { return paintCostVnd; }
+        public void setPaintCostVnd(long paintCostVnd) { this.paintCostVnd = paintCostVnd; }
+        public String getNote() { return note; }
+        public void setNote(String note) { this.note = note; }
+    }
+
     public static class DamageItem {
         private String partName;
         private String observedCondition;
@@ -99,6 +123,12 @@ public class ClaimAssessment {
         private int severityLevel;
         /** Phan tram hu hai cua bo phan (0-100, 0 = chua co du lieu). */
         private int damagePercent;
+        /** Cac chi tiet cau thanh bi hu (dinh gia tung chi tiet); rong = ho so cu/chua co. */
+        private List<ComponentItem> components = new ArrayList<>();
+        /** Thiet hai gian tiep (mat zin, hu an...) - tham khao, khong tinh vao boi thuong. */
+        private String indirectNote;
+        /** Thoi gian nam xuong uoc tinh (ngay); 0 = chua co. */
+        private int repairDays;
         /** Cach sua de xuat theo bang gia (VD "Son dam", "Go + son", "Thay moi + son"). */
         private String repairMethod;
         /** Khoang chi phi dao dong cua o (bo phan x muc do) trong bang gia; 0 = chua co. */
@@ -119,6 +149,12 @@ public class ClaimAssessment {
         public void setSeverityLevel(int severityLevel) { this.severityLevel = severityLevel; }
         public int getDamagePercent() { return damagePercent; }
         public void setDamagePercent(int damagePercent) { this.damagePercent = damagePercent; }
+        public List<ComponentItem> getComponents() { return components; }
+        public void setComponents(List<ComponentItem> components) { this.components = components; }
+        public String getIndirectNote() { return indirectNote; }
+        public void setIndirectNote(String indirectNote) { this.indirectNote = indirectNote; }
+        public int getRepairDays() { return repairDays; }
+        public void setRepairDays(int repairDays) { this.repairDays = repairDays; }
         public String getRepairMethod() { return repairMethod; }
         public void setRepairMethod(String repairMethod) { this.repairMethod = repairMethod; }
         public long getPriceMinVnd() { return priceMinVnd; }
