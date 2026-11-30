@@ -56,6 +56,10 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
    - Mỗi vết ghi chi tiết: hư kiểu gì, ở đâu, mức độ + %, CÁCH SỬA đề xuất
      (sơn dặm / gò + sơn / thay mới + sơn theo bảng giá) và KHOẢNG chi phí dao
      động (min–max) bên dưới giá ước tính — hiện ở kết quả và form in
+   - Khấu hao theo đời xe (bảng Bảo Việt): phụ tùng thay mới (vết Mức 3) bị trừ
+     theo tuổi xe — dưới 3 năm 0%, 3–<6 năm 15%, 6–<15 năm 25%, từ 15 năm 50%
+     (kính chắn gió/gương không trừ; sơn dặm/gò sơn không trừ) — xe 2025 thay
+     cửa được đủ tiền, xe 2013 chỉ còn 75%
    - Đối chiếu từng vết với ảnh mẫu gần nhất → matchedReferenceId
    - Quá nặng / ngoài phạm vi mẫu → requiresHumanReview = true
         ↓
@@ -137,7 +141,7 @@ mvn spring-boot:run
 
 Mở trình duyệt: **http://localhost:8080**
 
-- Lần chạy đầu, hệ thống tự seed **47 ảnh mẫu** vào Kho ảnh mẫu (4 ảnh test
+- Lần chạy đầu, hệ thống tự seed **50 ảnh mẫu** vào Kho ảnh mẫu (4 ảnh test
   REF_01–REF_04 + 42 ảnh case MoMo REF_05–REF_18 + REF_19 Mercedes).
 - API key cũng có thể nhập ở tab **Cài đặt** trên giao diện (lưu vào SQLite, ưu tiên hơn biến môi trường).
 
@@ -291,7 +295,7 @@ Nguồn: https://www.momo.vn/bao-hiem-o-to/than-vo (truy cập 19/11/2026).
 
 Giá bồi thường **không phụ thuộc hãng/model xe**: cùng bộ phận + cùng mức độ thì
 cùng một giá, dù là Seltos hay Everest. Căn cứ định giá duy nhất của AI là
-**`src/main/resources/price-table.json`** — bảng giá tổng hợp từ **12 nguồn uy
+**`src/main/resources/price-table.json`** — bảng giá tổng hợp từ **14 nguồn uy
 tín** (MoMo, GTX Auto Care, Hoàng Gia Phát, Thiên Minh, Gia Đình Auto, Ô tô Mỹ
 Đình THC, GoGara, Thành Nam Auto, 1CAR Gara, Cao Sang Auto, VietnamNet, Phúc
 Việt Auto), gồm **33 mức giá cho 12 bộ phận** (cản, cửa, capo, trần xe, cốp/đuôi xe, tai
@@ -318,7 +322,7 @@ mục 6 — đọc kỹ trước khi sửa):
 
 Muốn cập nhật giá: sửa `price-table.json` rồi khởi động lại app là có hiệu lực
 (`PriceTableService` nạp file lúc chạy; nếu file lỗi thì tự dùng bảng rút gọn
-để hệ thống vẫn chạy). `README` này liệt kê đầy đủ 12 nguồn + URL trong file
+để hệ thống vẫn chạy). `README` này liệt kê đầy đủ 14 nguồn + URL trong file
 JSON (mục `sources`).
 
 ## Lưu trữ giá bằng SQLite (`db/`)
@@ -335,7 +339,7 @@ còn được lưu trong SQLite để tra cứu, đối chiếu và dùng lại 
 Các bảng:
 
 - `meta` — phiên bản, ngày cập nhật, tiền tệ, phạm vi áp dụng.
-- `price_sources` — 12 nguồn uy tín (tên, link, dùng cho mục nào).
+- `price_sources` — 14 nguồn uy tín (tên, link, dùng cho mục nào).
 - `price_items` — 33 mức giá: 12 bộ phận × 3 mức độ, kèm `confidence`
   (`cao` = nhiều nguồn khớp nhau, `trung bình` = ước tính theo mặt bằng chung).
 - `case_level_anchors` — 4 mốc kiểm tra tổng (va quẹt nhỏ, va chạm nặng,
@@ -371,7 +375,7 @@ thay cho JSON thì bảo em nối tiếp.
 
 | Folder | Chứa gì | Ai ghi | Có commit không |
 |---|---|---|---|
-| `storage/reference-damages/` | Ảnh mẫu đối chiếu (47 ảnh: 4 ảnh test + 42 ảnh case MoMo thật + 1 ảnh REF_19 Mercedes) + file `.json` metadata từng ảnh | Agent chuẩn bị sẵn, user thả thêm ảnh vào rồi bấm **Quét folder** | **Có** — đây là dữ liệu mẫu của hệ thống |
+| `storage/reference-damages/` | Ảnh mẫu đối chiếu (50 ảnh: 4 ảnh test + 42 ảnh case MoMo thật + REF_19 Mercedes + REF_20 Toyota + REF_21 Porsche + REF_22 Audi) + file `.json` metadata từng ảnh | Agent chuẩn bị sẵn, user thả thêm ảnh vào rồi bấm **Quét folder** | **Có** — đây là dữ liệu mẫu của hệ thống |
 | `storage/vehicles/<BIỂN-SỐ>/` | Ảnh gốc của xe lúc mua bảo hiểm (xe chưa hư hại), để đối chiếu vết cũ/mới | App tự lưu khi đăng ký hồ sơ xe | **Không** — dữ liệu thật của khách, chỉ giữ `README.md` |
 | `storage/claims/<MÃ-HỒ-SƠ>/` | Ảnh gốc khách gửi khi yêu cầu thẩm định (đúng bộ ảnh của hồ sơ đó) | App tự lưu sau bước xác minh danh tính, đường dẫn ghi trong `claimPhotoPaths` của hồ sơ | **Không** — dữ liệu thật của khách, chỉ giữ `README.md` |
 

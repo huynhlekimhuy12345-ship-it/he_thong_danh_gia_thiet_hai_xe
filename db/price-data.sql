@@ -84,6 +84,8 @@ INSERT INTO "price_sources" VALUES(9,'1CAR Gara - Bảng giá phụ tùng thân 
 INSERT INTO "price_sources" VALUES(10,'Cao Sang Auto - Chi phí thay kính chắn gió ô tô','https://caosangauto.com/kinh-chan-gio-xe-hoi-o-to-xe-tai-gia-tot-hang-chinh-hang/','Thay kính chắn gió trọn gói từ 5 triệu');
 INSERT INTO "price_sources" VALUES(11,'VietnamNet - Đèn pha ô tô ngày càng đắt đỏ','https://vietnamnet.vn/den-pha-o-to-ngay-cang-dat-do-chi-nut-thau-kinh-cung-co-the-phai-thay-ca-cum-2539244.html','Đèn pha hiện đại thường phải thay cả cụm; LED/laser/adaptive rất đắt (dữ liệu Allianz)');
 INSERT INTO "price_sources" VALUES(12,'Phúc Việt Auto - Làm đồng sơn ô tô','https://phucvietauto.com/lam-dong-son-o-to-gia-re-quan-12-uy-tin-chat-luong-hang-dau/','Làm đồng + sơn 1 cửa, 1 cản, toàn xe');
+INSERT INTO "price_sources" VALUES(13,'Mcar Pro - Bảng giá đồng sơn ô tô chi tiết','https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet','Đối chiếu giá theo bộ phận x phân khúc (sơn dặm cản, gò+sơn tai/cửa, sơn capo/mui 1,2-2,5tr, sơn quây)');
+INSERT INTO "price_sources" VALUES(14,'Mercedes Bình Dương - Chi phí sửa xe ô tô bị móp','https://mercedesbinhduong.vn/bai-viet/chi-phi-sua-xe-o-to-bi-mop/','Đối chiếu giá gò sơn (móp không sơn 300-700k, móp có sơn 800k-1,5tr, gò-sơn cản 1,2-2tr, cửa/hông 1,5-2,5tr)');
 CREATE TABLE reference_cases (
     ref_id           TEXT PRIMARY KEY,
     insurer          TEXT NOT NULL,
@@ -110,6 +112,9 @@ INSERT INTO "reference_cases" VALUES('REF_16','DBV','VinFast VF3 2024','Cản tr
 INSERT INTO "reference_cases" VALUES('REF_17','Liberty','Kia Cerato 2022','Thân xe (trầy xước)',1,'Mức 1: Xước nhẹ','Trầy xước thân xe trong bãi đỗ xe trung tâm thương mại.',6800000,5800000);
 INSERT INTO "reference_cases" VALUES('REF_18','Bảo Long','Ford Everest 2022','Đầu xe (hư hỏng nghiêm trọng)',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm mạnh trên cao tốc với xe phía trước, đầu xe hư hỏng nghiêm trọng.',75000000,7079000);
 INSERT INTO "reference_cases" VALUES('REF_19','MIC + OPES','Mercedes-Benz GLC200','Thân xe (trầy xước nhiều vết)',1,'Mức 1: Xước nhẹ','Bị cào xước 7 vị trí trên thân xe (cửa, hông sau). Chi phí sửa chữa thực tế 8.200.000đ; giám định thiệt hại 6.862.000đ. Báo giá hãng 127,6 triệu và yêu cầu 470 triệu đã bị tòa bác.',8200000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_20','Tasco','VinFast VF 3 (năm sx 2026)','Đầu xe + Đèn pha trái',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm liên hoàn 3 xe, hư góc trước trái (vỡ đèn pha, móp tai xe, hở cản trước). Đề xuất sửa gara Ô tô Điện Thăng Long 7.086.905đ (chưa VAT), bảo hiểm chi trả 100%, chủ xe trả khấu trừ 540.000đ.',7086905,5000000);
+INSERT INTO "reference_cases" VALUES('REF_21','Liberty (đang làm hồ sơ)','Porsche Panamera','Cánh cửa',2,'Mức 2: Móp vừa','Móp lõm sâu + rách sơn mép dưới cửa trước bên phụ và tai xe. Báo giá hãng Prestige Sports Cars 238.250.692đ gồm VAT (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá).',238250692,NULL);
+INSERT INTO "reference_cases" VALUES('REF_22','Không nêu tên','Audi A8 2023','Đầu xe',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm với xe khách, hư góc trước trái (cản, đèn pha, tai xe). Báo giá Audi HCM 428.068.800đ (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá). Ảnh hiện trường, vết hư bị che một phần.',428068800,NULL);
 CREATE TABLE reference_photos (
     ref_id   TEXT PRIMARY KEY,
     case_ref TEXT NOT NULL REFERENCES reference_cases (ref_id),
@@ -159,8 +164,11 @@ INSERT INTO "reference_photos" VALUES('REF_18','REF_18','ref-18-everest-dau-xe.j
 INSERT INTO "reference_photos" VALUES('REF_18b','REF_18','ref-18b-everest-dau-xe.jpg',2);
 INSERT INTO "reference_photos" VALUES('REF_18c','REF_18','ref-18c-everest-dau-xe.jpg',3);
 INSERT INTO "reference_photos" VALUES('REF_19','REF_19','ref-19-merc-glc200-tray-xuoc.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_20','REF_20','ref-20-vf3-dau-xe-den-pha.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_21','REF_21','ref-21-porsche-panamera-cua.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_22','REF_22','ref-22-audi-a8-dau-xe.jpg',1);
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('price_sources',12);
+INSERT INTO "sqlite_sequence" VALUES('price_sources',14);
 INSERT INTO "sqlite_sequence" VALUES('price_items',33);
 INSERT INTO "sqlite_sequence" VALUES('case_level_anchors',4);
 COMMIT;

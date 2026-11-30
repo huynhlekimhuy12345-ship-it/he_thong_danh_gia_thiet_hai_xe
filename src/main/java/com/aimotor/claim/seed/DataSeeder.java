@@ -213,7 +213,16 @@ public class DataSeeder implements CommandLineRunner {
                         75_000_000, "storage/reference-damages/ref-18c-everest-dau-xe.jpg"),
                 new ReferenceDamage("REF_19", "Thân xe (trầy xước nhiều vết)", 1, "Mức 1: Xước nhẹ",
                         "Case thực tế Tuổi Trẻ (10/2026) - Mercedes-Benz GLC200: bị cào xước 7 vị trí trên thân xe (cửa, hông sau). Chi phí sửa chữa thực tế 8.200.000đ (chủ xe trả 2.000.000đ, bảo hiểm MIC + OPES trả 6.200.000đ); giám định thiệt hại 6.862.000đ. Báo giá hãng 127,6 triệu và yêu cầu bồi thường 470 triệu đã bị tòa bác - KHÔNG dùng 2 số đó. 7 vị trí ~ 1,17 triệu/vị trí, khớp khoảng sơn dặm 1 chi tiết trong bảng giá tham chiếu.",
-                        8_200_000, "storage/reference-damages/ref-19-merc-glc200-tray-xuoc.jpg")
+                        8_200_000, "storage/reference-damages/ref-19-merc-glc200-tray-xuoc.jpg"),
+                new ReferenceDamage("REF_20", "Đầu xe + Đèn pha trái", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế Dân trí + Facebook (chủ xe Ngô Minh Huyền, 29/04/2026) - VinFast VF 3 (năm sản xuất 2026, biển 30H-25185): va chạm liên hoàn 3 xe trên cầu vượt An Dương - Thanh Niên (Hà Nội) tối 17/04/2026, hư góc trước trái — vỡ đèn pha, móp tai xe, hở cản trước. Đề xuất sửa chữa gara Ô tô Điện Thăng Long: 7.086.905đ sau giảm giá chưa VAT (phụ tùng 5.174.339đ + sơn 1.400.000đ + nhân công 1.300.000đ), bảo hiểm chi trả 100%, chủ xe trả khấu trừ 540.000đ.",
+                        7_086_905, "storage/reference-damages/ref-20-vf3-dau-xe-den-pha.jpg"),
+                new ReferenceDamage("REF_21", "Cánh cửa", 2, "Mức 2: Móp vừa",
+                        "Case thực tế Facebook (chủ xe Đặng Bảo Trâm) - Porsche Panamera trắng: móp lõm sâu + rách sơn ở mép dưới cửa trước bên phụ và tai xe sau hốc bánh trước. Báo giá chính hãng Prestige Sports Cars (thay + sơn cửa trước phải, tai xe, sửa cột A dưới, phụ tùng kèm theo) 238.250.692đ gồm VAT; chủ xe đang làm hồ sơ bảo hiểm Liberty. LƯU Ý: đây là giá hãng xe sang — case này CHỈ dùng để chuẩn mức độ hư hại, KHÔNG dùng làm giá theo bộ phận (giá bồi thường vẫn theo bảng giá xe phổ thông).",
+                        238_250_692, "storage/reference-damages/ref-21-porsche-panamera-cua.jpg"),
+                new ReferenceDamage("REF_22", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+                        "Case thực tế Facebook - Audi A8 2023 (xanh rêu): va chạm với xe khách Vireak Buntham Express, hư góc trước trái (cản, đèn pha, tai xe). Ảnh hiện trường — vết hư bị che một phần bởi xe khách. Báo giá Audi HCM (CTy CP Liên Á Quốc Tế) ngày 23/06/2026: 428.068.800đ (riêng đèn pha 364.920.000đ). LƯU Ý: đây là giá hãng xe sang — case này CHỈ dùng để chuẩn mức độ hư hại, KHÔNG dùng làm giá theo bộ phận (giá bồi thường vẫn theo bảng giá xe phổ thông).",
+                        428_068_800, "storage/reference-damages/ref-22-audi-a8-dau-xe.jpg")
         );
 
         int seeded = 0;

@@ -56,6 +56,10 @@ public class ClaimAssessment {
 
     /** true neu giam dinh vien da chinh sua thu cong cac vet/gia sau khi AI ra bao cao. */
     private boolean manuallyEdited;
+    /** Nam san xuat cua xe (tu ho so xe goc) de tinh khau hao theo doi xe; 0 = chua co. */
+    private int vehicleYear;
+    /** % khau hao phu tung thay moi da tru vao cac vet Muc 3 (0 = khong tru). */
+    private int depreciationPercent;
 
     private Instant createdAt = Instant.now();
 
@@ -169,6 +173,10 @@ public class ClaimAssessment {
     public void setConsensusNote(String consensusNote) { this.consensusNote = consensusNote; }
     public boolean isManuallyEdited() { return manuallyEdited; }
     public void setManuallyEdited(boolean manuallyEdited) { this.manuallyEdited = manuallyEdited; }
+    public int getVehicleYear() { return vehicleYear; }
+    public void setVehicleYear(int vehicleYear) { this.vehicleYear = vehicleYear; }
+    public int getDepreciationPercent() { return depreciationPercent; }
+    public void setDepreciationPercent(int depreciationPercent) { this.depreciationPercent = depreciationPercent; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

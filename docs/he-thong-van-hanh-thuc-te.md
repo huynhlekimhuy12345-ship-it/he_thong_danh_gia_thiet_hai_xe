@@ -222,6 +222,15 @@ không trộn với nội dung đã xác minh.
   ý khi sửa báo cáo và lịch sử tình trạng.
   Nguồn: code: `PriceTableService.java` (`actionFor`), `ClaimAssessmentService.java`
   (`fillRepairInfo`), `PriceController.java`, `index.html`.
+- **Khấu hao theo đời xe (30/11/2026):** giá gốc vẫn theo bộ phận × mức độ
+  (không theo hãng xe), nhưng phụ tùng THAY MỚI (vết Mức 3) bị trừ khấu hao
+  theo tuổi xe theo bảng của Bảo Việt (Quy tắc bảo hiểm vật chất ô tô): dưới 3
+  năm 0%, 3 đến dưới 6 năm 15%, 6 đến dưới 15 năm 25%, từ 15 năm 50% — xe
+  2025 thay cửa được đủ tiền, xe 2013 chỉ còn 75%. Kính chắn gió và gương chiếu
+  hậu không khấu hao (theo DBV); sơn dặm/gò sơn là tiền công + sơn nên không
+  trừ. Backend áp sau khi chốt giá, hiện dòng khấu hao ở kết quả + form in;
+  giám định viên sửa tay thì số sửa tay là cuối cùng (không áp lại).
+  Nguồn: web: quy tắc Bảo Việt qua https://tinhte.vn/thread/bao-hiem-vat-chat-o-to-bao-viet-co-gi-can-biet.3982188/ (tra cứu 30/11/2026); https://dbv247.com.vn/bao-hiem-vat-chat-oto (miễn khấu hao kính/gương); code: `ClaimAssessmentService.java` (`depreciationPercentForAge`).
 - **Ảnh trần xe bắt buộc (30/11/2026):** bộ ảnh tối thiểu phải phủ toàn bộ bên
   ngoài xe gồm cả trần xe (nóc xe) — checklist 2 tab, prompt AI (thiếu ảnh trần
   thì yêu cầu bổ sung) và thông báo thiếu ảnh đều có mục này. Bảng giá thêm
@@ -370,13 +379,13 @@ không trộn với nội dung đã xác minh.
 
 | Hạng mục | Số liệu | Nguồn |
 |---|---|---|
-| Tổng số ảnh mẫu | **47 ảnh** | kiểm chứng: `ls storage/reference-damages/*.jpg` = 47; `grep -c "new ReferenceDamage" DataSeeder.java` = 47 |
+| Tổng số ảnh mẫu | **50 ảnh** | kiểm chứng: `ls storage/reference-damages/*.jpg` = 50; `grep -c "new ReferenceDamage" DataSeeder.java` = 50 |
 | Ảnh seed test (AI tạo, cần thay bằng ảnh thật) | 4 ảnh (REF_01–04) | code: `DataSeeder.java` |
 | Ảnh case thực tế | 43 ảnh (42 MoMo + 1 Tuổi Trẻ) | kiểm chứng: `ls storage/reference-damages/*.json` = 43 (mỗi ảnh case có 1 file metadata .json) |
-| Tổng số case thực tế | **15 case** (chưa tính 4 ảnh seed REF_01–04 ở mục 3.2; tổng cộng 19 mã REF gốc) | db: `SELECT COUNT(*) FROM reference_cases` = 15 |
-| Tổng tiền bồi thường 15 case thực tế | **356.500.000đ** (chưa tính 21.800.000đ giá mẫu của 4 ảnh seed) | db: `SELECT SUM(compensation_vnd) FROM reference_cases` = 356500000 |
+| Tổng số case thực tế | **18 case** (chưa tính 4 ảnh seed REF_01–04 ở mục 3.2; tổng cộng 22 mã REF gốc) | db: `SELECT COUNT(*) FROM reference_cases` = 18 |
+| Tổng tiền 18 case thực tế | **1.029.906.397đ** (gồm 2 báo giá hãng xe sang REF_21/REF_22 = 666.319.492đ chỉ để chuẩn mức độ; 16 case có tiền bồi thường/chi phí sửa thật = 363.586.905đ; chưa tính 21.800.000đ giá mẫu của 4 ảnh seed) | db: `SELECT SUM(compensation_vnd) FROM reference_cases` = 1029906397 |
 | Hãng bảo hiểm | 8 (PVI, PJICO, Bảo Việt, GIC, DBV, Liberty, Bảo Long, MIC + OPES) | db: `SELECT DISTINCT insurer FROM reference_cases` |
-| Số xe khác nhau | 15 xe (chỉ tính 15 case thực tế; 4 ảnh seed không gắn xe cụ thể) | db: `SELECT COUNT(DISTINCT vehicle) FROM reference_cases` |
+| Số xe khác nhau | 18 xe (chỉ tính 18 case thực tế; 4 ảnh seed không gắn xe cụ thể) | db: `SELECT COUNT(DISTINCT vehicle) FROM reference_cases` |
 | Phân bố mức độ | Mức 1: 3 case; Mức 2: 7 case; Mức 3: 5 case | db: `SELECT severity, COUNT(*) FROM reference_cases GROUP BY severity` |
 
 ### 3.2. 4 ảnh seed test (AI tạo — chưa phải ảnh thật)
@@ -438,6 +447,24 @@ Ghi chú riêng từng case (đã đối chiếu bài MoMo ngày 19/11/2026):
 | Mã | Hãng BH | Xe | Bộ phận | Mức | Chi phí sửa thực tế (đ) | Nguồn |
 |---|---|---|---|---|---|---|
 | REF_19 | MIC + OPES | Mercedes-Benz GLC200 | Thân xe (trầy xước nhiều vết) | M1 | 8.200.000 | web: https://tuoitre.vn/chu-xe-mercedes-bi-cao-xuoc-doi-gan-nua-ti-vi-sao-toa-chi-cho-nhan-671000-dong-100261009094444438.htm |
+| REF_20 | Tasco | VinFast VF 3 (năm sx 2026) | Đầu xe + Đèn pha trái | M3 | 7.086.905 (đề xuất sửa, bảo hiểm trả 100%) | web: https://dantri.com.vn/o-to-xe-may/toi-binh-tinh-du-bi-coi-thuong-la-phu-nu-lai-xe-trong-lan-dau-gap-tai-nan-20260506131932301.htm + https://www.facebook.com/minhhuyen.ngo.758/posts/pfbid02WbkztFNWnZUsJNqaTQYK9rKfC5f5w5NWbC9QWLc9CHCp77wQm3P8oLoTRfqSy2Dzl |
+| REF_21 | Liberty (đang làm hồ sơ) | Porsche Panamera | Cánh cửa | M2 | 238.250.692 (báo giá hãng xe sang — chỉ chuẩn mức độ) | web: https://www.facebook.com/dangbaotramuravietnamm/posts/pfbid0uKiR12eVDaraBUU8peYEB5j7mh5fJYGLtFyvYXd4qpSaPPHcW88JzRn8mD7Psauyl |
+| REF_22 | Không nêu tên | Audi A8 2023 | Đầu xe | M3 | 428.068.800 (báo giá hãng xe sang — chỉ chuẩn mức độ) | web: https://www.facebook.com/phianhtuan2911/posts/pfbid026wZG1C2fKe4jJ1hmSk8TqGyz6AdgLbSt1j5X7qzEdC4MGJESKUDWwawYzLhZyLcJl |
+
+Chi tiết 3 case Facebook (thêm 30/11/2026, đã mở bài kiểm chứng): REF_20 —
+chủ xe Ngô Minh Huyền (29/04/2026), VinFast VF 3 biển 30H-25185 (năm sx 2026;
+Dân trí xác nhận dòng xe — bản Facebook cùng vụ, ảnh hư hỏng ở đó có chữ chèn
+nên kho dùng ảnh sạch của Dân trí), va chạm liên hoàn 3 xe tối 17/04/2026 hư
+góc trước trái (vỡ đèn pha, móp tai xe, hở cản trước); đề xuất sửa gara Ô tô
+Điện Thăng Long 7.086.905đ sau giảm giá chưa VAT (phụ tùng 5.174.339đ + sơn
+1.400.000đ + nhân công 1.300.000đ), bảo hiểm chi trả 100%, chủ xe trả khấu
+trừ 540.000đ. REF_21 — Porsche Panamera trắng, móp lõm sâu + rách sơn mép dưới
+cửa trước bên phụ và tai xe; báo giá Prestige Sports Cars 238.250.692đ gồm VAT.
+REF_22 — Audi A8 2023 va chạm xe khách Vireak Buntham Express, hư góc trước
+trái; báo giá Audi HCM 428.068.800đ (riêng đèn pha 364.920.000đ); ảnh hiện
+trường, vết hư bị che một phần bởi xe khách. Hai case xe sang CHỈ dùng chuẩn
+mức độ hư hại, không dùng làm giá theo bộ phận.
+Nguồn: db: `reference_cases` (REF_20–22); file: `storage/reference-damages/ref-20-*.jpg`, `ref-21-*.jpg`, `ref-22-*.jpg`.
 
 Chi tiết đã đối chiếu bài báo ngày 19/11/2026: xe bị cào xước 7 vị trí trên
 thân xe (10/2026). Chi phí sửa thực tế 8.200.000đ (chủ xe trả 2.000.000đ, bảo
@@ -474,7 +501,7 @@ thường xác thực mới vào kho. Ảnh minh họa hoặc ảnh không thấ
 | Số mức giá | **33 mức** (12 bộ phận × 3 mức độ; riêng Khung sườn chỉ có M2/M3, Động cơ thủy kích chỉ có M3) | db: `SELECT COUNT(*) FROM price_items` = 33 |
 | Phạm vi giá | Xe ô tô phổ thông tại Việt Nam. Giá KHÔNG phân biệt hãng/model xe. Chưa gồm VAT. Giá gara tư nhân; hãng chính hãng thường cao hơn 30–50% | code: `price-table.json` (`scope`) |
 | Độ tin cậy | 18 mức `cao` (nhiều nguồn khớp) / 12 mức `trung bình` (ước tính thị trường) | db: `SELECT confidence, COUNT(*) FROM price_items GROUP BY confidence` (đếm lại ngày 19/11/2026: 18 cao / 12 trung bình) |
-| Số nguồn giá | **12 nguồn** (xem 4.3) | db: `SELECT COUNT(*) FROM price_sources` = 12 |
+| Số nguồn giá | **14 nguồn** (xem 4.3) | db: `SELECT COUNT(*) FROM price_sources` = 14 |
 | Mốc giá cấp vụ | **4 mốc** (xem 4.2) | db: `SELECT COUNT(*) FROM case_level_anchors` = 4 |
 | Cách cập nhật giá | Sửa `price-table.json` + khởi động lại app (không sửa code) | code: `PriceTableService.java`; `README.md` |
 
@@ -520,7 +547,7 @@ Nguồn: db: `SELECT * FROM case_level_anchors`.
 3. Giá ghi trên mỗi ảnh mẫu REF_xx là TỔNG TIỀN CẢ VỤ của case đó, không phải
    giá của riêng bộ phận — chỉ dùng để đối chiếu hình ảnh và mức độ.
 
-### 4.3. 12 nguồn giá (tên + URL — trích nguyên văn từ `price-table.json`)
+### 4.3. 14 nguồn giá (tên + URL — trích nguyên văn từ `price-table.json`)
 
 | # | Nguồn | URL |
 |---|---|---|
@@ -536,6 +563,8 @@ Nguồn: db: `SELECT * FROM case_level_anchors`.
 | 10 | Cao Sang Auto — Chi phí thay kính chắn gió ô tô | https://caosangauto.com/kinh-chan-gio-xe-hoi-o-to-xe-tai-gia-tot-hang-chinh-hang/ |
 | 11 | VietnamNet — Đèn pha ô tô ngày càng đắt đỏ | https://vietnamnet.vn/den-pha-o-to-ngay-cang-dat-do-chi-nut-thau-kinh-cung-co-the-phai-thay-ca-cum-2539244.html |
 | 12 | Phúc Việt Auto — Làm đồng sơn ô tô | https://phucvietauto.com/lam-dong-son-o-to-gia-re-quan-12-uy-tin-chat-luong-hang-dau/ |
+| 13 | Mcar Pro — Bảng giá đồng sơn ô tô chi tiết | https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet |
+| 14 | Mercedes Bình Dương — Chi phí sửa xe ô tô bị móp | https://mercedesbinhduong.vn/bai-viet/chi-phi-sua-xe-o-to-bi-mop/ |
 
 ### 4.4. Giá dịch vụ AI (Gemini 3.8 Flash) — tra cứu web ngày 19/11/2026
 
@@ -640,7 +669,7 @@ Nguồn: code: `src/main/resources/application.properties` (đọc ngày 19/11/2
 
 | Folder | Nội dung | Có commit lên git không |
 |---|---|---|
-| `storage/reference-damages/` | Kho ảnh mẫu (47 ảnh JPG + 43 file metadata `.json`) | **Có** (ảnh mẫu là dữ liệu chung) |
+| `storage/reference-damages/` | Kho ảnh mẫu (50 ảnh JPG + 46 file metadata `.json`) | **Có** (ảnh mẫu là dữ liệu chung) |
 | `storage/vehicles/<BIỂN-SỐ>/` | Ảnh gốc xe lúc mua bảo hiểm | **Không** (ảnh thật của khách) |
 | `storage/claims/<MÃ-HỒ-SƠ>/` | Ảnh gốc khách gửi thẩm định | **Không** (ảnh thật của khách) |
 | `storage/verification-audit.db` | Nhật ký xác minh (SQLite, mục 6.3) | **Không** |
@@ -744,7 +773,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
 
 - `pom.xml` — stack, phiên bản.
 - `src/main/resources/application.properties` — cổng, giới hạn ảnh, model, folder.
-- `src/main/resources/price-table.json` — bảng giá 33 mức + 12 nguồn + 4 mốc.
+- `src/main/resources/price-table.json` — bảng giá 33 mức + 14 nguồn + 4 mốc.
 - `src/main/resources/static/index.html` — giao diện 5 tab + toàn bộ luồng
   hiển thị (che biển số/SĐT, xác nhận xe gốc, tra cứu).
 - `src/main/java/com/aimotor/claim/service/GeminiService.java` — gọi API
@@ -767,7 +796,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
   `VehicleController.java`, `ReferenceController.java`, `ConfigController.java`.
 - `src/main/java/com/aimotor/claim/model/` — `CustomerVehicle.java`,
   `ClaimAssessment.java`, `ReferenceDamage.java`, `AppConfig.java`.
-- `src/main/java/com/aimotor/claim/seed/DataSeeder.java` — 47 ảnh mẫu seed +
+- `src/main/java/com/aimotor/claim/seed/DataSeeder.java` — 50 ảnh mẫu seed +
   tự quét folder lúc khởi động.
 - `src/main/java/com/aimotor/claim/dto/GeminiAssessmentResult.java` — cấu trúc
   JSON kết quả AI trả về.
@@ -784,7 +813,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
   https://otomydinhthc.com/chi-phi-sua-chua-xe-bmw-320i/
 - VietnamNet — Hyundai Accent bị cây đổ (đã kiểm tra, không lấy):
   https://vietnamnet.vn/cay-xanh-truong-hoc-do-de-len-o-to-chu-xe-bi-bac-yeu-cau-boi-thuong-71-trieu-2565305.html
-- 12 nguồn giá: xem bảng ở mục 4.3 (URL đầy đủ).
+- 14 nguồn giá: xem bảng ở mục 4.3 (URL đầy đủ).
 - Giá Gemini 3.8 Flash: https://humanrank.ai/models/gemini-3-8-flash/,
   https://models.litellm.ai/models/gemini-3-8-flash,
   https://apidog.com/blog/what-is-gemini-3-8-flash/,

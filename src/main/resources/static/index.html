@@ -673,6 +673,7 @@ function renderResult(r, target){
   if(r.assessmentSummary) html += '<p style="font-size:14.5px;line-height:1.7;margin:12px 0">'+r.assessmentSummary+'</p>';
   html += '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   if(r.consensusNote) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#34d399">🔁 '+esc(r.consensusNote)+'</p>';
+  if(r.depreciationPercent>0) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#fbbf24">🚗 Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (vết Mức 3, trừ kính chắn gió/gương chiếu hậu). Sơn dặm/gò sơn không trừ khấu hao.</p>';
   if(r.customerNote) html += '<p style="font-size:14px;line-height:1.7;margin:12px 0">📝 <b>Mô tả của khách:</b> '+esc(r.customerNote)+'</p>';
 
   if(r.damages && r.damages.length){
@@ -862,6 +863,7 @@ async function printClaimForm(id){
     + (r.manuallyEdited?'<br><i>Hồ sơ đã được giám định viên chỉnh sửa thủ công sau khi AI đánh giá.</i>':'')
     + '</div>'
     + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Cách sửa đề xuất</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + (r.depreciationPercent>0 ? '<p style="font-size:13px">Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (vết Mức 3, trừ kính chắn gió/gương chiếu hậu).</p>' : '')
     + '<div class="pf-total">Tổng thiệt hại ước tính: <b>'+fmt(r.totalCompensationVnd)+'</b><br>Trừ mức miễn thường: <b>− '+fmt(r.deductibleVnd||0)+'</b><br>BỒI THƯỜNG THỰC NHẬN (ĐỀ XUẤT): <b>'+fmt(r.netCompensationVnd||0)+'</b></div>'
     + '<p class="pf-note">Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao. Kết quả do AI đề xuất, giám định viên chốt cuối cùng.</p>'
     + '<div class="pf-sign"><div>Khách hàng<div class="line">(Ký, ghi rõ họ tên)</div></div><div>Giám định viên<div class="line">(Ký, ghi rõ họ tên)</div></div></div>';

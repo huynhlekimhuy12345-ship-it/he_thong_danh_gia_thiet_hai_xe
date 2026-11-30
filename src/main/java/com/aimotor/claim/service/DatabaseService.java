@@ -101,6 +101,8 @@ public class DatabaseService {
                     + "customer_note TEXT, "
                     + "consensus_note TEXT, "
                     + "manually_edited INTEGER NOT NULL DEFAULT 0, "
+                    + "vehicle_year INTEGER NOT NULL DEFAULT 0, "
+                    + "depreciation_percent INTEGER NOT NULL DEFAULT 0, "
                     + "created_at TEXT NOT NULL)");
             // Migration: DB da tao tu ban truoc (chua co cot customer_note) thi them cot.
             // Cot da ton tai thi SQLite bao loi "duplicate column name" -> bo qua.
@@ -116,6 +118,15 @@ public class DatabaseService {
             // Migration: danh dau ho so da duoc giam dinh vien chinh sua thu cong truoc khi in.
             try {
                 st.execute("ALTER TABLE claim_assessments ADD COLUMN manually_edited INTEGER NOT NULL DEFAULT 0");
+            } catch (Exception ignored) {
+            }
+            // Migration: nam san xuat + % khau hao theo doi xe da tru vao vet thay moi.
+            try {
+                st.execute("ALTER TABLE claim_assessments ADD COLUMN vehicle_year INTEGER NOT NULL DEFAULT 0");
+            } catch (Exception ignored) {
+            }
+            try {
+                st.execute("ALTER TABLE claim_assessments ADD COLUMN depreciation_percent INTEGER NOT NULL DEFAULT 0");
             } catch (Exception ignored) {
             }
             // Lich su tinh trang xe: moi lan AI quet anh (dang ky / tham dinh / sua tay)

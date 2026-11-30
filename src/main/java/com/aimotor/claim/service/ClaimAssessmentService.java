@@ -213,7 +213,7 @@ public class ClaimAssessmentService {
             GeminiAssessmentResult result = geminiService.assess(
                     vehicle, references, baselineBase64, customerBase64, blurryHints,
                     assessment.getCustomerNote());
-            finishAssessment(assessment, result);
+            finishAssessment(assessment, vehicle, result);
         } catch (Exception e) {
             log.warn("AI loi khi tham dinh ho so {}: {}", assessment.getClaimId(), e.getMessage());
             assessment.setValidationStatus("NEEDS_MORE_INFO");
@@ -226,8 +226,21 @@ public class ClaimAssessmentService {
         }
     }
 
+    /**
+     * % khau hao phu tung thay moi theo tuoi xe — bang cua Bao Viet (Quy tac bao hiem
+     * vat chat o to): duoi 3 nam 0%, 3 den duoi 6 nam 15%, 6 den duoi 15 nam 25%,
+     * tu 15 nam 50%. Chi ap cho vet Muc 3 (thay moi); kinh chan gio va guong chieu
+     * hau khong khau hao (theo DBV). Son dam / go son la tien cong + son nen khong tru.
+     */
+    static int depreciationPercentForAge(int ageYears) {
+        if (ageYears < 3) return 0;
+        if (ageYears < 6) return 15;
+        if (ageYears < 15) return 25;
+        return 50;
+    }
+
     /** Ghi ket qua AI vao ho so (chay o nen): trang thai, cac vet, tong tien, doi chieu lan truoc. */
-    private void finishAssessment(ClaimAssessment assessment, GeminiAssessmentResult result) {
+    private void finishAssessment(ClaimAssessment assessment, CustomerVehicle vehicle, GeminiAssessmentResult result) {
         String plate = assessment.getLicensePlate();
 
         // ---- Buoc 4: ghi ket qua ----
@@ -262,6 +275,34 @@ public class ClaimAssessmentService {
             }
         }
         assessment.setDamages(damages);
+        // ---- Khau hao theo doi xe: chi tru vao vet thay moi (Muc 3), tru kinh/guong ----
+        // Gia goc van theo bo phan x muc do (khong theo hang xe); xe cang cu thi phu tung
+        // thay moi cang bi tru khau hao, dung thuc te bao hiem than vo.
+        int vehicleYear = vehicle != null ? vehicle.getYear() : 0;
+        assessment.setVehicleYear(vehicleYear);
+        int depPct = 0;
+        if ("OK".equals(status) && vehicleYear > 0) {
+            int age = java.time.Year.now().getValue() - vehicleYear;
+            depPct = depreciationPercentForAge(age);
+            if (depPct > 0) {
+                for (ClaimAssessment.DamageItem item : damages) {
+                    if (item.getSeverityLevel() != 3) continue;
+                    String canon = priceTableService.canonicalPart(item.getPartName());
+                    if ("Kính chắn gió".equals(canon) || "Gương chiếu hậu".equals(canon)) continue;
+                    long before = item.getEstimatedCostVnd();
+                    long after = Math.round(before * (100 - depPct) / 100000.0) * 1000;
+                    item.setEstimatedCostVnd(after);
+                    if (item.getPriceMinVnd() > 0) item.setPriceMinVnd(Math.round(item.getPriceMinVnd() * (100 - depPct) / 100000.0) * 1000);
+                    if (item.getPriceMaxVnd() > 0) item.setPriceMaxVnd(Math.round(item.getPriceMaxVnd() * (100 - depPct) / 100000.0) * 1000);
+                    total += after - before;
+                }
+                String note = "Đã trừ khấu hao theo đời xe: xe năm " + vehicleYear + " khấu hao " + depPct
+                        + "% cho phụ tùng thay mới (vết Mức 3, trừ kính chắn gió/gương chiếu hậu).";
+                String cn = assessment.getConsensusNote();
+                assessment.setConsensusNote(cn == null || cn.isBlank() ? note : cn + " " + note);
+            }
+        }
+        assessment.setDepreciationPercent(depPct);
         // Tong tien = tong cac vet sau khi gop trung lap (tin tong tu Gemini chi khi khop).
         // Tru muc mien thuong (mac dinh 500.000d/vu, tham chieu MoMo): so thuc nhan = max(0, tong - mien thuong).
         long deductible = "OK".equals(status) ? appConfigService.getDeductibleVnd() : 0;

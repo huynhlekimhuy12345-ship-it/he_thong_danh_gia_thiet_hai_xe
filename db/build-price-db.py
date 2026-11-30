@@ -7,7 +7,7 @@ Ra:    db/price-data.sql  (schema + INSERT, de xem/sua bang tay)
        db/price-data.db   (file SQLite dung ngay, mo bang DB Browser for SQLite)
 
 Nguon du lieu:
-  - src/main/resources/price-table.json : bang gia 33 muc + 12 nguon + 4 moc tong
+  - src/main/resources/price-table.json : bang gia 33 muc + 14 nguon + 4 moc tong
   - Bang CASES ben duoi               : 14 case thuc te MoMo (42 anh, 3 anh/case)
 """
 import json
@@ -56,6 +56,13 @@ CASES = [
     # Case ngoai MoMo: chi co 1 anh (tham so thu 11 = so anh, mac dinh 3)
     ("REF_19", "MIC + OPES", "Mercedes-Benz GLC200", "Thân xe (trầy xước nhiều vết)", 1, "Mức 1: Xước nhẹ",
      "Bị cào xước 7 vị trí trên thân xe (cửa, hông sau). Chi phí sửa chữa thực tế 8.200.000đ; giám định thiệt hại 6.862.000đ. Báo giá hãng 127,6 triệu và yêu cầu 470 triệu đã bị tòa bác.", 8_200_000, None, "ref-19-merc-glc200-tray-xuoc", 1),
+    # Case Facebook (30/11/2026): REF_20 tien bao hiem da chi tra that; REF_21/22 la bao gia hang xe sang (chi chuan muc do)
+    ("REF_20", "Tasco", "VinFast VF 3 (năm sx 2026)", "Đầu xe + Đèn pha trái", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Va chạm liên hoàn 3 xe, hư góc trước trái (vỡ đèn pha, móp tai xe, hở cản trước). Đề xuất sửa gara Ô tô Điện Thăng Long 7.086.905đ (chưa VAT), bảo hiểm chi trả 100%, chủ xe trả khấu trừ 540.000đ.", 7_086_905, 5_000_000, "ref-20-vf3-dau-xe-den-pha", 1),
+    ("REF_21", "Liberty (đang làm hồ sơ)", "Porsche Panamera", "Cánh cửa", 2, "Mức 2: Móp vừa",
+     "Móp lõm sâu + rách sơn mép dưới cửa trước bên phụ và tai xe. Báo giá hãng Prestige Sports Cars 238.250.692đ gồm VAT (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá).", 238_250_692, None, "ref-21-porsche-panamera-cua", 1),
+    ("REF_22", "Không nêu tên", "Audi A8 2023", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Va chạm với xe khách, hư góc trước trái (cản, đèn pha, tai xe). Báo giá Audi HCM 428.068.800đ (giá xe sang — chỉ chuẩn mức độ, không dùng làm giá). Ảnh hiện trường, vết hư bị che một phần.", 428_068_800, None, "ref-22-audi-a8-dau-xe", 1),
 ]
 
 SCHEMA = """
@@ -64,7 +71,7 @@ CREATE TABLE IF NOT EXISTS meta (
     value TEXT NOT NULL
 );
 
--- 12 nguon uy tin dung de tong hop bang gia
+-- 14 nguon uy tin dung de tong hop bang gia
 CREATE TABLE IF NOT EXISTS price_sources (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     name     TEXT NOT NULL,
@@ -171,8 +178,8 @@ def main():
 
     # Kiem tra
     checks = {
-        "price_sources": 12, "price_items": 33, "case_level_anchors": 4,
-        "reference_cases": 15, "reference_photos": 43,
+        "price_sources": 14, "price_items": 33, "case_level_anchors": 4,
+        "reference_cases": 18, "reference_photos": 46,
     }
     ok = True
     for tbl, expect in checks.items():
