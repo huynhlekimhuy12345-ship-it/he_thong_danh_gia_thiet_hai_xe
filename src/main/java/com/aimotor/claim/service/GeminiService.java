@@ -183,6 +183,15 @@ public class GeminiService {
             for (GeminiAssessmentResult.Damage d : g) sevs.add(d.getSeverityLevel());
             sevs.sort(Integer::compareTo);
             int votedSev = sevs.get((sevs.size() - 1) / 2);
+            // Phan tram hu hai: trung vi thap cua nhom (bo qua 0 = AI khong tra),
+            // kep vao dai cua muc do da chot de nhat quan (M1: 1-35, M2: 36-65, M3: 66-100).
+            List<Integer> pcts = new ArrayList<>();
+            for (GeminiAssessmentResult.Damage d : g) {
+                if (d.getDamagePercent() > 0) pcts.add(d.getDamagePercent());
+            }
+            pcts.sort(Integer::compareTo);
+            int votedPct = pcts.isEmpty() ? bandMidPercent(votedSev) : pcts.get((pcts.size() - 1) / 2);
+            votedPct = clampPercentToBand(votedPct, votedSev);
             // Nac gia: moi vet lay chi so nac gan nhat theo muc do cua chinh no, roi bo phieu.
             List<Integer> anchorIdxs = new ArrayList<>();
             for (GeminiAssessmentResult.Damage d : g) {
@@ -224,6 +233,7 @@ public class GeminiService {
             out.setMatchedReferenceId(rep.getMatchedReferenceId());
             out.setReferenceComparisonNote((rep.getReferenceComparisonNote() == null ? "" : rep.getReferenceComparisonNote()) + anchorNote);
             out.setSeverityLevel(votedSev);
+            out.setDamagePercent(votedPct);
             out.setEstimatedCostVnd(price);
             out.setConfidenceScore(confSum / g.size());
             voted.add(out);
@@ -276,6 +286,24 @@ public class GeminiService {
 
     private static String anchorName(int idx) {
         return idx == 0 ? "min" : idx == 2 ? "max" : "giữa";
+    }
+
+    /** Phan tram giua dai cua tung muc do (khi AI khong tra damagePercent). */
+    private static int bandMidPercent(int severityLevel) {
+        return switch (severityLevel) {
+            case 1 -> 20;
+            case 3 -> 85;
+            default -> 50;
+        };
+    }
+
+    /** Kep phan tram hu hai vao dai cua muc do: M1 1-35, M2 36-65, M3 66-100. */
+    private static int clampPercentToBand(int pct, int severityLevel) {
+        return switch (severityLevel) {
+            case 1 -> Math.max(1, Math.min(35, pct));
+            case 3 -> Math.max(66, Math.min(100, pct));
+            default -> Math.max(36, Math.min(65, pct));
+        };
     }
 
     private static String statusOf(GeminiAssessmentResult r) {
@@ -713,6 +741,8 @@ public class GeminiService {
         sb.append("1) CHỐNG TRÙNG LẶP: khách chụp 1 xe từ nhiều góc; cùng 1 vết hư hại xuất hiện ở nhiều ảnh chỉ được tính bồi thường 1 LẦN DUY NHẤT. Gộp các ảnh cùng vết trước khi tính tiền.\n");
         sb.append("2) ĐỐI CHIẾU CHUẨN XÁC: với mỗi vết hư hại, so bộ phận + mức độ với từng ảnh mẫu, chọn matchedReferenceId có mức độ tương đương nhất, "
                 + "ghi rõ severityLevel của vết (1 = Xước nhẹ, 2 = Móp vừa, 3 = Vỡ/Biến dạng nặng) đúng với mức độ đã phán, "
+                + "kèm damagePercent = phần trăm hư hại của bộ phận đó (0 = nguyên vẹn, 100 = hư hoàn toàn phải thay mới) nhất quán với severityLevel: "
+                + "Mức 1 từ 1–35%, Mức 2 từ 36–65%, Mức 3 từ 66–100% — vết càng nặng trong cùng mức độ thì % càng cao, "
                 + "tên bộ phận dùng đúng tên trong BẢNG GIÁ (Cản trước, Cản sau, Cánh cửa, Nắp capo, Nắp cốp, Đuôi xe, Tai xe, Đèn pha, Đèn hậu, Kính chắn gió, Gương chiếu hậu, Khung sườn, Động cơ), ghi rõ trái/phải/trước/sau trong tên để phân biệt các vết, "
                 + "giải thích ngắn gọn trong referenceComparisonNote. Nếu không có ảnh mẫu nào tương đương, để matchedReferenceId = null, "
                 + "ước lượng giá theo mô tả và đặt requiresHumanReview = true.\n");
@@ -745,9 +775,10 @@ public class GeminiService {
                 "matchedReferenceId", Map.of("type", "STRING"),
                 "referenceComparisonNote", Map.of("type", "STRING"),
                 "severityLevel", Map.of("type", "INTEGER"),
+                "damagePercent", Map.of("type", "INTEGER"),
                 "estimatedCostVnd", Map.of("type", "NUMBER"),
                 "confidenceScore", Map.of("type", "NUMBER")));
-        damageItem.put("required", List.of("partName", "observedCondition", "severityLevel", "estimatedCostVnd", "confidenceScore"));
+        damageItem.put("required", List.of("partName", "observedCondition", "severityLevel", "damagePercent", "estimatedCostVnd", "confidenceScore"));
 
         Map<String, Object> validation = new LinkedHashMap<>();
         validation.put("type", "OBJECT");

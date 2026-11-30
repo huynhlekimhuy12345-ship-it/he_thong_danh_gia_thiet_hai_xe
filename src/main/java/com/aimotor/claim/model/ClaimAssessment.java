@@ -93,6 +93,8 @@ public class ClaimAssessment {
         private String referenceComparisonNote;
         /** Muc do hu hai: 1 = Xuoc nhe, 2 = Mop vua, 3 = Vo/Bien dang nang. */
         private int severityLevel;
+        /** Phan tram hu hai cua bo phan (0-100, 0 = chua co du lieu). */
+        private int damagePercent;
         private long estimatedCostVnd;
         private double confidenceScore;
 
@@ -106,6 +108,8 @@ public class ClaimAssessment {
         public void setReferenceComparisonNote(String referenceComparisonNote) { this.referenceComparisonNote = referenceComparisonNote; }
         public int getSeverityLevel() { return severityLevel; }
         public void setSeverityLevel(int severityLevel) { this.severityLevel = severityLevel; }
+        public int getDamagePercent() { return damagePercent; }
+        public void setDamagePercent(int damagePercent) { this.damagePercent = damagePercent; }
         public long getEstimatedCostVnd() { return estimatedCostVnd; }
         public void setEstimatedCostVnd(long estimatedCostVnd) { this.estimatedCostVnd = estimatedCostVnd; }
         public double getConfidenceScore() { return confidenceScore; }

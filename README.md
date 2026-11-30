@@ -32,7 +32,12 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
         ↓
 4. Kiểm tra ảnh đầu vào: đủ số lượng, đúng định dạng, đo độ nét (Laplacian)
         ↓
-5. Gọi Gemini 3 lần (cùng 1 bộ ảnh + prompt, nhiệt độ 0) gồm:
+5. Thẩm định chạy NỀN: gửi hồ sơ xong hệ thống trả ngay hồ sơ ở trạng thái
+   "Đang xử lý" (PROCESSING), Gemini chạy ở luồng nền — người dùng bấm
+   "Thoát ra" ở màn hình chờ để kiểm tra hồ sơ khác / làm việc khác thoải mái,
+   AI xong thì CHUÔNG 🔔 ở góc trên báo (số đỏ + danh sách hồ sơ mới xong,
+   bấm vào là mở chi tiết hồ sơ đó). Gọi Gemini 3 lần (cùng 1 bộ ảnh + prompt,
+   nhiệt độ 0) gồm:
    [ảnh mẫu + nhãn] + [ảnh gốc của xe] + [ảnh khách] + system prompt
    - Bỏ phiếu theo từng vết 2 tầng: vết đủ 2/3 lần thì mức độ + nấc giá (min/giữa/max)
      lấy theo đa số; vết chỉ 1 lần thấy vẫn GIỮ LẠI (không loại) nhưng chỉ lấy nấc min
@@ -42,6 +47,10 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
    - Cổng kiểm tra (validation gate): AI PHẢN BIỆN nếu ảnh mờ, không phải xe,
      thiếu góc, sai xe → trả NEEDS_MORE_INFO / REJECTED + liệt kê cần bổ sung
    - Chống trùng lặp: 1 vết ở nhiều góc chỉ tính tiền 1 lần
+   - Mỗi vết kèm % HƯ HẠI của bộ phận (VD cửa hư hại ~55%) nhất quán với mức
+     độ: Mức 1 = 1–35%, Mức 2 = 36–65%, Mức 3 = 66–100% — kết quả hiện cột
+     "Mức độ hư hại" kèm thanh %; % bỏ phiếu trung vị 3 lần chạy và được kẹp
+     vào dải của mức độ đã chốt (giá vẫn theo mức độ × bảng giá như cũ)
    - Đối chiếu từng vết với ảnh mẫu gần nhất → matchedReferenceId
    - Quá nặng / ngoài phạm vi mẫu → requiresHumanReview = true
         ↓
@@ -55,6 +64,10 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
      (thông tin xe + bảng vết + tổng tiền + chỗ ký tên; in giấy hoặc lưu PDF)
    - Mọi lần AI chạy (quét ảnh gốc / thẩm định / gợi ý giá) đều hiện màn hình
      chờ "AI cần vài phút để xử lý thông tin, mong quý khách quay lại sau."
+     Riêng thẩm định có thêm nút "Thoát ra — AI chạy nền, xong sẽ báo chuông"
+   - Ở màn hình chỉnh sửa báo cáo, đổi % hư hại thì mức độ tự chuyển theo dải
+     (≤35% = Mức 1, 36–65% = Mức 2, ≥66% = Mức 3) và ngược lại; form in cũng
+     ghi kèm % hư hại từng vết
    - Mỗi lần AI quét ảnh (đăng ký / thẩm định / sửa tay) đều ghi 1 mốc vào
      LỊCH SỬ TÌNH TRẠNG XE (xem ở tab Mua bảo hiểm → nút "📋 Lịch sử tình trạng"
      cạnh từng xe)
@@ -62,7 +75,13 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
 7. Tra cứu tình trạng bồi thường (tab Tra cứu bồi thường)
    Nhập biển số + loại xe + SĐT → chỉ xe mình mới xem được hồ sơ của mình
         ↓
-8. Lưu hồ sơ vào kho mẫu (tùy chọn, sau khi thẩm định xong)
+8. Tìm gara sửa xe (tab Gara sửa xe): bản đồ Google Maps nhúng sẵn, gói gọn
+   khu vực Đà Nẵng — nút chọn nhanh: gara ô tô / sơn xe / gò hàn / thay kính /
+   lốp xe / đồng sơn; bấm vào gara trên bản đồ để xem địa chỉ, SĐT, đánh giá,
+   chỉ đường (không cần API key; bản đồ chỉ hiện khi mở app qua
+   http://localhost:8080, nút "Mở trong Google Maps" dùng được mọi lúc)
+
+9. Lưu hồ sơ vào kho mẫu (tùy chọn, sau khi thẩm định xong)
    Bấm "💾 Lưu vào kho mẫu" ở kết quả thẩm định hoặc ở lịch sử → mỗi vết hư
    hại thành 1 ảnh mẫu (ảnh khách gửi + bộ phận + mức độ + giá ước tính +
    thông tin xe) để AI đối chiếu các vụ tương tự sau này, kể cả khác loại xe

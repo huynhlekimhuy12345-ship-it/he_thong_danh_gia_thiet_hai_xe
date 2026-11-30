@@ -6,6 +6,7 @@ import com.aimotor.claim.model.CustomerVehicle;
 import com.aimotor.claim.model.VehicleConditionLog;
 import com.aimotor.claim.repository.ClaimAssessmentRepository;
 import com.aimotor.claim.repository.VehicleConditionLogRepository;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,6 +19,8 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -46,6 +49,15 @@ public class ClaimAssessmentService {
 
     @Value("${app.storage.claim-dir:./storage/claims}")
     private String claimDir;
+
+    /** Luong chay AI o nen: gui ho so xong tra ve ngay (trang thai PROCESSING),
+     *  Gemini chay o day, xong thi cap nhat ho so — giao dien hien chuong bao. */
+    private final ExecutorService assessExecutor = Executors.newFixedThreadPool(2);
+
+    @PreDestroy
+    void shutdownExecutor() {
+        assessExecutor.shutdownNow();
+    }
 
     public ClaimAssessmentService(VehicleService vehicleService,
                                   ReferenceLibraryService referenceService,
@@ -146,7 +158,10 @@ public class ClaimAssessmentService {
             customerBase64.add(java.util.Base64.getEncoder().encodeToString(jpeg));
         }
 
-        // ---- Buoc 3: nap anh mau + anh goc, goi Gemini ----
+        // ---- Buoc 3: nap anh mau + anh goc, tao ho so DANG XU LY roi chay AI o nen ----
+        // Tra ho so ve ngay o trang thai PROCESSING de nguoi dung co the thoat ra
+        // lam viec khac; Gemini chay o luong nen, xong thi cap nhat ho so va giao
+        // dien hien chuong thong bao.
         assessment.setClaimPhotoPaths(claimPhotoPaths);
         List<GeminiService.ReferencePayload> references = referenceService.loadPayloads();
         List<String> baselineBase64 = new ArrayList<>();
@@ -157,9 +172,46 @@ public class ClaimAssessmentService {
                 log.warn("Khong doc duoc anh goc {}: {}", path, e.getMessage());
             }
         }
-        GeminiAssessmentResult result = geminiService.assess(
-                vehicle, references, baselineBase64, customerBase64, blurryHints,
-                assessment.getCustomerNote());
+        assessment.setValidationStatus("PROCESSING");
+        assessment.setAssessmentSummary("AI đang thẩm định thiệt hại…");
+        assessment.setDamages(List.of());
+        assessment.setTotalCompensationVnd(0);
+        assessment.setDeductibleVnd(0);
+        assessment.setNetCompensationVnd(0);
+        ClaimAssessment processing = repository.save(assessment);
+        final CustomerVehicle vehicleRef = vehicle;
+        final List<String> baselineRef = baselineBase64;
+        final List<String> customerRef = customerBase64;
+        final List<String> hintsRef = blurryHints;
+        assessExecutor.submit(() -> runAssessmentAsync(processing, vehicleRef, references, baselineRef, customerRef, hintsRef));
+        return processing;
+    }
+
+    /** Chay Gemini + ghi ket qua o nen (ho so da luu o trang thai PROCESSING). */
+    private void runAssessmentAsync(ClaimAssessment assessment, CustomerVehicle vehicle,
+                                    List<GeminiService.ReferencePayload> references,
+                                    List<String> baselineBase64, List<String> customerBase64,
+                                    List<String> blurryHints) {
+        try {
+            GeminiAssessmentResult result = geminiService.assess(
+                    vehicle, references, baselineBase64, customerBase64, blurryHints,
+                    assessment.getCustomerNote());
+            finishAssessment(assessment, result);
+        } catch (Exception e) {
+            log.warn("AI loi khi tham dinh ho so {}: {}", assessment.getClaimId(), e.getMessage());
+            assessment.setValidationStatus("NEEDS_MORE_INFO");
+            assessment.setValidationIssues(List.of("AI gặp lỗi khi thẩm định: " + e.getMessage() + ". Hãy gửi lại hồ sơ."));
+            assessment.setAssessmentSummary("AI gặp lỗi khi thẩm định hồ sơ này. Hãy kiểm tra API key / kết nối rồi gửi lại.");
+            assessment.setRequiresHumanReview(true);
+            assessment.setHumanReviewReason("AI gặp lỗi khi thẩm định — cần gửi lại hồ sơ.");
+            ClaimAssessment saved = repository.save(assessment);
+            logCondition(saved, "ASSESSMENT");
+        }
+    }
+
+    /** Ghi ket qua AI vao ho so (chay o nen): trang thai, cac vet, tong tien, doi chieu lan truoc. */
+    private void finishAssessment(ClaimAssessment assessment, GeminiAssessmentResult result) {
+        String plate = assessment.getLicensePlate();
 
         // ---- Buoc 4: ghi ket qua ----
         String status = result.getValidation() != null && result.getValidation().getStatus() != null
@@ -184,6 +236,7 @@ public class ClaimAssessmentService {
                 item.setMatchedReferenceId(d.getMatchedReferenceId());
                 item.setReferenceComparisonNote(d.getReferenceComparisonNote());
                 item.setSeverityLevel(d.getSeverityLevel());
+                item.setDamagePercent(d.getDamagePercent());
                 item.setEstimatedCostVnd(d.getEstimatedCostVnd());
                 item.setConfidenceScore(d.getConfidenceScore());
                 damages.add(item);
@@ -225,7 +278,6 @@ public class ClaimAssessmentService {
         ClaimAssessment saved = repository.save(assessment);
         // Ghi moc tinh trang sau tham dinh vao lich su tinh trang xe.
         logCondition(saved, "ASSESSMENT");
-        return saved;
     }
 
     /**
@@ -245,6 +297,8 @@ public class ClaimAssessmentService {
             for (ClaimAssessment.DamageItem d : damages) {
                 if (d == null || d.getPartName() == null || d.getPartName().isBlank()) continue;
                 if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
+                if (d.getDamagePercent() < 0) d.setDamagePercent(0);
+                if (d.getDamagePercent() > 100) d.setDamagePercent(100);
                 cleaned.add(d);
                 total += d.getEstimatedCostVnd();
             }
@@ -283,8 +337,9 @@ public class ClaimAssessmentService {
             }
             if (a.getDamages() != null) {
                 for (ClaimAssessment.DamageItem d : a.getDamages()) {
-                    details.add(d.getPartName() + " — Mức " + d.getSeverityLevel() + " — "
-                            + String.format("%,d", d.getEstimatedCostVnd()) + " đ");
+                    details.add(d.getPartName() + " — Mức " + d.getSeverityLevel()
+                            + (d.getDamagePercent() > 0 ? " (hư hại ~" + d.getDamagePercent() + "%)" : "")
+                            + " — " + String.format("%,d", d.getEstimatedCostVnd()) + " đ");
                 }
             }
             if (details.isEmpty() && a.getValidationIssues() != null) {

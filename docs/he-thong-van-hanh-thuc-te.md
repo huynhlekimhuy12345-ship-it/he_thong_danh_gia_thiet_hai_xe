@@ -183,8 +183,36 @@ không trộn với nội dung đã xác minh.
   Nguồn: code: `ClaimAssessmentService.java` (lưu ảnh chỉ xảy ra sau khi
   `identity.isPassed()`).
 
-### Bước 6 — Gọi Gemini đánh giá (3 lần kiểm chứng, nhiệt độ 0)
+### Bước 6 — Gọi Gemini đánh giá (3 lần kiểm chứng, nhiệt độ 0, chạy nền)
 
+- **Chạy nền (30/11/2026):** sau khi xác minh danh tính + kiểm tra ảnh xong,
+  backend lưu hồ sơ ở trạng thái `PROCESSING` và trả về NGAY; Gemini chạy ở
+  luồng nền (`ClaimAssessmentService.runAssessmentAsync`, executor 2 luồng),
+  xong thì cập nhật hồ sơ (trạng thái cuối + vết + tổng tiền + mốc lịch sử
+  tình trạng). Giao diện: màn hình chờ có nút "Thoát ra — AI chạy nền, xong
+  sẽ báo chuông"; chuông 🔔 ở header (số đỏ + danh sách) báo các hồ sơ vừa
+  xong, bấm vào mở chi tiết. AI lỗi giữa chừng thì hồ sơ chuyển
+  `NEEDS_MORE_INFO` kèm thông báo lỗi (không kẹt ở PROCESSING). Lịch sử +
+  tra cứu hiện nhãn "Đang xử lý…" cho hồ sơ đang chạy.
+  Nguồn: code: `ClaimAssessmentService.java` (`assess` + `runAssessmentAsync`
+  + `finishAssessment`); `index.html` (`pollClaimUntilDone`, `refreshBell`).
+- **% hư hại từng bộ phận (30/11/2026):** mỗi vết AI trả thêm `damagePercent`
+  (0–100) nhất quán với mức độ (Mức 1: 1–35%, Mức 2: 36–65%, Mức 3: 66–100%).
+  Backend bỏ phiếu trung vị % của nhóm vết rồi kẹp vào dải của mức độ đã chốt
+  (`bandMidPercent`/`clampPercentToBand`); AI không trả % thì lấy giữa dải
+  (20/50/85). Giá vẫn theo mức độ × bảng giá như cũ — % chỉ để làm rõ mức độ
+  thiệt hại từng bộ phận. Kết quả + form in + lịch sử tình trạng đều hiện %;
+  màn hình sửa báo cáo đổi % ↔ mức độ tự đồng bộ theo dải.
+  Nguồn: code: `GeminiService.java` (`mergeConsensus`, quy tắc 2 trong
+  `buildSystemPrompt`, `buildResponseSchema`); `GeminiAssessmentResult.java`;
+  `ClaimAssessment.java` (`DamageItem.damagePercent`).
+- **Tab Gara sửa xe (30/11/2026):** bản đồ Google Maps nhúng
+  (`google.com/maps?q=...&output=embed`, không cần API key), mặc định tìm
+  "gara ô tô Đà Nẵng"; 6 nút chọn nhanh (gara / sơn / gò hàn / thay kính /
+  lốp / đồng sơn) đều gắn thêm "Đà Nẵng"; nút "Mở trong Google Maps" mở tab
+  mới. Dữ liệu địa điểm do Google cung cấp theo thời gian thực; bản đồ nhúng
+  chỉ hiện khi mở app qua http://localhost:8080.
+  Nguồn: code: `index.html` (`#panel-garage`, `#garageMap`).
 - Gửi 3 lần giống hệt nhau (cùng bộ ảnh + prompt, nhiệt độ 0): ảnh mẫu có nhãn
   + ảnh gốc của xe + ảnh khách gửi + system prompt. Ép trả về
   `application/json` theo `responseSchema` (không có markdown). Hợp nhất bằng
@@ -620,7 +648,7 @@ Nguồn: code: `AssessmentController.java`, `VehicleController.java`,
 | `GET /api/vehicles/{plate}` | 1 xe theo biển số (biển số + SĐT đã che) |
 | `GET /api/vehicles/confirm?licensePlate&customerPhone&vehicleType` | Xác nhận xe gốc trước khi chụp ảnh hư hại |
 | `GET /api/vehicles/photo/{vehicleId}/{index}` | Ảnh gốc của xe (theo id xe + số thứ tự, không lộ biển số trong URL) |
-| `POST /api/assessments` (multipart) | Gửi hồ sơ thẩm định: biển số + SĐT + loại xe + nhiều ảnh thiệt hại |
+| `POST /api/assessments` (multipart) | Gửi hồ sơ thẩm định: biển số + SĐT + loại xe + nhiều ảnh thiệt hại. Trả về ngay: hồ sơ bị từ chối/thiếu ảnh thì có kết quả luôn; hồ sơ hợp lệ trả trạng thái `PROCESSING` (AI chạy nền), theo dõi bằng `GET /api/assessments/{id}` |
 | `POST /api/assessments/{id}/save-to-library` | Lưu hồ sơ đã thẩm định vào kho mẫu: mỗi vết → 1 ảnh mẫu (ảnh khách gửi + bộ phận + mức độ + giá ước tính + thông tin xe), để đối chiếu vụ tương tự sau này kể cả khác loại xe |
 | `GET /api/assessments` | Lịch sử thẩm định |
 | `GET /api/assessments/{id}` | Xem chi tiết 1 hồ sơ (nhận cả id nội bộ lẫn mã hồ sơ CLM-...): đầy đủ vết hư hại, tổng tiền, ghi chú kiểm chứng |
