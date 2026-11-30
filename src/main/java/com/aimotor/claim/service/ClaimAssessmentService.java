@@ -43,6 +43,7 @@ public class ClaimAssessmentService {
     private final AppConfigService appConfigService;
     private final VerificationAuditService auditService;
     private final VehicleConditionLogRepository conditionLogRepository;
+    private final PriceTableService priceTableService;
 
     @Value("${app.assessment.min-photos:2}")
     private int minPhotos;
@@ -67,7 +68,8 @@ public class ClaimAssessmentService {
                                   ClaimAssessmentRepository repository,
                                   AppConfigService appConfigService,
                                   VerificationAuditService auditService,
-                                  VehicleConditionLogRepository conditionLogRepository) {
+                                  VehicleConditionLogRepository conditionLogRepository,
+                                  PriceTableService priceTableService) {
         this.vehicleService = vehicleService;
         this.referenceService = referenceService;
         this.imageService = imageService;
@@ -77,6 +79,21 @@ public class ClaimAssessmentService {
         this.appConfigService = appConfigService;
         this.auditService = auditService;
         this.conditionLogRepository = conditionLogRepository;
+        this.priceTableService = priceTableService;
+    }
+
+    /** Dien cach sua de xuat + khoang chi phi dao dong cho 1 vet theo bang gia (bo phan x muc do). */
+    private void fillRepairInfo(ClaimAssessment.DamageItem item) {
+        try {
+            item.setRepairMethod(priceTableService.actionFor(item.getPartName(), item.getSeverityLevel()));
+            long[] anchors = priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel());
+            if (anchors != null) {
+                item.setPriceMinVnd(anchors[0]);
+                item.setPriceMaxVnd(anchors[2]);
+            }
+        } catch (Exception e) {
+            log.warn("Khong dien duoc cach sua cho vet {}: {}", item.getPartName(), e.getMessage());
+        }
     }
 
     public ClaimAssessment assess(String licensePlate, String customerPhone, String vehicleType,
@@ -131,14 +148,14 @@ public class ClaimAssessmentService {
         // ---- Buoc 2: kiem tra anh dau vao ----
         if (photos == null || photos.length == 0) {
             return saveRejected(assessment, "NEEDS_MORE_INFO",
-                    List.of("Chưa có ảnh nào được gửi lên. Hãy chụp theo checklist: 4 góc ngoại thất, cốp, biển số và cận cảnh từng vết."),
-                    List.of("Ảnh toàn xe 4 góc", "Ảnh cốp", "Ảnh biển số", "Ảnh cận cảnh vết hư hại"));
+                    List.of("Chưa có ảnh nào được gửi lên. Hãy chụp theo checklist: toàn bộ bên ngoài xe (trước, sau, sườn trái, sườn phải, trần xe), cốp, biển số và cận cảnh từng vết."),
+                    List.of("Ảnh toàn xe 4 góc", "Ảnh trần xe", "Ảnh cốp", "Ảnh biển số", "Ảnh cận cảnh vết hư hại"));
         }
         if (photos.length < minPhotos) {
             return saveRejected(assessment, "NEEDS_MORE_INFO",
                     List.of("Chỉ có " + photos.length + " ảnh, cần ít nhất " + minPhotos
                             + " ảnh để đánh giá. Hãy bổ sung theo checklist."),
-                    List.of("Ảnh toàn xe 4 góc", "Ảnh cốp", "Ảnh cận cảnh vết hư hại"));
+                    List.of("Ảnh toàn xe 4 góc", "Ảnh trần xe", "Ảnh cốp", "Ảnh cận cảnh vết hư hại"));
         }
         List<String> customerBase64 = new ArrayList<>();
         List<String> blurryHints = new ArrayList<>();
@@ -239,6 +256,7 @@ public class ClaimAssessmentService {
                 item.setDamagePercent(d.getDamagePercent());
                 item.setEstimatedCostVnd(d.getEstimatedCostVnd());
                 item.setConfidenceScore(d.getConfidenceScore());
+                fillRepairInfo(item);
                 damages.add(item);
                 total += d.getEstimatedCostVnd();
             }
@@ -299,6 +317,7 @@ public class ClaimAssessmentService {
                 if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
                 if (d.getDamagePercent() < 0) d.setDamagePercent(0);
                 if (d.getDamagePercent() > 100) d.setDamagePercent(100);
+                fillRepairInfo(d);
                 cleaned.add(d);
                 total += d.getEstimatedCostVnd();
             }
@@ -339,6 +358,7 @@ public class ClaimAssessmentService {
                 for (ClaimAssessment.DamageItem d : a.getDamages()) {
                     details.add(d.getPartName() + " — Mức " + d.getSeverityLevel()
                             + (d.getDamagePercent() > 0 ? " (hư hại ~" + d.getDamagePercent() + "%)" : "")
+                            + (d.getRepairMethod() != null && !d.getRepairMethod().isBlank() ? " — cách sửa: " + d.getRepairMethod() : "")
                             + " — " + String.format("%,d", d.getEstimatedCostVnd()) + " đ");
                 }
             }

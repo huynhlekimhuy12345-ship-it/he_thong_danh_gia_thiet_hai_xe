@@ -190,8 +190,12 @@ public class GeminiService {
                 if (d.getDamagePercent() > 0) pcts.add(d.getDamagePercent());
             }
             pcts.sort(Integer::compareTo);
-            int votedPct = pcts.isEmpty() ? bandMidPercent(votedSev) : pcts.get((pcts.size() - 1) / 2);
-            votedPct = clampPercentToBand(votedPct, votedSev);
+            int rawPct = pcts.isEmpty() ? 0 : pcts.get((pcts.size() - 1) / 2);
+            // Hu nang toi muc khong con thay tinh trang bo phan (>= 90%): tinh luon
+            // tien THAY MOI — ep Muc 3 (gia lay nac max o duoi).
+            boolean destroyed = rawPct >= 90;
+            if (destroyed) votedSev = 3;
+            int votedPct = clampPercentToBand(pcts.isEmpty() ? bandMidPercent(votedSev) : rawPct, votedSev);
             // Nac gia: moi vet lay chi so nac gan nhat theo muc do cua chinh no, roi bo phieu.
             List<Integer> anchorIdxs = new ArrayList<>();
             for (GeminiAssessmentResult.Damage d : g) {
@@ -211,7 +215,10 @@ public class GeminiService {
             String anchorNote = "";
             long[] anchors = priceTableService.anchorsFor(rep.getPartName(), votedSev);
             if (confident) {
-                if (anchors != null && votedIdx >= 0) {
+                if (destroyed && anchors != null) {
+                    price = anchors[2];
+                    anchorNote = " — Hư nặng không còn thấy tình trạng bộ phận (" + votedPct + "%), tính luôn tiền thay mới (nấc max).";
+                } else if (anchors != null && votedIdx >= 0) {
                     price = anchors[votedIdx];
                     anchorNote = " — Chốt nấc " + anchorName(votedIdx) + " theo đa số (" + g.size() + "/" + n + " lần chạy).";
                 } else {
@@ -728,8 +735,8 @@ public class GeminiService {
         sb.append("a) Ảnh có phải là ảnh ô tô không? Nếu có ảnh không phải ô tô (người, nhà cửa, đồ vật, ảnh mạng...), validation.status = REJECTED.\n");
         sb.append("a2) Ảnh chụp giấy tờ tùy thân (CCCD/CMND, giấy phép lái xe, giấy đăng ký xe) thì validation.status = REJECTED: hệ thống KHÔNG thu thập CCCD/CMND, không cần ảnh giấy tờ. Biển số trong ảnh chỉ dùng để đối chiếu danh tính, không hiển thị lại trong kết quả.\n");
         sb.append("b) Ảnh có đủ nét để nhận diện không? Ảnh mờ, tối, chói sáng, chụp quá xa hoặc rung tay không thấy rõ vết hư hại -> validation.status = NEEDS_MORE_INFO, ghi rõ ảnh số mấy và vấn đề.\n");
-        sb.append("c) Ảnh có đủ để đánh giá không? Bộ ảnh tối thiểu: 4 góc ngoại thất (trước, sau, sườn trái, sườn phải) + cốp + biển số/VIN + cận cảnh từng vết. "
-                + "KHÔNG cần ảnh nội thất. Thiếu góc nào thì liệt kê vào missingPhotos và validation.status = NEEDS_MORE_INFO.\n");
+        sb.append("c) Ảnh có đủ để đánh giá không? Bộ ảnh tối thiểu phải phủ TOÀN BỘ BÊN NGOÀI xe: góc trước, góc sau, sườn trái, sườn phải, TRẦN XE (nóc xe) + cốp + biển số/VIN + cận cảnh từng vết. "
+                + "KHÔNG cần ảnh nội thất. Thiếu góc nào (kể cả thiếu ảnh trần xe) thì liệt kê vào missingPhotos và validation.status = NEEDS_MORE_INFO.\n");
         sb.append("d) Đúng xe không? So màu xe, loại xe, biển số trong ảnh khách với thông tin xe gốc và ảnh gốc. Khác màu, khác loại xe, biển số khác -> validation.status = REJECTED, ghi lý do.\n");
         sb.append("e) Vết hư hại đã có sẵn trong ẢNH GỐC thì KHÔNG phải thiệt hại mới: không tính tiền cho vết đó, ghi chú trong assessmentSummary. "
                 + "Đặc biệt: các lỗi đã liệt kê ở mục LỖI CÓ SẴN LÚC MUA BẢO HIỂM (nếu có) thì tuyệt đối không tính tiền; "
@@ -743,11 +750,15 @@ public class GeminiService {
                 + "ghi rõ severityLevel của vết (1 = Xước nhẹ, 2 = Móp vừa, 3 = Vỡ/Biến dạng nặng) đúng với mức độ đã phán, "
                 + "kèm damagePercent = phần trăm hư hại của bộ phận đó (0 = nguyên vẹn, 100 = hư hoàn toàn phải thay mới) nhất quán với severityLevel: "
                 + "Mức 1 từ 1–35%, Mức 2 từ 36–65%, Mức 3 từ 66–100% — vết càng nặng trong cùng mức độ thì % càng cao, "
-                + "tên bộ phận dùng đúng tên trong BẢNG GIÁ (Cản trước, Cản sau, Cánh cửa, Nắp capo, Nắp cốp, Đuôi xe, Tai xe, Đèn pha, Đèn hậu, Kính chắn gió, Gương chiếu hậu, Khung sườn, Động cơ), ghi rõ trái/phải/trước/sau trong tên để phân biệt các vết, "
+                + "tên bộ phận dùng đúng tên trong BẢNG GIÁ (Cản trước, Cản sau, Cánh cửa, Nắp capo, Nắp cốp, Đuôi xe, Tai xe, Trần xe, Đèn pha, Đèn hậu, Kính chắn gió, Gương chiếu hậu, Khung sườn, Động cơ), ghi rõ trái/phải/trước/sau trong tên để phân biệt các vết, "
+                + "observedCondition ghi CHI TIẾT từng vết: hư kiểu gì (xước/móp/vỡ/nứt/bong sơn/cong vênh), ở vị trí nào của bộ phận, kích thước/độ sâu ước lượng, có lộ kim loại hay ảnh hưởng kết cấu không — không ghi chung chung kiểu 'hư hỏng nhẹ', "
                 + "giải thích ngắn gọn trong referenceComparisonNote. Nếu không có ảnh mẫu nào tương đương, để matchedReferenceId = null, "
                 + "ước lượng giá theo mô tả và đặt requiresHumanReview = true.\n");
         sb.append("3) CƠ CHẾ AN TOÀN: nếu xe hư hại quá nặng, nát khung gầm, túi khí bung nhiều, hoặc vượt ngoài phạm vi bộ ảnh mẫu, "
-                + "đặt requiresHumanReview = true và ghi rõ humanReviewReason để giám định viên kiểm tra trực tiếp.\n");
+                + "đặt requiresHumanReview = true và ghi rõ humanReviewReason để giám định viên kiểm tra trực tiếp. "
+                + "Riêng từng BỘ PHẬN hư nặng tới mức không còn thấy được tình trạng cụ thể (vỡ nát, biến dạng hoàn toàn, mất hẳn bộ phận, VD cửa bị xé rách hoặc bung khỏi xe) "
+                + "thì chốt severityLevel = 3, damagePercent từ 90–100 và tính luôn tiền THAY MỚI của bộ phận đó (nấc max trong bảng giá) — không cần chờ kiểm tra trực tiếp mới định giá. "
+                + "Ngược lại, vết nhỏ (xước, trầy nhẹ, còn thấy rõ tình trạng) thì severityLevel = 1, tính tiền sơn dặm theo từng vết/bộ phận như bình thường.\n");
         sb.append("4) confidenceScore: 0.0-1.0 theo độ rõ ràng của vết trên ảnh. Vết mờ hoặc chỉ thấy lờ mờ thì hạ điểm mạnh tay.\n");
         sb.append("5) totalCompensationVnd = tổng estimatedCostVnd của các vết (sau khi đã gộp trùng lặp).\n");
         sb.append("6) ĐỊNH GIÁ THEO BẢNG GIÁ THAM CHIẾU (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");

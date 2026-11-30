@@ -95,6 +95,11 @@ public class ClaimAssessment {
         private int severityLevel;
         /** Phan tram hu hai cua bo phan (0-100, 0 = chua co du lieu). */
         private int damagePercent;
+        /** Cach sua de xuat theo bang gia (VD "Son dam", "Go + son", "Thay moi + son"). */
+        private String repairMethod;
+        /** Khoang chi phi dao dong cua o (bo phan x muc do) trong bang gia; 0 = chua co. */
+        private long priceMinVnd;
+        private long priceMaxVnd;
         private long estimatedCostVnd;
         private double confidenceScore;
 
@@ -110,6 +115,12 @@ public class ClaimAssessment {
         public void setSeverityLevel(int severityLevel) { this.severityLevel = severityLevel; }
         public int getDamagePercent() { return damagePercent; }
         public void setDamagePercent(int damagePercent) { this.damagePercent = damagePercent; }
+        public String getRepairMethod() { return repairMethod; }
+        public void setRepairMethod(String repairMethod) { this.repairMethod = repairMethod; }
+        public long getPriceMinVnd() { return priceMinVnd; }
+        public void setPriceMinVnd(long priceMinVnd) { this.priceMinVnd = priceMinVnd; }
+        public long getPriceMaxVnd() { return priceMaxVnd; }
+        public void setPriceMaxVnd(long priceMaxVnd) { this.priceMaxVnd = priceMaxVnd; }
         public long getEstimatedCostVnd() { return estimatedCostVnd; }
         public void setEstimatedCostVnd(long estimatedCostVnd) { this.estimatedCostVnd = estimatedCostVnd; }
         public double getConfidenceScore() { return confidenceScore; }

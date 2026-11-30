@@ -24,15 +24,16 @@ public class PriceController {
                                    @RequestParam("severityLevel") int severityLevel) {
         long[] anchors = priceTableService.anchorsFor(partName, severityLevel);
         if (anchors == null) {
-            return new PriceSuggestion(false, partName, severityLevel, null, null, null);
+            return new PriceSuggestion(false, partName, severityLevel, null, null, null, null);
         }
         String canon = priceTableService.canonicalPart(partName);
         return new PriceSuggestion(true, canon != null ? canon : partName, severityLevel,
-                anchors[0], anchors[1], anchors[2]);
+                anchors[0], anchors[1], anchors[2],
+                priceTableService.actionFor(partName, severityLevel));
     }
 
-    /** Gia goi y theo bang: 3 nac min / giua / max cua (bo phan x muc do). */
+    /** Gia goi y theo bang: 3 nac min / giua / max + cach sua de xuat cua (bo phan x muc do). */
     public record PriceSuggestion(boolean found, String part, int severityLevel,
-                                  Long minVnd, Long midVnd, Long maxVnd) {
+                                  Long minVnd, Long midVnd, Long maxVnd, String action) {
     }
 }

@@ -7,7 +7,7 @@ Ra:    db/price-data.sql  (schema + INSERT, de xem/sua bang tay)
        db/price-data.db   (file SQLite dung ngay, mo bang DB Browser for SQLite)
 
 Nguon du lieu:
-  - src/main/resources/price-table.json : bang gia 30 muc + 12 nguon + 4 moc tong
+  - src/main/resources/price-table.json : bang gia 33 muc + 12 nguon + 4 moc tong
   - Bang CASES ben duoi               : 14 case thuc te MoMo (42 anh, 3 anh/case)
 """
 import json
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS price_sources (
     used_for TEXT
 );
 
--- 30 muc gia: 11 bo phan x 3 muc do (son dam / go son / thay moi)
+-- 33 muc gia: 12 bo phan x 3 muc do (son dam / go son / thay moi)
 -- Gia xe pho thong, KHONG phan biet hang/model xe. Chua gom VAT.
 CREATE TABLE IF NOT EXISTS price_items (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -171,7 +171,7 @@ def main():
 
     # Kiem tra
     checks = {
-        "price_sources": 12, "price_items": 30, "case_level_anchors": 4,
+        "price_sources": 12, "price_items": 33, "case_level_anchors": 4,
         "reference_cases": 15, "reference_photos": 43,
     }
     ok = True

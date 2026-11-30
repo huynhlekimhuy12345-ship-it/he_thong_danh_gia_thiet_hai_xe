@@ -37,7 +37,7 @@ public class PriceTableService {
     private volatile List<PriceRow> priceRows;
 
     /** 1 dong gia: bo phan x muc do x khoang gia (doc tu price-table.json). */
-    public record PriceRow(String part, int severity, long minVnd, long maxVnd) {
+    public record PriceRow(String part, int severity, long minVnd, long maxVnd, String action) {
     }
 
     public PriceTableService(ObjectMapper objectMapper) {
@@ -129,7 +129,8 @@ public class PriceTableService {
             JsonNode root = objectMapper.readTree(in);
             for (JsonNode item : root.path("items")) {
                 rows.add(new PriceRow(item.path("part").asText(), item.path("severity").asInt(),
-                        item.path("minVnd").asLong(), item.path("maxVnd").asLong()));
+                        item.path("minVnd").asLong(), item.path("maxVnd").asLong(),
+                        item.path("action").asText("")));
             }
         } catch (Exception e) {
             log.warn("Khong doc duoc bang gia de chot nac: {}", e.getMessage());
@@ -147,6 +148,7 @@ public class PriceTableService {
             Map.entry("Cản trước / Cản sau", List.of("can truoc", "can sau", "can")),
             Map.entry("Cánh cửa", List.of("canh cua", "cua")),
             Map.entry("Nắp capo", List.of("nap capo", "capo")),
+            Map.entry("Trần xe / Nóc xe", List.of("tran xe", "noc xe", "mui xe")),
             Map.entry("Nắp cốp / Đuôi xe", List.of("nap cop", "cop", "duoi xe")),
             Map.entry("Tai xe / Vè (dè)", List.of("tai xe", "ve", "de")),
             Map.entry("Đèn pha", List.of("den pha")),
@@ -198,6 +200,19 @@ public class PriceTableService {
             if (canon != null ? row.part().equals(canon) : matchesPart(normalize(partName), row.part())) {
                 long mid = (row.minVnd() + row.maxVnd()) / 2;
                 return new long[]{row.minVnd(), mid, row.maxVnd()};
+            }
+        }
+        return null;
+    }
+
+    /** Cach sua de xuat cua o (bo phan x muc do): VD "Son dam", "Go + son", "Thay moi + son"; khong co o -> null. */
+    public String actionFor(String partName, int severityLevel) {
+        if (partName == null || partName.isBlank()) return null;
+        String canon = canonicalPart(partName);
+        for (PriceRow row : rows()) {
+            if (row.severity() != severityLevel) continue;
+            if (canon != null ? row.part().equals(canon) : matchesPart(normalize(partName), row.part())) {
+                return row.action() == null || row.action().isBlank() ? null : row.action();
             }
         }
         return null;

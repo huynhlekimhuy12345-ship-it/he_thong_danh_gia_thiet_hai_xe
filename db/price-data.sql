@@ -19,7 +19,7 @@ CREATE TABLE meta (
     value TEXT NOT NULL
 );
 INSERT INTO "meta" VALUES('version','1.0');
-INSERT INTO "meta" VALUES('updated','2026-11-19');
+INSERT INTO "meta" VALUES('updated','2026-11-30');
 INSERT INTO "meta" VALUES('currency','VND');
 INSERT INTO "meta" VALUES('scope','Xe ô tô phổ thông tại Việt Nam. Giá KHÔNG phân biệt hãng/model xe. Chưa gồm VAT. Giá gara tư nhân; hãng chính hãng thường cao hơn 30-50%.');
 CREATE TABLE price_items (
@@ -45,24 +45,27 @@ INSERT INTO "price_items" VALUES(9,'Nắp capo',3,'Mức 3: Vỡ/Biến dạng n
 INSERT INTO "price_items" VALUES(10,'Nắp cốp / Đuôi xe',1,'Mức 1: Xước nhẹ','Sơn dặm',500000,1500000,'cao',NULL);
 INSERT INTO "price_items" VALUES(11,'Nắp cốp / Đuôi xe',2,'Mức 2: Móp vừa','Gò + sơn',1200000,3000000,'cao',NULL);
 INSERT INTO "price_items" VALUES(12,'Nắp cốp / Đuôi xe',3,'Mức 3: Vỡ/Biến dạng nặng','Thay mới + sơn',3000000,7000000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(13,'Tai xe / Vè (dè)',1,'Mức 1: Xước nhẹ','Sơn dặm',400000,1000000,'cao',NULL);
-INSERT INTO "price_items" VALUES(14,'Tai xe / Vè (dè)',2,'Mức 2: Móp vừa','Gò + sơn',800000,2500000,'cao',NULL);
-INSERT INTO "price_items" VALUES(15,'Tai xe / Vè (dè)',3,'Mức 3: Vỡ/Biến dạng nặng','Thay mới + sơn',2500000,6000000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(16,'Đèn pha',1,'Mức 1: Xước nhẹ','Đánh bóng / phục hồi thấu kính',500000,1500000,'trung bình','Nứt thấu kính thường phải thay cả cụm (VietnamNet)');
-INSERT INTO "price_items" VALUES(17,'Đèn pha',2,'Mức 2: Móp vừa','Thay cụm đèn',2000000,6000000,'cao',NULL);
-INSERT INTO "price_items" VALUES(18,'Đèn pha',3,'Mức 3: Vỡ/Biến dạng nặng','Thay cụm + sửa khung đèn',6000000,12000000,'trung bình','Đèn LED/laser/adaptive vượt bảng -> chuyển thẩm định viên');
-INSERT INTO "price_items" VALUES(19,'Đèn hậu',1,'Mức 1: Xước nhẹ','Sơn / phục hồi',300000,800000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(20,'Đèn hậu',2,'Mức 2: Móp vừa','Thay cụm đèn',1000000,3000000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(21,'Đèn hậu',3,'Mức 3: Vỡ/Biến dạng nặng','Thay cụm + sửa khung',3000000,6000000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(22,'Kính chắn gió',1,'Mức 1: Xước nhẹ','Hàn kính (rạn nhỏ)',500000,1500000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(23,'Kính chắn gió',2,'Mức 2: Móp vừa','Thay kính + công lắp',5000000,10000000,'cao',NULL);
-INSERT INTO "price_items" VALUES(24,'Kính chắn gió',3,'Mức 3: Vỡ/Biến dạng nặng','Thay kính + hiệu chuẩn ADAS',10000000,20000000,'trung bình','Có cảm biến/camera sau kính -> cần hiệu chuẩn, chuyển thẩm định viên');
-INSERT INTO "price_items" VALUES(25,'Gương chiếu hậu',1,'Mức 1: Xước nhẹ','Thay ốp gương',450000,1500000,'cao',NULL);
-INSERT INTO "price_items" VALUES(26,'Gương chiếu hậu',2,'Mức 2: Móp vừa','Thay cụm gương',1500000,4000000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(27,'Gương chiếu hậu',3,'Mức 3: Vỡ/Biến dạng nặng','Thay cụm + sửa chân gương',4000000,8000000,'trung bình',NULL);
-INSERT INTO "price_items" VALUES(28,'Khung sườn / Kết cấu',2,'Mức 2: Móp vừa','Nắn khung nhẹ',5000000,15000000,'cao',NULL);
-INSERT INTO "price_items" VALUES(29,'Khung sườn / Kết cấu',3,'Mức 3: Vỡ/Biến dạng nặng','Nắn khung nặng / hàn vá kết cấu',15000000,40000000,'trung bình','Luôn chuyển thẩm định viên kiểm tra trực tiếp');
-INSERT INTO "price_items" VALUES(30,'Động cơ (thủy kích)',3,'Mức 3: Vỡ/Biến dạng nặng','Sửa chữa / thay thế động cơ ngập nước',20000000,60000000,'cao','Case Seltos MoMo: 42.000.000đ');
+INSERT INTO "price_items" VALUES(13,'Trần xe / Nóc xe',1,'Mức 1: Xước nhẹ','Sơn dặm',800000,1500000,'trung bình','Suy từ giá sơn nóc toàn bộ 1,5-3tr (Gia Đình Auto, GTX Auto Care, VietnamNet); dặm vết nhỏ rẻ hơn sơn cả nóc');
+INSERT INTO "price_items" VALUES(14,'Trần xe / Nóc xe',2,'Mức 2: Móp vừa','Gò + sơn',2000000,4500000,'trung bình','Gò móp (mưa đá, vật rơi) + sơn lại nóc; ước tính theo panel tương đương');
+INSERT INTO "price_items" VALUES(15,'Trần xe / Nóc xe',3,'Mức 3: Vỡ/Biến dạng nặng','Thay nóc + sơn',5000000,12000000,'trung bình','Ước tính theo panel tương đương (nắp capo thay mới 3,7-8tr) cộng công cắt/hàn; chưa có nguồn giá thay nóc riêng, giám định viên đối chiếu');
+INSERT INTO "price_items" VALUES(16,'Tai xe / Vè (dè)',1,'Mức 1: Xước nhẹ','Sơn dặm',400000,1000000,'cao',NULL);
+INSERT INTO "price_items" VALUES(17,'Tai xe / Vè (dè)',2,'Mức 2: Móp vừa','Gò + sơn',800000,2500000,'cao',NULL);
+INSERT INTO "price_items" VALUES(18,'Tai xe / Vè (dè)',3,'Mức 3: Vỡ/Biến dạng nặng','Thay mới + sơn',2500000,6000000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(19,'Đèn pha',1,'Mức 1: Xước nhẹ','Đánh bóng / phục hồi thấu kính',500000,1500000,'trung bình','Nứt thấu kính thường phải thay cả cụm (VietnamNet)');
+INSERT INTO "price_items" VALUES(20,'Đèn pha',2,'Mức 2: Móp vừa','Thay cụm đèn',2000000,6000000,'cao',NULL);
+INSERT INTO "price_items" VALUES(21,'Đèn pha',3,'Mức 3: Vỡ/Biến dạng nặng','Thay cụm + sửa khung đèn',6000000,12000000,'trung bình','Đèn LED/laser/adaptive vượt bảng -> chuyển thẩm định viên');
+INSERT INTO "price_items" VALUES(22,'Đèn hậu',1,'Mức 1: Xước nhẹ','Sơn / phục hồi',300000,800000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(23,'Đèn hậu',2,'Mức 2: Móp vừa','Thay cụm đèn',1000000,3000000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(24,'Đèn hậu',3,'Mức 3: Vỡ/Biến dạng nặng','Thay cụm + sửa khung',3000000,6000000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(25,'Kính chắn gió',1,'Mức 1: Xước nhẹ','Hàn kính (rạn nhỏ)',500000,1500000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(26,'Kính chắn gió',2,'Mức 2: Móp vừa','Thay kính + công lắp',5000000,10000000,'cao',NULL);
+INSERT INTO "price_items" VALUES(27,'Kính chắn gió',3,'Mức 3: Vỡ/Biến dạng nặng','Thay kính + hiệu chuẩn ADAS',10000000,20000000,'trung bình','Có cảm biến/camera sau kính -> cần hiệu chuẩn, chuyển thẩm định viên');
+INSERT INTO "price_items" VALUES(28,'Gương chiếu hậu',1,'Mức 1: Xước nhẹ','Thay ốp gương',450000,1500000,'cao',NULL);
+INSERT INTO "price_items" VALUES(29,'Gương chiếu hậu',2,'Mức 2: Móp vừa','Thay cụm gương',1500000,4000000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(30,'Gương chiếu hậu',3,'Mức 3: Vỡ/Biến dạng nặng','Thay cụm + sửa chân gương',4000000,8000000,'trung bình',NULL);
+INSERT INTO "price_items" VALUES(31,'Khung sườn / Kết cấu',2,'Mức 2: Móp vừa','Nắn khung nhẹ',5000000,15000000,'cao',NULL);
+INSERT INTO "price_items" VALUES(32,'Khung sườn / Kết cấu',3,'Mức 3: Vỡ/Biến dạng nặng','Nắn khung nặng / hàn vá kết cấu',15000000,40000000,'trung bình','Luôn chuyển thẩm định viên kiểm tra trực tiếp');
+INSERT INTO "price_items" VALUES(33,'Động cơ (thủy kích)',3,'Mức 3: Vỡ/Biến dạng nặng','Sửa chữa / thay thế động cơ ngập nước',20000000,60000000,'cao','Case Seltos MoMo: 42.000.000đ');
 CREATE TABLE price_sources (
     id       INTEGER PRIMARY KEY AUTOINCREMENT,
     name     TEXT NOT NULL,
@@ -158,6 +161,6 @@ INSERT INTO "reference_photos" VALUES('REF_18c','REF_18','ref-18c-everest-dau-xe
 INSERT INTO "reference_photos" VALUES('REF_19','REF_19','ref-19-merc-glc200-tray-xuoc.jpg',1);
 DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" VALUES('price_sources',12);
-INSERT INTO "sqlite_sequence" VALUES('price_items',30);
+INSERT INTO "sqlite_sequence" VALUES('price_items',33);
 INSERT INTO "sqlite_sequence" VALUES('case_level_anchors',4);
 COMMIT;

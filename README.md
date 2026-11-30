@@ -8,7 +8,7 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
 ```
 1. Mua bảo hiểm — đăng ký hồ sơ xe gốc (tab Mua bảo hiểm)
    Ghi đầy đủ: tên chủ xe + ngày sinh chủ xe + biển số + SĐT + loại xe + hãng/dòng/năm + màu xe
-   + chụp ảnh toàn bộ xe lúc còn nguyên vẹn (4 góc + biển số/VIN + cốp)
+   + chụp ảnh toàn bộ xe lúc còn nguyên vẹn (toàn bộ bên ngoài: 4 góc + trần xe + biển số/VIN + cốp)
    → AI QUÉT ảnh gốc trước khi nhận hồ sơ: biển số trong ảnh phải khớp biển số
      đã nhập, các ảnh phải cùng 1 xe và khớp thông tin đã khai — sai thì TỪ CHỐI
      đăng ký; hãng xe cũng được kiểm tra chặt: AI đọc hãng từ logo/huy hiệu trong
@@ -51,6 +51,11 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
      độ: Mức 1 = 1–35%, Mức 2 = 36–65%, Mức 3 = 66–100% — kết quả hiện cột
      "Mức độ hư hại" kèm thanh %; % bỏ phiếu trung vị 3 lần chạy và được kẹp
      vào dải của mức độ đã chốt (giá vẫn theo mức độ × bảng giá như cũ)
+   - Vết hư ≥ 90% (không còn thấy tình trạng bộ phận) → ép Mức 3 + tính luôn
+     tiền thay mới nấc max; vết nhỏ còn thấy rõ → Mức 1 sơn dặm từng chi tiết
+   - Mỗi vết ghi chi tiết: hư kiểu gì, ở đâu, mức độ + %, CÁCH SỬA đề xuất
+     (sơn dặm / gò + sơn / thay mới + sơn theo bảng giá) và KHOẢNG chi phí dao
+     động (min–max) bên dưới giá ước tính — hiện ở kết quả và form in
    - Đối chiếu từng vết với ảnh mẫu gần nhất → matchedReferenceId
    - Quá nặng / ngoài phạm vi mẫu → requiresHumanReview = true
         ↓
@@ -75,11 +80,14 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
 7. Tra cứu tình trạng bồi thường (tab Tra cứu bồi thường)
    Nhập biển số + loại xe + SĐT → chỉ xe mình mới xem được hồ sơ của mình
         ↓
-8. Tìm gara sửa xe (tab Gara sửa xe): bản đồ Google Maps nhúng sẵn, gói gọn
-   khu vực Đà Nẵng — nút chọn nhanh: gara ô tô / sơn xe / gò hàn / thay kính /
-   lốp xe / đồng sơn; bấm vào gara trên bản đồ để xem địa chỉ, SĐT, đánh giá,
-   chỉ đường (không cần API key; bản đồ chỉ hiện khi mở app qua
-   http://localhost:8080, nút "Mở trong Google Maps" dùng được mọi lúc)
+8. Tìm gara sửa xe (tab Gara sửa xe): hệ thống tự định vị vị trí của bạn
+   (trình duyệt hỏi quyền; vị trí chỉ dùng trong trình duyệt) rồi hiện bản đồ
+   Google Maps căn giữa theo vị trí + danh sách gara gần nhất kèm khoảng cách
+   và nút chỉ đường; chưa định vị được thì mặc định khu vực Đà Nẵng — nút chọn
+   nhanh: gara ô tô / sơn xe / gò hàn / thay kính / lốp xe / đồng sơn; bấm vào
+   gara trên bản đồ để xem địa chỉ, SĐT, đánh giá (không cần API key; bản đồ
+   chỉ hiện khi mở app qua http://localhost:8080, nút "Mở trong Google Maps"
+   dùng được mọi lúc)
 
 9. Lưu hồ sơ vào kho mẫu (tùy chọn, sau khi thẩm định xong)
    Bấm "💾 Lưu vào kho mẫu" ở kết quả thẩm định hoặc ở lịch sử → mỗi vết hư
@@ -268,7 +276,7 @@ số bồi thường thực nhận đề xuất. Xem mục Mức giá tham chi�
   `requiresHumanReview = true` hoặc độ tin cậy thấp.
 - **Bảo mật:** API key không bao giờ commit lên git. Ảnh khách hàng được gửi lên
   Google Gemini API để phân tích — cần có sự đồng ý của khách hàng trong quy trình thật.
-- **Bộ ảnh tối thiểu** để AI đánh giá tốt: 4 góc ngoại thất + cốp + biển số/VIN
+- **Bộ ảnh tối thiểu** để AI đánh giá tốt: toàn bộ bên ngoài xe (góc trước, góc sau, sườn trái, sườn phải, **trần xe**) + cốp + biển số/VIN
   + cận cảnh từng vết. **Không cần chụp nội thất.** Thiếu ảnh → AI trả về danh sách
   cần bổ sung thay vì đoán mò (nguyên tắc: thiếu ảnh = thiếu căn cứ).
 - **Chưa biên dịch trên máy agent** (máy agent không có Java/Maven). Code viết theo đúng
@@ -286,7 +294,7 @@ cùng một giá, dù là Seltos hay Everest. Căn cứ định giá duy nhất 
 **`src/main/resources/price-table.json`** — bảng giá tổng hợp từ **12 nguồn uy
 tín** (MoMo, GTX Auto Care, Hoàng Gia Phát, Thiên Minh, Gia Đình Auto, Ô tô Mỹ
 Đình THC, GoGara, Thành Nam Auto, 1CAR Gara, Cao Sang Auto, VietnamNet, Phúc
-Việt Auto), gồm **30 mức giá cho 11 bộ phận** (cản, cửa, capo, cốp/đuôi xe, tai
+Việt Auto), gồm **33 mức giá cho 12 bộ phận** (cản, cửa, capo, trần xe, cốp/đuôi xe, tai
 xe, đèn pha, đèn hậu, kính chắn gió, gương, khung sườn, động cơ thủy kích) × 3
 mức độ (sơn dặm / gò sơn / thay mới), kèm 4 mốc kiểm tra tổng (va quẹt nhỏ
 2–3tr, va chạm nặng 30–80tr, thủy kích 20–60tr, sơn toàn xe 12–35tr). Mỗi mức
@@ -328,7 +336,7 @@ Các bảng:
 
 - `meta` — phiên bản, ngày cập nhật, tiền tệ, phạm vi áp dụng.
 - `price_sources` — 12 nguồn uy tín (tên, link, dùng cho mục nào).
-- `price_items` — 30 mức giá: 11 bộ phận × 3 mức độ, kèm `confidence`
+- `price_items` — 33 mức giá: 12 bộ phận × 3 mức độ, kèm `confidence`
   (`cao` = nhiều nguồn khớp nhau, `trung bình` = ước tính theo mặt bằng chung).
 - `case_level_anchors` — 4 mốc kiểm tra tổng (va quẹt nhỏ, va chạm nặng,
   thủy kích, sơn toàn xe).

@@ -82,7 +82,7 @@ không trộn với nội dung đã xác minh.
   báo lỗi tiếng Việt, không lưu.
   Nguồn: code: `VehicleService.java` (hàm `register`, kiểm tra `isBlank()` và
   `isAfter(LocalDate.now())`).
-- Chụp **ảnh toàn bộ xe lúc còn nguyên vẹn** (ảnh gốc): checklist 4 góc ngoại
+- Chụp **ảnh toàn bộ xe lúc còn nguyên vẹn** (ảnh gốc): checklist toàn bộ bên ngoài (4 góc + trần xe) ngoại
   thất (trước/sau/trái/phải) + biển số/VIN + cốp. Ảnh lưu vào
   `storage/vehicles/<BIỂN-SỐ>/`.
   Nguồn: code: `VehicleService.java` (lưu qua `ImagePreprocessingService.storeFile`);
@@ -168,7 +168,7 @@ không trộn với nội dung đã xác minh.
 - Ảnh gốc gửi AI được resize về **rộng tối đa 1024px**, chất lượng JPEG **85%**.
   Nguồn: code: `application.properties` (`app.image.max-width=1024`,
   `app.image.jpeg-quality=0.85`); `ImagePreprocessingService.java`.
-- Bộ ảnh tối thiểu theo checklist: 4 góc ngoại thất + cốp + biển số/VIN +
+- Bộ ảnh tối thiểu theo checklist: toàn bộ bên ngoài xe (góc trước, góc sau, sườn trái, sườn phải, **trần xe**) + cốp + biển số/VIN +
   cận cảnh từng vết. Không cần ảnh nội thất.
   Nguồn: quyết định của người dùng ngày 19/11/2026; `index.html` (checklist);
   `GeminiService.java` (quy tắc c, Bước 1).
@@ -206,13 +206,40 @@ không trộn với nội dung đã xác minh.
   Nguồn: code: `GeminiService.java` (`mergeConsensus`, quy tắc 2 trong
   `buildSystemPrompt`, `buildResponseSchema`); `GeminiAssessmentResult.java`;
   `ClaimAssessment.java` (`DamageItem.damagePercent`).
-- **Tab Gara sửa xe (30/11/2026):** bản đồ Google Maps nhúng
-  (`google.com/maps?q=...&output=embed`, không cần API key), mặc định tìm
-  "gara ô tô Đà Nẵng"; 6 nút chọn nhanh (gara / sơn / gò hàn / thay kính /
-  lốp / đồng sơn) đều gắn thêm "Đà Nẵng"; nút "Mở trong Google Maps" mở tab
-  mới. Dữ liệu địa điểm do Google cung cấp theo thời gian thực; bản đồ nhúng
-  chỉ hiện khi mở app qua http://localhost:8080.
-  Nguồn: code: `index.html` (`#panel-garage`, `#garageMap`).
+- **Hư nặng không còn thấy tình trạng → tính luôn tiền thay mới (30/11/2026):**
+  vết hư tới mức không còn nhận ra tình trạng cụ thể của bộ phận (vỡ nát, biến
+  dạng hoàn toàn, mất hẳn bộ phận) thì chốt Mức 3, % hư hại 90–100 và tính luôn
+  tiền thay mới ở nấc max của bảng giá, không chờ kiểm tra trực tiếp mới định
+  giá; vết nhỏ còn thấy rõ tình trạng thì Mức 1 sơn dặm từng chi tiết. Backend
+  chốt cứng: % trung vị của vết ≥ 90 thì ép Mức 3 + giá nấc max.
+  Nguồn: code: `GeminiService.java` (quy tắc 3 trong `buildSystemPrompt`,
+  `mergeConsensus`).
+- **Báo cáo chi tiết từng vết (30/11/2026):** mỗi vết ghi rõ bộ phận bên ngoài,
+  mô tả hư cụ thể (hư kiểu gì, ở vị trí nào, có lộ kim loại/kết cấu không),
+  mức độ + % hư hại, **cách sửa đề xuất** (sơn dặm / gò + sơn / thay mới + sơn
+  — lấy từ cột `action` của bảng giá) và **khoảng chi phí dao động** (min–max
+  của ô bộ phận × mức độ) bên dưới giá ước tính. Hiện ở kết quả, form in, gợi
+  ý khi sửa báo cáo và lịch sử tình trạng.
+  Nguồn: code: `PriceTableService.java` (`actionFor`), `ClaimAssessmentService.java`
+  (`fillRepairInfo`), `PriceController.java`, `index.html`.
+- **Ảnh trần xe bắt buộc (30/11/2026):** bộ ảnh tối thiểu phải phủ toàn bộ bên
+  ngoài xe gồm cả trần xe (nóc xe) — checklist 2 tab, prompt AI (thiếu ảnh trần
+  thì yêu cầu bổ sung) và thông báo thiếu ảnh đều có mục này. Bảng giá thêm
+  bộ phận Trần xe / Nóc xe (3 mức, độ tin cậy trung bình: M1 suy từ giá sơn nóc
+  toàn bộ 1,5–3tr của Gia Đình Auto / GTX Auto Care / VietnamNet; M2/M3 ước
+  tính theo panel tương đương, ghi rõ trong `note` của từng dòng).
+  Nguồn: code: `index.html`, `GeminiService.java` (quy tắc c),
+  `ClaimAssessmentService.java`, `price-table.json`.
+- **Tab Gara sửa xe (30/11/2026, nâng cấp cùng ngày):** tự định vị vị trí cá
+  nhân bằng trình duyệt (mở tab lần đầu tự hỏi quyền; nút "📍 Định vị vị trí
+  của tôi" để định vị lại; vị trí chỉ dùng trong trình duyệt, không lưu
+  server). Định vị được thì bản đồ Google Maps căn giữa theo vị trí + danh
+  sách tối đa 8 gara gần nhất trong 10 km (dữ liệu OpenStreetMap qua Overpass
+  API, kèm khoảng cách và nút chỉ đường Google Maps). Không định vị được thì
+  mặc định khu vực Đà Nẵng. 6 nút chọn nhanh (gara / sơn / gò hàn / thay kính /
+  lốp / đồng sơn); nút "Mở trong Google Maps" mở tab mới. Bản đồ nhúng chỉ
+  hiện khi mở app qua http://localhost:8080.
+  Nguồn: code: `index.html` (`#panel-garage`, `locateMe`, `loadNearestGarages`).
 - Gửi 3 lần giống hệt nhau (cùng bộ ảnh + prompt, nhiệt độ 0): ảnh mẫu có nhãn
   + ảnh gốc của xe + ảnh khách gửi + system prompt. Ép trả về
   `application/json` theo `responseSchema` (không có markdown). Hợp nhất bằng
@@ -444,7 +471,7 @@ thường xác thực mới vào kho. Ảnh minh họa hoặc ảnh không thấ
 | Hạng mục | Số liệu | Nguồn |
 |---|---|---|
 | File bảng giá | `src/main/resources/price-table.json` (v1.0, cập nhật 19/11/2026) | code: file |
-| Số mức giá | **30 mức** (11 bộ phận × 3 mức độ; riêng Khung sườn chỉ có M2/M3, Động cơ thủy kích chỉ có M3) | db: `SELECT COUNT(*) FROM price_items` = 30 |
+| Số mức giá | **33 mức** (12 bộ phận × 3 mức độ; riêng Khung sườn chỉ có M2/M3, Động cơ thủy kích chỉ có M3) | db: `SELECT COUNT(*) FROM price_items` = 33 |
 | Phạm vi giá | Xe ô tô phổ thông tại Việt Nam. Giá KHÔNG phân biệt hãng/model xe. Chưa gồm VAT. Giá gara tư nhân; hãng chính hãng thường cao hơn 30–50% | code: `price-table.json` (`scope`) |
 | Độ tin cậy | 18 mức `cao` (nhiều nguồn khớp) / 12 mức `trung bình` (ước tính thị trường) | db: `SELECT confidence, COUNT(*) FROM price_items GROUP BY confidence` (đếm lại ngày 19/11/2026: 18 cao / 12 trung bình) |
 | Số nguồn giá | **12 nguồn** (xem 4.3) | db: `SELECT COUNT(*) FROM price_sources` = 12 |
@@ -456,7 +483,7 @@ Mức độ: **Mức 1: Xước nhẹ** (sơn dặm) | **Mức 2: Móp vừa** (
 Nguồn: quyết định của người dùng (spec hệ thống ngày 19/11/2026);
 code: `ReferenceDamage.java` (`severityLevel`).
 
-### 4.2. Bảng 30 mức giá (đơn vị: VNĐ)
+### 4.2. Bảng 33 mức giá (đơn vị: VNĐ)
 
 Nguồn: db: `SELECT part, severity, min_vnd, max_vnd, confidence FROM price_items`
 (truy vấn ngày 19/11/2026).
@@ -466,6 +493,7 @@ Nguồn: db: `SELECT part, severity, min_vnd, max_vnd, confidence FROM price_ite
 | Cản trước / Cản sau | 500.000–1.200.000 (cao) | 1.200.000–3.000.000 (cao) | 2.000.000–5.000.000 (cao) |
 | Cánh cửa | 400.000–1.000.000 (cao) | 1.000.000–3.000.000 (cao) | 4.000.000–10.000.000 (cao) |
 | Nắp capo | 800.000–1.500.000 (cao) | 1.500.000–3.500.000 (cao) | 3.700.000–8.000.000 (cao) |
+| Trần xe / Nóc xe (thêm 30/11/2026) | 800.000–1.500.000 (trung bình) | 2.000.000–4.500.000 (trung bình) | 5.000.000–12.000.000 (trung bình) |
 | Nắp cốp / Đuôi xe | 500.000–1.500.000 (cao) | 1.200.000–3.000.000 (cao) | 3.000.000–7.000.000 (trung bình) |
 | Tai xe / Vè (dè) | 400.000–1.000.000 (cao) | 800.000–2.500.000 (cao) | 2.500.000–6.000.000 (trung bình) |
 | Đèn pha | 500.000–1.500.000 (trung bình) | 2.000.000–6.000.000 (cao) | 6.000.000–12.000.000 (trung bình) |
@@ -716,7 +744,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
 
 - `pom.xml` — stack, phiên bản.
 - `src/main/resources/application.properties` — cổng, giới hạn ảnh, model, folder.
-- `src/main/resources/price-table.json` — bảng giá 30 mức + 12 nguồn + 4 mốc.
+- `src/main/resources/price-table.json` — bảng giá 33 mức + 12 nguồn + 4 mốc.
 - `src/main/resources/static/index.html` — giao diện 5 tab + toàn bộ luồng
   hiển thị (che biển số/SĐT, xác nhận xe gốc, tra cứu).
 - `src/main/java/com/aimotor/claim/service/GeminiService.java` — gọi API

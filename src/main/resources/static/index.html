@@ -198,7 +198,7 @@
     <div id="photoSection" style="display:none">
     <div class="card">
       <h2>2 · Ảnh xe bị thiệt hại</h2>
-      <p class="hint">Kéo-thả nhiều ảnh, chọn nhiều file, hoặc chọn cả thư mục ảnh. Bộ ảnh tối thiểu: 4 góc ngoại thất + cốp + biển số + cận cảnh từng vết. (Không cần chụp nội thất.)</p>
+      <p class="hint">Kéo-thả nhiều ảnh, chọn nhiều file, hoặc chọn cả thư mục ảnh. Bộ ảnh tối thiểu: <b>toàn bộ bên ngoài xe</b> (góc trước, góc sau, sườn trái, sườn phải, <b>trần xe</b>) + cốp + biển số + cận cảnh từng vết. (Không cần chụp nội thất.)</p>
       <div class="dropzone" id="dropzone">
         <b>📸 Thả ảnh vào đây hoặc bấm để chọn</b>
         <p>Hỗ trợ JPG / PNG · tối đa 10MB/ảnh · AI sẽ tự resize về 1024px trước khi gửi Gemini</p>
@@ -212,7 +212,7 @@
       </div>
       <div class="thumbs" id="thumbs"></div>
       <div class="checklist" style="margin-top:16px">
-        <div><b>☐</b> Góc trước · Góc sau · Sườn trái · Sườn phải</div>
+        <div><b>☐</b> Toàn bộ bên ngoài: góc trước · góc sau · sườn trái · sườn phải · <b>trần xe</b></div>
         <div><b>☐</b> Cốp xe · Biển số / VIN · Cận cảnh từng vết</div>
       </div>
       <div style="margin-top:16px">
@@ -284,7 +284,7 @@
         </div>
       </div>
       <div class="checklist" style="margin-top:16px">
-        <div><b>☐</b> Ảnh toàn xe ban đầu: góc trước · góc sau · sườn trái · sườn phải</div>
+        <div><b>☐</b> Ảnh toàn xe ban đầu: góc trước · góc sau · sườn trái · sườn phải · <b>trần xe</b></div>
         <div><b>☐</b> Biển số / VIN · Cốp xe · (khuyến nghị) cận cảnh các vết xước cũ nếu có</div>
       </div>
       <div style="margin-top:16px"><button class="btn" id="btnRegister">💾 Lưu hồ sơ xe</button></div>
@@ -332,8 +332,13 @@
   <!-- ============ TAB GARA SUA XE (GOOGLE MAPS - DA NANG) ============ -->
   <section class="panel" id="panel-garage">
     <div class="card">
-      <h2>📍 Gara sửa xe tại Đà Nẵng</h2>
-      <p class="hint">Tìm gara ô tô, nơi sơn/gò hàn, thay kính… trong khu vực <b>Đà Nẵng</b> trên Google Maps để đưa xe đi sửa sau khi có kết quả thẩm định. Bấm vào 1 gara trên bản đồ để xem địa chỉ, số điện thoại, đánh giá và chỉ đường.</p>
+      <h2>📍 Gara sửa xe gần bạn</h2>
+      <p class="hint">Tìm gara ô tô, nơi sơn/gò hàn, thay kính… để đưa xe đi sửa sau khi có kết quả thẩm định. Hệ thống <b>tự định vị vị trí của bạn</b> rồi hiện các gara <b>gần nhất</b> trên bản đồ + danh sách kèm khoảng cách và nút chỉ đường. Chưa định vị được thì mặc định hiện khu vực <b>Đà Nẵng</b>. Bấm vào 1 gara trên bản đồ để xem địa chỉ, số điện thoại, đánh giá.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+        <button class="btn" id="btnLocate">📍 Định vị vị trí của tôi</button>
+        <span class="muted" id="locateStatus">Chưa định vị — đang hiện khu vực Đà Nẵng.</span>
+      </div>
+      <div id="nearestGarages" style="margin-top:14px"></div>
       <div class="chip-row" id="garageChips">
         <button class="chip active" data-q="gara ô tô">🔧 Gara ô tô</button>
         <button class="chip" data-q="sơn xe ô tô">🎨 Sơn xe ô tô</button>
@@ -471,6 +476,7 @@ document.querySelectorAll('.tab').forEach(b=>{
     document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
     b.classList.add('active');
     $('#panel-'+b.dataset.tab).classList.add('active');
+    if(b.dataset.tab === 'garage' && !garageLocated){ garageLocated = true; locateMe(); }
   });
 });
 
@@ -670,13 +676,16 @@ function renderResult(r, target){
   if(r.customerNote) html += '<p style="font-size:14px;line-height:1.7;margin:12px 0">📝 <b>Mô tả của khách:</b> '+esc(r.customerNote)+'</p>';
 
   if(r.damages && r.damages.length){
-    html += '<table><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ hư hại</th><th>Đối chiếu mẫu</th><th>Chi phí ước tính</th><th>Độ rõ của ảnh</th></tr></thead><tbody>';
+    html += '<table><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ hư hại</th><th>Cách sửa đề xuất</th><th>Đối chiếu mẫu</th><th>Chi phí ước tính</th><th>Độ rõ của ảnh</th></tr></thead><tbody>';
     for(const d of r.damages){
       html += '<tr><td><b>'+d.partName+'</b></td><td>'+d.observedCondition+'</td>'
         + '<td>Mức '+(d.severityLevel||'—')+(d.damagePercent>0?' · hư hại ~'+d.damagePercent+'%':'')
         + (d.damagePercent>0?'<div class="pct-bar"><i style="width:'+d.damagePercent+'%"></i></div>':'')+'</td>'
+        + '<td>'+(d.repairMethod?('<span class="pill ok">'+esc(d.repairMethod)+'</span>'):'<span class="muted">—</span>')+'</td>'
         + '<td>'+(d.matchedReferenceId?('<span class="pill ok">'+d.matchedReferenceId+'</span><br><span class="muted">'+(d.referenceComparisonNote||'')+'</span>'):'<span class="muted">Không có mẫu tương đương</span>')+'</td>'
-        + '<td class="money">'+fmt(d.estimatedCostVnd)+'</td>'
+        + '<td class="money">'+fmt(d.estimatedCostVnd)
+        + ((d.priceMinVnd>0&&d.priceMaxVnd>0)?'<br><span class="muted" style="font-size:12px">dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+'</span>':'')
+        + '</td>'
         + '<td>'+Math.round((d.confidenceScore||0)*100)+'%</td></tr>';
     }
     html += '</tbody></table>';
@@ -794,7 +803,7 @@ async function suggestTablePrice(tr){
     const s = await api('/api/prices/suggest?partName=' + encodeURIComponent(part) + '&severityLevel=' + encodeURIComponent(sev));
     if(s.found){
       priceInput.value = s.midVnd;
-      if(hint) hint.textContent = 'Bảng giá: ' + fmt(s.minVnd) + ' – ' + fmt(s.maxVnd) + ' (đang lấy nấc giữa, sửa tay được)';
+      if(hint) hint.textContent = 'Bảng giá: ' + fmt(s.minVnd) + ' – ' + fmt(s.maxVnd) + (s.action ? ' · cách sửa: ' + s.action : '') + ' (đang lấy nấc giữa, sửa tay được)';
     }else{
       if(hint) hint.textContent = 'Bộ phận này chưa có trong bảng giá — nhập giá tay.';
     }
@@ -843,7 +852,7 @@ async function printClaimForm(id){
   let veh = null;
   try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate)); }catch(e){}
   const sevLabel = n => n===1?'Mức 1: Xước nhẹ':n===3?'Mức 3: Vỡ/Biến dạng nặng':'Mức 2: Móp vừa';
-  const rows = (r.damages||[]).map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.partName)+'</td><td>'+esc(d.observedCondition||'')+'</td><td>'+sevLabel(d.severityLevel)+(d.damagePercent>0?'<br>(hư hại ~'+d.damagePercent+'%)':'')+'</td><td style="text-align:right">'+fmt(d.estimatedCostVnd)+'</td></tr>').join('');
+  const rows = (r.damages||[]).map((d,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(d.partName)+'</td><td>'+esc(d.observedCondition||'')+'</td><td>'+sevLabel(d.severityLevel)+(d.damagePercent>0?'<br>(hư hại ~'+d.damagePercent+'%)':'')+'</td><td>'+esc(d.repairMethod||'—')+'</td><td style="text-align:right">'+fmt(d.estimatedCostVnd)+((d.priceMinVnd>0&&d.priceMaxVnd>0)?'<br><span style="font-size:11px;color:#555">(dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+')</span>':'')+'</td></tr>').join('');
   $('#printForm').innerHTML = '<h1>FORM ĐÁNH GIÁ THIỆT HẠI XE</h1>'
     + '<div class="pf-sub">AI Motor Claim Assessor · Hệ thống thẩm định thiệt hại xe bằng AI</div>'
     + '<div class="pf-info">'
@@ -852,7 +861,7 @@ async function printClaimForm(id){
     + 'Xe: '+(veh?((veh.vehicleType||'')+' '+(veh.brand||'')+' '+(veh.model||'')+' '+(veh.year||'')+' · Màu: '+(veh.color||'—')):'—')
     + (r.manuallyEdited?'<br><i>Hồ sơ đã được giám định viên chỉnh sửa thủ công sau khi AI đánh giá.</i>':'')
     + '</div>'
-    + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Cách sửa đề xuất</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
     + '<div class="pf-total">Tổng thiệt hại ước tính: <b>'+fmt(r.totalCompensationVnd)+'</b><br>Trừ mức miễn thường: <b>− '+fmt(r.deductibleVnd||0)+'</b><br>BỒI THƯỜNG THỰC NHẬN (ĐỀ XUẤT): <b>'+fmt(r.netCompensationVnd||0)+'</b></div>'
     + '<p class="pf-note">Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao. Kết quả do AI đề xuất, giám định viên chốt cuối cùng.</p>'
     + '<div class="pf-sign"><div>Khách hàng<div class="line">(Ký, ghi rõ họ tên)</div></div><div>Giám định viên<div class="line">(Ký, ghi rõ họ tên)</div></div></div>';
@@ -1339,14 +1348,76 @@ document.addEventListener('click', e=>{
 });
 setInterval(refreshBell, 10000);
 
-// ---------- Tab Gara sua xe: doi tu khoa tim tren Google Maps (Da Nang) ----------
+// ---------- Tab Gara sua xe: tu dinh vi vi tri ca nhan + gara gan nhat ----------
+// Dinh vi bang trinh duyet (chi dung trong may cua nguoi dung, khong luu server):
+// ban do Google can giua theo vi tri + danh sach gara gan nhat (OpenStreetMap)
+// kem khoang cach va nut chi duong. Chua dinh vi duoc thi mac dinh Da Nang.
+let userPos = null, garageQuery = 'gara ô tô', garageLocated = false;
+function updateGarageMap(){
+  const q = encodeURIComponent(garageQuery);
+  if(userPos){
+    $('#garageMap').src = 'https://www.google.com/maps?q=' + q + '&ll=' + userPos.lat + ',' + userPos.lng + '&z=14&output=embed';
+    $('#garageOpenMaps').href = 'https://www.google.com/maps/search/' + q + '/@' + userPos.lat + ',' + userPos.lng + ',14z';
+  }else{
+    const qd = encodeURIComponent(garageQuery + ' Đà Nẵng');
+    $('#garageMap').src = 'https://www.google.com/maps?q=' + qd + '&output=embed';
+    $('#garageOpenMaps').href = 'https://www.google.com/maps/search/' + qd;
+  }
+}
+function locateMe(){
+  const st = $('#locateStatus');
+  if(!navigator.geolocation){ st.textContent = 'Trình duyệt không hỗ trợ định vị — đang hiện khu vực Đà Nẵng.'; return; }
+  st.textContent = 'Đang định vị… (trình duyệt sẽ hỏi quyền truy cập vị trí)';
+  navigator.geolocation.getCurrentPosition(pos=>{
+    userPos = {lat: pos.coords.latitude, lng: pos.coords.longitude};
+    st.textContent = '✅ Đã định vị (' + userPos.lat.toFixed(4) + ', ' + userPos.lng.toFixed(4) + ') — đang hiện gara gần bạn nhất. Vị trí chỉ dùng trong trình duyệt của bạn.';
+    updateGarageMap();
+    loadNearestGarages();
+  }, ()=>{
+    st.textContent = '⚠️ Không lấy được vị trí (bị từ chối hoặc lỗi) — đang hiện khu vực Đà Nẵng. Bấm nút định vị để thử lại.';
+  }, {timeout: 10000, maximumAge: 300000});
+}
+$('#btnLocate').addEventListener('click', ()=>{ garageLocated = true; locateMe(); });
+function haversineKm(lat1, lon1, lat2, lon2){
+  const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+async function loadNearestGarages(){
+  const box = $('#nearestGarages');
+  if(!userPos) return;
+  box.innerHTML = '<span class="muted">Đang tìm gara gần bạn…</span>';
+  const query = '[out:json][timeout:15];(node["shop"="car_repair"](around:10000,' + userPos.lat + ',' + userPos.lng + ');way["shop"="car_repair"](around:10000,' + userPos.lat + ',' + userPos.lng + ');node["amenity"="car_repair"](around:10000,' + userPos.lat + ',' + userPos.lng + '););out center 30;';
+  try{
+    const ctl = new AbortController(); const to = setTimeout(()=>ctl.abort(), 15000);
+    const res = await fetch('https://overpass-api.de/api/interpreter', {method:'POST', body:'data=' + encodeURIComponent(query), signal: ctl.signal});
+    clearTimeout(to);
+    const data = await res.json();
+    const items = (data.elements||[]).map(e=>{
+      const lat = e.lat != null ? e.lat : (e.center||{}).lat;
+      const lng = e.lon != null ? e.lon : (e.center||{}).lon;
+      if(lat == null || lng == null) return null;
+      return {name: (e.tags&&e.tags.name) || 'Gara ô tô (chưa có tên)', lat, lng,
+        addr: [e.tags&&e.tags['addr:street'], e.tags&&e.tags['addr:city']].filter(Boolean).join(', '),
+        dist: haversineKm(userPos.lat, userPos.lng, lat, lng)};
+    }).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,8);
+    if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào trong bán kính 10 km trên dữ liệu bản đồ mở — xem trực tiếp trên bản đồ Google ở dưới.</span>'; return; }
+    box.innerHTML = '<h3 style="font-size:15px;margin-bottom:8px">🔧 Gara gần bạn nhất</h3>' + items.map(g=>
+      '<div style="border:1px solid var(--card-border);border-radius:10px;padding:11px 14px;margin-bottom:8px;font-size:13.5px;line-height:1.55">'
+      + '<b>'+esc(g.name)+'</b> · cách ~'+g.dist.toFixed(1)+' km'
+      + (g.addr?'<br><span class="muted">'+esc(g.addr)+'</span>':'')
+      + '<br><a href="https://www.google.com/maps/dir/?api=1&destination='+g.lat+','+g.lng+'" target="_blank" rel="noopener" style="color:var(--accent)">🧭 Chỉ đường tới gara này</a></div>').join('')
+      + '<p class="muted" style="font-size:12px">Danh sách từ dữ liệu bản đồ mở OpenStreetMap — kiểm tra lại trên Google Maps trước khi đi.</p>';
+  }catch(e){
+    box.innerHTML = '<span class="muted">Không tải được danh sách gara (mạng chậm) — xem trực tiếp trên bản đồ Google ở dưới.</span>';
+  }
+}
 document.querySelectorAll('#garageChips .chip').forEach(chip=>{
   chip.addEventListener('click', ()=>{
     document.querySelectorAll('#garageChips .chip').forEach(c=>c.classList.remove('active'));
     chip.classList.add('active');
-    const q = encodeURIComponent(chip.dataset.q + ' Đà Nẵng');
-    $('#garageMap').src = 'https://www.google.com/maps?q=' + q + '&output=embed';
-    $('#garageOpenMaps').href = 'https://www.google.com/maps/search/' + q;
+    garageQuery = chip.dataset.q;
+    updateGarageMap();
   });
 });
 
