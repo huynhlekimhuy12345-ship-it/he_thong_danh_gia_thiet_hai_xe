@@ -808,8 +808,8 @@ public class GeminiService {
         sb.append("a) Ảnh có phải là ảnh ô tô không? Nếu có ảnh không phải ô tô (người, nhà cửa, đồ vật, ảnh mạng...), validation.status = REJECTED.\n");
         sb.append("a2) Ảnh chụp giấy tờ tùy thân (CCCD/CMND, giấy phép lái xe, giấy đăng ký xe) thì validation.status = REJECTED: hệ thống KHÔNG thu thập CCCD/CMND, không cần ảnh giấy tờ. Biển số trong ảnh chỉ dùng để đối chiếu danh tính, không hiển thị lại trong kết quả.\n");
         sb.append("b) Ảnh có đủ nét để nhận diện không? Ảnh mờ, tối, chói sáng, chụp quá xa hoặc rung tay không thấy rõ vết hư hại -> validation.status = NEEDS_MORE_INFO, ghi rõ ảnh số mấy và vấn đề.\n");
-        sb.append("c) Ảnh có đủ để đánh giá không? Bộ ảnh tối thiểu phải phủ TOÀN BỘ BÊN NGOÀI xe: góc trước, góc sau, sườn trái, sườn phải, TRẦN XE (nóc xe) + cốp + biển số/VIN + cận cảnh từng vết. "
-                + "KHÔNG cần ảnh nội thất. Thiếu góc nào (kể cả thiếu ảnh trần xe) thì liệt kê vào missingPhotos và validation.status = NEEDS_MORE_INFO.\n");
+        sb.append("c) Ảnh có đủ để đánh giá không? Bộ ảnh tối thiểu phải phủ TOÀN BỘ BÊN NGOÀI xe: góc trước, góc sau, sườn trái, sườn phải + cốp + biển số/VIN + cận cảnh từng vết. "
+                + "KHÔNG cần ảnh nội thất. Ảnh TRẦN XE chỉ cần khi trần có hư — thiếu ảnh trần xe KHÔNG phải lý do đòi bổ sung. Thiếu góc nào khác thì liệt kê vào missingPhotos và validation.status = NEEDS_MORE_INFO.\n");
         sb.append("d) Đúng xe không? So màu xe, loại xe, biển số trong ảnh khách với thông tin xe gốc và ảnh gốc. Khác màu, khác loại xe, biển số khác -> validation.status = REJECTED, ghi lý do.\n");
         sb.append("e) Vết hư hại đã có sẵn trong ẢNH GỐC thì KHÔNG phải thiệt hại mới: không tính tiền cho vết đó, ghi chú trong assessmentSummary. "
                 + "Đặc biệt: các lỗi đã liệt kê ở mục LỖI CÓ SẴN LÚC MUA BẢO HIỂM (nếu có) thì tuyệt đối không tính tiền; "

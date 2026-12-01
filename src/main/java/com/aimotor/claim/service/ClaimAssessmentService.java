@@ -150,14 +150,14 @@ public class ClaimAssessmentService {
         // ---- Buoc 2: kiem tra anh dau vao ----
         if (photos == null || photos.length == 0) {
             return saveRejected(assessment, "NEEDS_MORE_INFO",
-                    List.of("Chưa có ảnh nào được gửi lên. Hãy chụp theo checklist: toàn bộ bên ngoài xe (trước, sau, sườn trái, sườn phải, trần xe), cốp, biển số và cận cảnh từng vết."),
-                    List.of("Ảnh toàn xe 4 góc", "Ảnh trần xe", "Ảnh cốp", "Ảnh biển số", "Ảnh cận cảnh vết hư hại"));
+                    List.of("Chưa có ảnh nào được gửi lên. Hãy chụp theo checklist: toàn bộ bên ngoài xe (trước, sau, sườn trái, sườn phải), cốp, biển số và cận cảnh từng vết."),
+                    List.of("Ảnh toàn xe 4 góc", "Ảnh cốp", "Ảnh biển số", "Ảnh cận cảnh vết hư hại"));
         }
         if (photos.length < minPhotos) {
             return saveRejected(assessment, "NEEDS_MORE_INFO",
                     List.of("Chỉ có " + photos.length + " ảnh, cần ít nhất " + minPhotos
                             + " ảnh để đánh giá. Hãy bổ sung theo checklist."),
-                    List.of("Ảnh toàn xe 4 góc", "Ảnh trần xe", "Ảnh cốp", "Ảnh cận cảnh vết hư hại"));
+                    List.of("Ảnh toàn xe 4 góc", "Ảnh cốp", "Ảnh cận cảnh vết hư hại"));
         }
         List<String> customerBase64 = new ArrayList<>();
         List<String> blurryHints = new ArrayList<>();
