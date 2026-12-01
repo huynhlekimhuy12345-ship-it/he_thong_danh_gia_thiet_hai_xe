@@ -23,6 +23,10 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Goi Google Gemini API (multimodal, nhieu anh trong 1 request) de tham dinh
@@ -36,6 +40,16 @@ public class GeminiService {
 
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
+
+    // Pool rieng cho 3 lan chay kiem chung chay SONG SONG (01/12/2026):
+    // moi lan chay la 1 request Gemini doc lap voi cung du lieu vao, ket qua
+    // bo phieu nhu cu — chi nhanh hon, khong doi do chinh xac. Toi da 6
+    // request dong thoi (2 ho so tham dinh cung luc x 3 lan chay).
+    private final ExecutorService assessRunPool = Executors.newFixedThreadPool(6, r -> {
+        Thread t = new Thread(r, "gemini-assess-run");
+        t.setDaemon(true);
+        return t;
+    });
     private final AppConfigService appConfigService;
     private final PriceTableService priceTableService;
     private final ComponentTableService componentTableService;
@@ -100,14 +114,35 @@ public class GeminiService {
                                          List<String> customerBase64,
                                          List<String> blurryHints,
                                          String customerNote) {
+        // 3 lan chay kiem chung chay SONG SONG (truoc day chay noi tiep):
+        // moi lan la 1 request doc lap, nhan cung du lieu vao, khong nhin thay
+        // nhau -> ket qua bo phieu giu nguyen, thoi gian cho giam con ~1/3.
+        List<CompletableFuture<GeminiAssessmentResult>> futures = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            final int runNo = i + 1;
+            futures.add(CompletableFuture.supplyAsync(() -> {
+                try {
+                    return assessOnce(vehicle, references, baselineBase64, customerBase64, blurryHints, customerNote);
+                } catch (GeminiException e) {
+                    log.warn("Lan chay kiem chung {} that bai: {}", runNo, e.getMessage());
+                    throw e;
+                }
+            }, assessRunPool));
+        }
         List<GeminiAssessmentResult> runs = new ArrayList<>();
         GeminiException lastError = null;
-        for (int i = 0; i < 3; i++) {
+        for (CompletableFuture<GeminiAssessmentResult> f : futures) {
             try {
-                runs.add(assessOnce(vehicle, references, baselineBase64, customerBase64, blurryHints, customerNote));
-            } catch (GeminiException e) {
-                lastError = e;
-                log.warn("Lan chay kiem chung {} that bai: {}", i + 1, e.getMessage());
+                runs.add(f.join());
+            } catch (CompletionException e) {
+                Throwable cause = e.getCause();
+                if (cause instanceof GeminiException ge) {
+                    lastError = ge;
+                } else if (cause instanceof RuntimeException re) {
+                    throw re;
+                } else {
+                    throw e;
+                }
             }
         }
         if (runs.isEmpty()) {
