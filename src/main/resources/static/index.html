@@ -342,10 +342,10 @@
   <section class="panel" id="panel-garage">
     <div class="card">
       <h2>📍 Gara sửa xe gần bạn</h2>
-      <p class="hint">Tìm gara ô tô, nơi sơn/gò hàn, thay kính… để đưa xe đi sửa sau khi có kết quả thẩm định. Mặc định hiện các gara ở khu vực <b>Đà Nẵng</b> kèm khoảng cách và nút chỉ đường. Bấm <b>Định vị vị trí của tôi</b> để chuyển sang gara gần vị trí của bạn (chấm xanh trên bản đồ). Bấm vào 1 ghim gara trên bản đồ để xem tên, khoảng cách và chỉ đường.</p>
+      <p class="hint">Tìm gara ô tô, nơi sơn/gò hàn, thay kính… để đưa xe đi sửa sau khi có kết quả thẩm định. Mặc định hiện các gara ở khu vực <b>Đà Nẵng – Quảng Nam</b> kèm khoảng cách và nút chỉ đường. Bấm <b>Định vị vị trí của tôi</b> để chuyển sang gara gần vị trí của bạn (chấm xanh trên bản đồ). Bấm vào 1 ghim gara trên bản đồ để xem tên, khoảng cách và chỉ đường.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
         <button class="btn" id="btnLocate">📍 Định vị vị trí của tôi</button>
-        <span class="muted" id="locateStatus">Đang hiện khu vực Đà Nẵng. Bấm nút định vị để xem gara gần vị trí của bạn.</span>
+        <span class="muted" id="locateStatus">Đang hiện khu vực Đà Nẵng – Quảng Nam. Bấm nút định vị để xem gara gần vị trí của bạn.</span>
       </div>
       <div id="nearestGarages" style="margin-top:14px"></div>
       <div class="chip-row" id="garageChips">
@@ -1390,7 +1390,8 @@ setInterval(refreshBell, 10000);
 // kem khoang cach va nut chi duong. Chua dinh vi duoc thi mac dinh Da Nang.
 let userPos = null, garageQuery = 'gara ô tô', garageLoaded = false;
 let gmap = null, userMarker = null, accCircle = null, garageLayer = null;
-const DA_NANG = {lat: 16.0471, lng: 108.2068};
+// Diem giua Da Nang - Hoi An (Quang Nam): mac dinh tim gara quanh day, ban kinh 30km
+const HOME_AREA = {lat: 15.9636, lng: 108.2724};
 function initGarageMap(){
   if(gmap || typeof L === 'undefined') return;
   L.Icon.Default.mergeOptions({
@@ -1398,7 +1399,7 @@ function initGarageMap(){
     iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
     shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png'
   });
-  gmap = L.map('garageMap').setView([DA_NANG.lat, DA_NANG.lng], 13);
+  gmap = L.map('garageMap').setView([HOME_AREA.lat, HOME_AREA.lng], 11);
   // Nen ban do Google (tai nhanh o VN); neu loi thi tu chuyen sang OpenStreetMap.
   const googleTiles = L.tileLayer('https://mt{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
     maxZoom: 19, subdomains: ['0', '1', '2', '3'], attribution: 'Bản đồ: Google · Dữ liệu gara: &copy; OpenStreetMap'
@@ -1434,12 +1435,12 @@ function updateGarageMap(){
   }else{
     const qd = encodeURIComponent(garageQuery + ' Đà Nẵng');
     $('#garageOpenMaps').href = 'https://www.google.com/maps/search/' + qd;
-    if(gmap) gmap.setView([DA_NANG.lat, DA_NANG.lng], 13);
+    if(gmap) gmap.setView([HOME_AREA.lat, HOME_AREA.lng], 11);
   }
 }
 function locateMe(){
   const st = $('#locateStatus');
-  if(!navigator.geolocation){ st.textContent = 'Trình duyệt không hỗ trợ định vị — đang hiện khu vực Đà Nẵng.'; return; }
+  if(!navigator.geolocation){ st.textContent = 'Trình duyệt không hỗ trợ định vị — đang hiện khu vực Đà Nẵng – Quảng Nam.'; return; }
   st.textContent = 'Đang định vị… (trình duyệt sẽ hỏi quyền truy cập vị trí)';
   navigator.geolocation.getCurrentPosition(pos=>{
     userPos = {lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy};
@@ -1450,7 +1451,7 @@ function locateMe(){
     const lyDo = err && err.code === 1 ? 'bạn đã chặn quyền vị trí — bấm biểu tượng ở đầu thanh địa chỉ → Cài đặt trang web → Vị trí → Cho phép'
       : err && err.code === 3 ? 'quá thời gian chờ (máy chưa bắt được vị trí)'
       : 'máy không xác định được vị trí (kiểm tra Windows Settings → Privacy → Location đã bật chưa)';
-    st.textContent = '⚠️ Không lấy được vị trí: ' + lyDo + ' — đang hiện khu vực Đà Nẵng. Bấm nút định vị để thử lại.';
+    st.textContent = '⚠️ Không lấy được vị trí: ' + lyDo + ' — đang hiện khu vực Đà Nẵng – Quảng Nam. Bấm nút định vị để thử lại.';
   }, {timeout: 20000, maximumAge: 300000, enableHighAccuracy: true});
 }
 $('#btnLocate').addEventListener('click', ()=>{ locateMe(); });
@@ -1477,10 +1478,10 @@ async function loadNearestGarages(){
   const box = $('#nearestGarages');
   // Chua dinh vi -> tim quanh trung tam Da Nang (mac dinh hien tai);
   // da dinh vi -> tim quanh vi tri that cua nguoi dung.
-  const sp = userPos || DA_NANG;
-  const nearLabel = userPos ? 'bạn' : 'trung tâm Đà Nẵng';
+  const sp = userPos || HOME_AREA;
+  const nearLabel = userPos ? 'bạn' : 'Đà Nẵng – Quảng Nam';
   box.innerHTML = '<span class="muted">Đang tìm gara gần ' + nearLabel + '…</span>';
-  const query = '[out:json][timeout:20];(node["shop"="car_repair"](around:20000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:20000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:20000,' + sp.lat + ',' + sp.lng + '););out center 40;';
+  const query = '[out:json][timeout:20];(node["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + '););out center 40;';
   try{
     const data = await fetchOverpass(query);
     const items = (data.elements||[]).map(e=>{
@@ -1500,7 +1501,7 @@ async function loadNearestGarages(){
             + '<br><a href="https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '" target="_blank" rel="noopener">🧭 Chỉ đường tới gara này</a>');
       });
     }
-    if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào trong bán kính 20 km trên dữ liệu bản đồ mở — bấm nút "Mở trong Google Maps" ở dưới để tìm thêm.</span>'; return; }
+    if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào trong bán kính 30 km trên dữ liệu bản đồ mở — bấm nút "Mở trong Google Maps" ở dưới để tìm thêm.</span>'; return; }
     box.innerHTML = '<h3 style="font-size:15px;margin-bottom:8px">🔧 Gara gần ' + nearLabel + ' nhất</h3>' + items.map(g=>
       '<div style="border:1px solid var(--card-border);border-radius:10px;padding:11px 14px;margin-bottom:8px;font-size:13.5px;line-height:1.55">'
       + '<b>'+esc(g.name)+'</b> · cách ~'+g.dist.toFixed(1)+' km'
