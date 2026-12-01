@@ -72,6 +72,26 @@ CASES = [
      "Va container nát đầu xe + cửa/hông trước phải. VBI đã chi trả tổn thất toàn bộ 1.479.500.000đ (không phải chi phí sửa từng bộ phận — chỉ chuẩn mức độ).", 1_479_500_000, None, "ref-25-quoris-dau-xe", 1),
     ("REF_26", "MIC", "VinFast VF5 Plus", "Toàn bộ xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
      "Bị lũ cuốn phủ kín bùn, biến dạng gần hoàn toàn. MIC chấp thuận tổn thất toàn bộ 468.000.000đ (460tr giá trị xe + 8tr cẩu kéo — chỉ chuẩn mức độ).", 468_000_000, None, "ref-26-vf5-lu-cuon", 1),
+    # Case vong 3 (01/12/2026): REF_27 bao gia chinh thuc THC; REF_28 bao gia in gara Hung Toi (dai tu ca vu);
+    # REF_29-35 anh hu that Garage Quang Duc, tien la uoc tinh gara "~" (chua co hoa don) — ghi ro trong mo ta
+    ("REF_27", "Gara Ô tô Mỹ Đình THC (báo giá)", "Honda Brio", "Hông xe (tai + cửa + gương)", 2, "Mức 2: Móp vừa",
+     "Tai xe, 2 cánh cửa, hông xe và gương bên lái dập/móp, khung xương vòng lốp chùn thủng. Báo giá chính thức 09/05/2020: 36.000.000đ trước thuế (công 29.400.000đ + phụ tùng 6.600.000đ).", 36_000_000, None, "ref-27-brio-hong-xe", 3),
+    ("REF_28", "Gara Auto Hùng Tới (báo giá in)", "Toyota Fortuner", "Đầu xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Nát toàn bộ đầu xe, kính chắn gió nứt vỡ, phải cẩu lên xe sàn. Báo giá in CÔNG TY TNHH HÙNG TỜI 322.340.000đ (gồm đại tu cơ khí/khung, chưa xác minh đã thanh toán — chỉ chuẩn mức độ).", 322_340_000, None, "ref-28-fortuner-nat-dau", 2),
+    ("REF_29", "Garage Quang Đức (ước tính)", "Mercedes-Benz GLC300", "Nắp cốp + Kính hậu", 2, "Mức 2: Móp vừa",
+     "Móp nắp cốp, vỡ mất kính hậu. Chi phí gara công bố ~10.700.000đ (gò cốp ~1,5tr + sơn ~1,2tr + kính hậu ~8tr) — ước tính gara, chưa có hóa đơn.", 10_700_000, None, "ref-29-glc300-mop-cop", 5),
+    ("REF_30", "Garage Quang Đức (ước tính)", "Hyundai Tucson 2021", "Hông xe + Cửa sau + Cản sau", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Nát hông bên lái, rách cửa sau, cản sau + đèn hậu hư nặng, gầm sau hư. Chi phí gara công bố ~hơn 80.000.000đ, sửa 17 ngày — ước tính gara, chưa có hóa đơn.", 80_000_000, None, "ref-30-tucson-nat-hong", 7),
+    ("REF_31", "Garage Quang Đức (ước tính)", "Beijing X7", "Đầu xe + Đèn pha + Cản trước", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Va chạm phần đầu: cản trước rách treo, đèn chiếu sáng vỡ, radar calang + lốp trước hư. Chi phí gara công bố ~28.000.000đ, sửa 6 ngày — ước tính gara, chưa có hóa đơn.", 28_000_000, None, "ref-31-beijing-x7-dau-xe", 5),
+    ("REF_32", "Garage Quang Đức (ước tính)", "Toyota Camry 2.4G (2012)", "Đuôi xe + Đèn hậu", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Dập nát phần đuôi: nắp cốp + khoang cốp biến dạng, đèn hậu hai bên vỡ, cản sau móp rách. Chi phí gara công bố ~hơn 20.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.", 20_000_000, None, "ref-32-camry-dap-duoi", 5),
+    ("REF_33", "Garage Quang Đức (ước tính)", "Mazda2", "Tai xe + Cửa xe + Đèn pha", 2, "Mức 2: Móp vừa",
+     "Va chạm bên lái: cửa trước lái móp nhăn sâu, tai xe biến dạng, đèn lái nứt, góc cản rách. Chi phí gara công bố ~gần 8.000.000đ, sửa 4 ngày — ước tính gara, chưa có hóa đơn.", 8_000_000, None, "ref-33-mazda2-mop-hong", 5),
+    ("REF_34", "Garage Quang Đức (ước tính)", "Mazda CX5 2018", "Đầu xe + Đèn pha + Tai xe", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Vỡ nặng góc đầu bên lái: đèn pha vỡ nát, tai xe dập, capo cong vênh, cản trước nứt vỡ. Chi phí gara công bố ~20.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.", 20_000_000, None, "ref-34-cx5-vo-dau", 5),
+    ("REF_35", "Garage Quang Đức (ước tính)", "Kia Seltos 2021", "Cửa xe + Hông xe", 2, "Mức 2: Móp vừa",
+     "Móp hai cửa bên lái, trầy sơn sâu lộ lót, ốp hốc bánh + lazang sau hư. Chi phí gara công bố ~10.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.", 10_000_000, None, "ref-35-seltos-mop-cua", 5),
 ]
 
 SCHEMA = """
@@ -130,7 +150,7 @@ CREATE TABLE IF NOT EXISTS reference_photos (
     ref_id   TEXT PRIMARY KEY,
     case_ref TEXT NOT NULL REFERENCES reference_cases (ref_id),
     file_name TEXT NOT NULL,
-    angle_no INTEGER NOT NULL CHECK (angle_no IN (1, 2, 3))
+    angle_no INTEGER NOT NULL CHECK (angle_no IN (1, 2, 3, 4, 5, 6, 7))
 );
 """
 
@@ -169,7 +189,7 @@ def main():
             "INSERT INTO reference_cases (ref_id, insurer, vehicle, part, severity, severity_label,"
             " description, compensation_vnd, premium_vnd) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (ref, insurer, vehicle, part, sev, sev_label, desc, comp, prem))
-        for angle, suffix in ((1, ""), (2, "b"), (3, "c"))[:n_photos]:
+        for angle, suffix in ((1, ""), (2, "b"), (3, "c"), (4, "d"), (5, "e"), (6, "f"), (7, "g"))[:n_photos]:
             prefix = "ref-" + ref[4:]  # REF_05 -> ref-05
             fname = slug if not suffix else slug.replace(prefix, prefix + suffix, 1)
             cur.execute(
@@ -188,7 +208,7 @@ def main():
     # Kiem tra
     checks = {
         "price_sources": 20, "price_items": 33, "case_level_anchors": 4,
-        "reference_cases": 22, "reference_photos": 52,
+        "reference_cases": 31, "reference_photos": 94,
     }
     ok = True
     for tbl, expect in checks.items():

@@ -398,13 +398,13 @@ không trộn với nội dung đã xác minh.
 
 | Hạng mục | Số liệu | Nguồn |
 |---|---|---|
-| Tổng số ảnh mẫu | **56 ảnh** | kiểm chứng: `ls storage/reference-damages/*.jpg` = 56; `grep -c "new ReferenceDamage" DataSeeder.java` = 56 |
+| Tổng số ảnh mẫu | **98 ảnh** | kiểm chứng: `ls storage/reference-damages/*.jpg` = 98; `grep -c "new ReferenceDamage" DataSeeder.java` = 98 |
 | Ảnh seed test (AI tạo, cần thay bằng ảnh thật) | 4 ảnh (REF_01–04) | code: `DataSeeder.java` |
 | Ảnh case thực tế | 43 ảnh (42 MoMo + 1 Tuổi Trẻ) | kiểm chứng: `ls storage/reference-damages/*.json` = 43 (mỗi ảnh case có 1 file metadata .json) |
-| Tổng số case thực tế | **22 case** (chưa tính 4 ảnh seed REF_01–04 ở mục 3.2; tổng cộng 26 mã REF gốc) | db: `SELECT COUNT(*) FROM reference_cases` = 22 |
-| Tổng tiền 22 case thực tế | **3.256.100.652đ** (gồm 2 báo giá hãng xe sang REF_21/REF_22 = 666.319.492đ + 2 case tổn thất toàn bộ REF_25/REF_26 = 1.947.500.000đ, đều chỉ để chuẩn mức độ; chưa tính 21.800.000đ giá mẫu của 4 ảnh seed) | db: `SELECT SUM(compensation_vnd) FROM reference_cases` = 3256100652 |
+| Tổng số case thực tế | **31 case** (chưa tính 4 ảnh seed REF_01–04 ở mục 3.2; tổng cộng 35 mã REF gốc) | db: `SELECT COUNT(*) FROM reference_cases` = 31 |
+| Tổng tiền 31 case thực tế | **3.791.140.652đ** (gồm 2 báo giá hãng xe sang REF_21/REF_22 = 666.319.492đ + 2 case tổn thất toàn bộ REF_25/REF_26 = 1.947.500.000đ + báo giá đại tu cả vụ REF_28 = 322.340.000đ, đều chỉ để chuẩn mức độ; REF_29–35 là ước tính gara "~" tổng 176.700.000đ; chưa tính 21.800.000đ giá mẫu của 4 ảnh seed) | db: `SELECT SUM(compensation_vnd) FROM reference_cases` = 3791140652 |
 | Hãng bảo hiểm | 8 (PVI, PJICO, Bảo Việt, GIC, DBV, Liberty, Bảo Long, MIC + OPES) | db: `SELECT DISTINCT insurer FROM reference_cases` |
-| Số xe khác nhau | 22 xe (chỉ tính 22 case thực tế; 4 ảnh seed không gắn xe cụ thể) | db: `SELECT COUNT(DISTINCT vehicle) FROM reference_cases` |
+| Số xe khác nhau | 31 xe (chỉ tính 31 case thực tế; 4 ảnh seed không gắn xe cụ thể) | db: `SELECT COUNT(DISTINCT vehicle) FROM reference_cases` |
 | Phân bố mức độ | Mức 1: 3 case; Mức 2: 7 case; Mức 3: 5 case | db: `SELECT severity, COUNT(*) FROM reference_cases GROUP BY severity` |
 
 ### 3.2. 4 ảnh seed test (AI tạo — chưa phải ảnh thật)
@@ -713,7 +713,7 @@ Nguồn: code: `src/main/resources/application.properties` (đọc ngày 19/11/2
 
 | Folder | Nội dung | Có commit lên git không |
 |---|---|---|
-| `storage/reference-damages/` | Kho ảnh mẫu (56 ảnh JPG + 52 file metadata `.json`) | **Có** (ảnh mẫu là dữ liệu chung) |
+| `storage/reference-damages/` | Kho ảnh mẫu (98 ảnh JPG + 94 file metadata `.json`) | **Có** (ảnh mẫu là dữ liệu chung) |
 | `storage/vehicles/<BIỂN-SỐ>/` | Ảnh gốc xe lúc mua bảo hiểm | **Không** (ảnh thật của khách) |
 | `storage/claims/<MÃ-HỒ-SƠ>/` | Ảnh gốc khách gửi thẩm định | **Không** (ảnh thật của khách) |
 | `storage/verification-audit.db` | Nhật ký xác minh (SQLite, mục 6.3) | **Không** |
@@ -840,7 +840,7 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
   `VehicleController.java`, `ReferenceController.java`, `ConfigController.java`.
 - `src/main/java/com/aimotor/claim/model/` — `CustomerVehicle.java`,
   `ClaimAssessment.java`, `ReferenceDamage.java`, `AppConfig.java`.
-- `src/main/java/com/aimotor/claim/seed/DataSeeder.java` — 56 ảnh mẫu seed +
+- `src/main/java/com/aimotor/claim/seed/DataSeeder.java` — 98 ảnh mẫu seed +
   tự quét folder lúc khởi động.
 - `src/main/java/com/aimotor/claim/dto/GeminiAssessmentResult.java` — cấu trúc
   JSON kết quả AI trả về.

@@ -125,11 +125,20 @@ INSERT INTO "reference_cases" VALUES('REF_23','Chưa rõ (báo giá hãng)','Vin
 INSERT INTO "reference_cases" VALUES('REF_24','Bên gây tai nạn nộp tiền','Toyota RAV4 Limited','Trần xe / Nóc xe',3,'Mức 3: Vỡ/Biến dạng nặng','Bị xe tải lật đè: trần bẹp, kính chắn gió vỡ nát, cột A cong, capo móp. Báo giá Toyota Hải Phòng 244.599.850đ gồm VAT (2018), bên gây tai nạn đã nộp đủ. Tổng gồm kính/nội thất — chỉ chuẩn mức độ.',244599850,NULL);
 INSERT INTO "reference_cases" VALUES('REF_25','VBI','Kia Quoris','Đầu xe',3,'Mức 3: Vỡ/Biến dạng nặng','Va container nát đầu xe + cửa/hông trước phải. VBI đã chi trả tổn thất toàn bộ 1.479.500.000đ (không phải chi phí sửa từng bộ phận — chỉ chuẩn mức độ).',1479500000,NULL);
 INSERT INTO "reference_cases" VALUES('REF_26','MIC','VinFast VF5 Plus','Toàn bộ xe',3,'Mức 3: Vỡ/Biến dạng nặng','Bị lũ cuốn phủ kín bùn, biến dạng gần hoàn toàn. MIC chấp thuận tổn thất toàn bộ 468.000.000đ (460tr giá trị xe + 8tr cẩu kéo — chỉ chuẩn mức độ).',468000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_27','Gara Ô tô Mỹ Đình THC (báo giá)','Honda Brio','Hông xe (tai + cửa + gương)',2,'Mức 2: Móp vừa','Tai xe, 2 cánh cửa, hông xe và gương bên lái dập/móp, khung xương vòng lốp chùn thủng. Báo giá chính thức 09/05/2020: 36.000.000đ trước thuế (công 29.400.000đ + phụ tùng 6.600.000đ).',36000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_28','Gara Auto Hùng Tới (báo giá in)','Toyota Fortuner','Đầu xe',3,'Mức 3: Vỡ/Biến dạng nặng','Nát toàn bộ đầu xe, kính chắn gió nứt vỡ, phải cẩu lên xe sàn. Báo giá in CÔNG TY TNHH HÙNG TỜI 322.340.000đ (gồm đại tu cơ khí/khung, chưa xác minh đã thanh toán — chỉ chuẩn mức độ).',322340000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_29','Garage Quang Đức (ước tính)','Mercedes-Benz GLC300','Nắp cốp + Kính hậu',2,'Mức 2: Móp vừa','Móp nắp cốp, vỡ mất kính hậu. Chi phí gara công bố ~10.700.000đ (gò cốp ~1,5tr + sơn ~1,2tr + kính hậu ~8tr) — ước tính gara, chưa có hóa đơn.',10700000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_30','Garage Quang Đức (ước tính)','Hyundai Tucson 2021','Hông xe + Cửa sau + Cản sau',3,'Mức 3: Vỡ/Biến dạng nặng','Nát hông bên lái, rách cửa sau, cản sau + đèn hậu hư nặng, gầm sau hư. Chi phí gara công bố ~hơn 80.000.000đ, sửa 17 ngày — ước tính gara, chưa có hóa đơn.',80000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_31','Garage Quang Đức (ước tính)','Beijing X7','Đầu xe + Đèn pha + Cản trước',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm phần đầu: cản trước rách treo, đèn chiếu sáng vỡ, radar calang + lốp trước hư. Chi phí gara công bố ~28.000.000đ, sửa 6 ngày — ước tính gara, chưa có hóa đơn.',28000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_32','Garage Quang Đức (ước tính)','Toyota Camry 2.4G (2012)','Đuôi xe + Đèn hậu',3,'Mức 3: Vỡ/Biến dạng nặng','Dập nát phần đuôi: nắp cốp + khoang cốp biến dạng, đèn hậu hai bên vỡ, cản sau móp rách. Chi phí gara công bố ~hơn 20.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.',20000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_33','Garage Quang Đức (ước tính)','Mazda2','Tai xe + Cửa xe + Đèn pha',2,'Mức 2: Móp vừa','Va chạm bên lái: cửa trước lái móp nhăn sâu, tai xe biến dạng, đèn lái nứt, góc cản rách. Chi phí gara công bố ~gần 8.000.000đ, sửa 4 ngày — ước tính gara, chưa có hóa đơn.',8000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_34','Garage Quang Đức (ước tính)','Mazda CX5 2018','Đầu xe + Đèn pha + Tai xe',3,'Mức 3: Vỡ/Biến dạng nặng','Vỡ nặng góc đầu bên lái: đèn pha vỡ nát, tai xe dập, capo cong vênh, cản trước nứt vỡ. Chi phí gara công bố ~20.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.',20000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_35','Garage Quang Đức (ước tính)','Kia Seltos 2021','Cửa xe + Hông xe',2,'Mức 2: Móp vừa','Móp hai cửa bên lái, trầy sơn sâu lộ lót, ốp hốc bánh + lazang sau hư. Chi phí gara công bố ~10.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.',10000000,NULL);
 CREATE TABLE reference_photos (
     ref_id   TEXT PRIMARY KEY,
     case_ref TEXT NOT NULL REFERENCES reference_cases (ref_id),
     file_name TEXT NOT NULL,
-    angle_no INTEGER NOT NULL CHECK (angle_no IN (1, 2, 3))
+    angle_no INTEGER NOT NULL CHECK (angle_no IN (1, 2, 3, 4, 5, 6, 7))
 );
 INSERT INTO "reference_photos" VALUES('REF_05','REF_05','ref-05-seltos-thuy-kich.jpg',1);
 INSERT INTO "reference_photos" VALUES('REF_05b','REF_05','ref-05b-seltos-thuy-kich.jpg',2);
@@ -183,6 +192,48 @@ INSERT INTO "reference_photos" VALUES('REF_23c','REF_23','ref-23c-vf3-vang-dau-x
 INSERT INTO "reference_photos" VALUES('REF_24','REF_24','ref-24-rav4-tran-xe.jpg',1);
 INSERT INTO "reference_photos" VALUES('REF_25','REF_25','ref-25-quoris-dau-xe.jpg',1);
 INSERT INTO "reference_photos" VALUES('REF_26','REF_26','ref-26-vf5-lu-cuon.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_27','REF_27','ref-27-brio-hong-xe.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_27b','REF_27','ref-27b-brio-hong-xe.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_27c','REF_27','ref-27c-brio-hong-xe.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_28','REF_28','ref-28-fortuner-nat-dau.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_28b','REF_28','ref-28b-fortuner-nat-dau.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_29','REF_29','ref-29-glc300-mop-cop.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_29b','REF_29','ref-29b-glc300-mop-cop.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_29c','REF_29','ref-29c-glc300-mop-cop.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_29d','REF_29','ref-29d-glc300-mop-cop.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_29e','REF_29','ref-29e-glc300-mop-cop.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_30','REF_30','ref-30-tucson-nat-hong.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_30b','REF_30','ref-30b-tucson-nat-hong.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_30c','REF_30','ref-30c-tucson-nat-hong.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_30d','REF_30','ref-30d-tucson-nat-hong.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_30e','REF_30','ref-30e-tucson-nat-hong.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_30f','REF_30','ref-30f-tucson-nat-hong.jpg',6);
+INSERT INTO "reference_photos" VALUES('REF_30g','REF_30','ref-30g-tucson-nat-hong.jpg',7);
+INSERT INTO "reference_photos" VALUES('REF_31','REF_31','ref-31-beijing-x7-dau-xe.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_31b','REF_31','ref-31b-beijing-x7-dau-xe.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_31c','REF_31','ref-31c-beijing-x7-dau-xe.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_31d','REF_31','ref-31d-beijing-x7-dau-xe.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_31e','REF_31','ref-31e-beijing-x7-dau-xe.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_32','REF_32','ref-32-camry-dap-duoi.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_32b','REF_32','ref-32b-camry-dap-duoi.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_32c','REF_32','ref-32c-camry-dap-duoi.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_32d','REF_32','ref-32d-camry-dap-duoi.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_32e','REF_32','ref-32e-camry-dap-duoi.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_33','REF_33','ref-33-mazda2-mop-hong.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_33b','REF_33','ref-33b-mazda2-mop-hong.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_33c','REF_33','ref-33c-mazda2-mop-hong.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_33d','REF_33','ref-33d-mazda2-mop-hong.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_33e','REF_33','ref-33e-mazda2-mop-hong.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_34','REF_34','ref-34-cx5-vo-dau.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_34b','REF_34','ref-34b-cx5-vo-dau.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_34c','REF_34','ref-34c-cx5-vo-dau.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_34d','REF_34','ref-34d-cx5-vo-dau.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_34e','REF_34','ref-34e-cx5-vo-dau.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_35','REF_35','ref-35-seltos-mop-cua.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_35b','REF_35','ref-35b-seltos-mop-cua.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_35c','REF_35','ref-35c-seltos-mop-cua.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_35d','REF_35','ref-35d-seltos-mop-cua.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_35e','REF_35','ref-35e-seltos-mop-cua.jpg',5);
 DELETE FROM "sqlite_sequence";
 INSERT INTO "sqlite_sequence" VALUES('price_sources',20);
 INSERT INTO "sqlite_sequence" VALUES('price_items',33);

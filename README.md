@@ -141,7 +141,7 @@ mvn spring-boot:run
 
 Mở trình duyệt: **http://localhost:8080**
 
-- Lần chạy đầu, hệ thống tự seed **56 ảnh mẫu** vào Kho ảnh mẫu (4 ảnh test
+- Lần chạy đầu, hệ thống tự seed **98 ảnh mẫu** vào Kho ảnh mẫu (4 ảnh test
   REF_01–REF_04 + 42 ảnh case MoMo REF_05–REF_18 + REF_19 Mercedes).
 - API key cũng có thể nhập ở tab **Cài đặt** trên giao diện (lưu vào SQLite, ưu tiên hơn biến môi trường).
 
@@ -406,7 +406,7 @@ thay cho JSON thì bảo em nối tiếp.
 
 | Folder | Chứa gì | Ai ghi | Có commit không |
 |---|---|---|---|
-| `storage/reference-damages/` | Ảnh mẫu đối chiếu (56 ảnh: 4 ảnh test + 42 ảnh case MoMo thật + REF_19 Mercedes + REF_20 VF3 + REF_21 Porsche + REF_22 Audi + REF_23 VF3 vàng + REF_24 RAV4 + REF_25 Quoris + REF_26 VF5 lũ) + file `.json` metadata từng ảnh | Agent chuẩn bị sẵn, user thả thêm ảnh vào rồi bấm **Quét folder** | **Có** — đây là dữ liệu mẫu của hệ thống |
+| `storage/reference-damages/` | Ảnh mẫu đối chiếu (98 ảnh: 4 ảnh test + 42 ảnh case MoMo thật + REF_19 Mercedes + REF_20 VF3 + REF_21 Porsche + REF_22 Audi + REF_23 VF3 vàng + REF_24 RAV4 + REF_25 Quoris + REF_26 VF5 lũ + REF_27 Brio + REF_28 Fortuner + REF_29–35 Quang Đức) + file `.json` metadata từng ảnh | Agent chuẩn bị sẵn, user thả thêm ảnh vào rồi bấm **Quét folder** | **Có** — đây là dữ liệu mẫu của hệ thống |
 | `storage/vehicles/<BIỂN-SỐ>/` | Ảnh gốc của xe lúc mua bảo hiểm (xe chưa hư hại), để đối chiếu vết cũ/mới | App tự lưu khi đăng ký hồ sơ xe | **Không** — dữ liệu thật của khách, chỉ giữ `README.md` |
 | `storage/claims/<MÃ-HỒ-SƠ>/` | Ảnh gốc khách gửi khi yêu cầu thẩm định (đúng bộ ảnh của hồ sơ đó) | App tự lưu sau bước xác minh danh tính, đường dẫn ghi trong `claimPhotoPaths` của hồ sơ | **Không** — dữ liệu thật của khách, chỉ giữ `README.md` |
 
