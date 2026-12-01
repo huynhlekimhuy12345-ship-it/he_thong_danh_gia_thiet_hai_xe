@@ -342,10 +342,10 @@
   <section class="panel" id="panel-garage">
     <div class="card">
       <h2>📍 Gara sửa xe gần bạn</h2>
-      <p class="hint">Tìm gara ô tô, nơi sơn/gò hàn, thay kính… để đưa xe đi sửa sau khi có kết quả thẩm định. Hệ thống <b>tự định vị vị trí của bạn</b> (chấm xanh trên bản đồ) rồi ghim các gara <b>gần nhất</b> kèm khoảng cách và nút chỉ đường. Chưa định vị được thì mặc định hiện khu vực <b>Đà Nẵng</b>. Bấm vào 1 ghim gara trên bản đồ để xem tên, khoảng cách và chỉ đường.</p>
+      <p class="hint">Tìm gara ô tô, nơi sơn/gò hàn, thay kính… để đưa xe đi sửa sau khi có kết quả thẩm định. Mặc định hiện các gara ở khu vực <b>Đà Nẵng</b> kèm khoảng cách và nút chỉ đường. Bấm <b>Định vị vị trí của tôi</b> để chuyển sang gara gần vị trí của bạn (chấm xanh trên bản đồ). Bấm vào 1 ghim gara trên bản đồ để xem tên, khoảng cách và chỉ đường.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
         <button class="btn" id="btnLocate">📍 Định vị vị trí của tôi</button>
-        <span class="muted" id="locateStatus">Chưa định vị — đang hiện khu vực Đà Nẵng.</span>
+        <span class="muted" id="locateStatus">Đang hiện khu vực Đà Nẵng. Bấm nút định vị để xem gara gần vị trí của bạn.</span>
       </div>
       <div id="nearestGarages" style="margin-top:14px"></div>
       <div class="chip-row" id="garageChips">
@@ -487,7 +487,10 @@ document.querySelectorAll('.tab').forEach(b=>{
     if(b.dataset.tab === 'garage'){
       initGarageMap();
       setTimeout(()=>{ if(gmap) gmap.invalidateSize(); }, 60);
-      if(!garageLocated){ garageLocated = true; locateMe(); }
+      // Mac dinh chi hien khu vuc Da Nang truoc (01/12/2026): tu tai gara
+      // quanh trung tam Da Nang, khong tu dinh vi. Bam nut dinh vi moi
+      // chuyen sang vi tri that cua nguoi dung.
+      if(!garageLoaded){ garageLoaded = true; loadNearestGarages(); }
     }
   });
 });
@@ -1385,7 +1388,7 @@ setInterval(refreshBell, 10000);
 // Dinh vi bang trinh duyet (chi dung trong may cua nguoi dung, khong luu server):
 // ban do Google can giua theo vi tri + danh sach gara gan nhat (OpenStreetMap)
 // kem khoang cach va nut chi duong. Chua dinh vi duoc thi mac dinh Da Nang.
-let userPos = null, garageQuery = 'gara ô tô', garageLocated = false;
+let userPos = null, garageQuery = 'gara ô tô', garageLoaded = false;
 let gmap = null, userMarker = null, accCircle = null, garageLayer = null;
 const DA_NANG = {lat: 16.0471, lng: 108.2068};
 function initGarageMap(){
@@ -1450,7 +1453,7 @@ function locateMe(){
     st.textContent = '⚠️ Không lấy được vị trí: ' + lyDo + ' — đang hiện khu vực Đà Nẵng. Bấm nút định vị để thử lại.';
   }, {timeout: 20000, maximumAge: 300000, enableHighAccuracy: true});
 }
-$('#btnLocate').addEventListener('click', ()=>{ garageLocated = true; locateMe(); });
+$('#btnLocate').addEventListener('click', ()=>{ locateMe(); });
 function haversineKm(lat1, lon1, lat2, lon2){
   const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
   const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
@@ -1472,9 +1475,12 @@ async function fetchOverpass(query){
 }
 async function loadNearestGarages(){
   const box = $('#nearestGarages');
-  if(!userPos) return;
-  box.innerHTML = '<span class="muted">Đang tìm gara gần bạn…</span>';
-  const query = '[out:json][timeout:20];(node["shop"="car_repair"](around:20000,' + userPos.lat + ',' + userPos.lng + ');way["shop"="car_repair"](around:20000,' + userPos.lat + ',' + userPos.lng + ');node["amenity"="car_repair"](around:20000,' + userPos.lat + ',' + userPos.lng + '););out center 40;';
+  // Chua dinh vi -> tim quanh trung tam Da Nang (mac dinh hien tai);
+  // da dinh vi -> tim quanh vi tri that cua nguoi dung.
+  const sp = userPos || DA_NANG;
+  const nearLabel = userPos ? 'bạn' : 'trung tâm Đà Nẵng';
+  box.innerHTML = '<span class="muted">Đang tìm gara gần ' + nearLabel + '…</span>';
+  const query = '[out:json][timeout:20];(node["shop"="car_repair"](around:20000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:20000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:20000,' + sp.lat + ',' + sp.lng + '););out center 40;';
   try{
     const data = await fetchOverpass(query);
     const items = (data.elements||[]).map(e=>{
@@ -1483,19 +1489,19 @@ async function loadNearestGarages(){
       if(lat == null || lng == null) return null;
       return {name: (e.tags&&e.tags.name) || 'Gara ô tô (chưa có tên)', lat, lng,
         addr: [e.tags&&e.tags['addr:street'], e.tags&&e.tags['addr:city']].filter(Boolean).join(', '),
-        dist: haversineKm(userPos.lat, userPos.lng, lat, lng)};
+        dist: haversineKm(sp.lat, sp.lng, lat, lng)};
     }).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,8);
     if(garageLayer){
       garageLayer.clearLayers();
       items.forEach(g=>{
         L.marker([g.lat, g.lng]).addTo(garageLayer)
-          .bindPopup('<b>' + esc(g.name) + '</b><br>Cách bạn ~' + g.dist.toFixed(1) + ' km'
+          .bindPopup('<b>' + esc(g.name) + '</b><br>Cách ' + nearLabel + ' ~' + g.dist.toFixed(1) + ' km'
             + (g.addr ? '<br>' + esc(g.addr) : '')
             + '<br><a href="https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '" target="_blank" rel="noopener">🧭 Chỉ đường tới gara này</a>');
       });
     }
     if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào trong bán kính 20 km trên dữ liệu bản đồ mở — bấm nút "Mở trong Google Maps" ở dưới để tìm thêm.</span>'; return; }
-    box.innerHTML = '<h3 style="font-size:15px;margin-bottom:8px">🔧 Gara gần bạn nhất</h3>' + items.map(g=>
+    box.innerHTML = '<h3 style="font-size:15px;margin-bottom:8px">🔧 Gara gần ' + nearLabel + ' nhất</h3>' + items.map(g=>
       '<div style="border:1px solid var(--card-border);border-radius:10px;padding:11px 14px;margin-bottom:8px;font-size:13.5px;line-height:1.55">'
       + '<b>'+esc(g.name)+'</b> · cách ~'+g.dist.toFixed(1)+' km'
       + (g.addr?'<br><span class="muted">'+esc(g.addr)+'</span>':'')
