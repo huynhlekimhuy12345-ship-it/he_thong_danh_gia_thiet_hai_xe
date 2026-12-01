@@ -1484,17 +1484,25 @@ async function loadNearestGarages(){
   const query = '[out:json][timeout:20];(node["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + '););out center 40;';
   try{
     const data = await fetchOverpass(query);
-    const items = (data.elements||[]).map(e=>{
+    // Chi lay diem sua O TO: truy van chi hoi shop=car_repair (sua xe may la
+    // shop=motorcycle_repair, khong hoi). Loc them theo ten de chac chan khong
+    // lot tiem xe may bi gan nham nhan tren du lieu mo.
+    const motoWords = ['xe máy', 'mô tô', 'motorcycle', 'motorbike'];
+    const all = (data.elements||[]).map(e=>{
       const lat = e.lat != null ? e.lat : (e.center||{}).lat;
       const lng = e.lon != null ? e.lon : (e.center||{}).lon;
       if(lat == null || lng == null) return null;
-      return {name: (e.tags&&e.tags.name) || 'Gara ô tô (chưa có tên)', lat, lng,
+      const name = (e.tags&&e.tags.name) || 'Gara ô tô (chưa có tên)';
+      if(motoWords.some(w => name.toLowerCase().includes(w))) return null;
+      return {name, lat, lng,
         addr: [e.tags&&e.tags['addr:street'], e.tags&&e.tags['addr:city']].filter(Boolean).join(', '),
         dist: haversineKm(sp.lat, sp.lng, lat, lng)};
-    }).filter(Boolean).sort((a,b)=>a.dist-b.dist).slice(0,8);
+    }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
+    const items = all.slice(0, 8);
     if(garageLayer){
       garageLayer.clearLayers();
-      items.forEach(g=>{
+      // Ghim TAT CA gara tim duoc len ban do (danh sach chi hien 8 cho gan nhat)
+      all.forEach(g=>{
         L.marker([g.lat, g.lng]).addTo(garageLayer)
           .bindPopup('<b>' + esc(g.name) + '</b><br>Cách ' + nearLabel + ' ~' + g.dist.toFixed(1) + ' km'
             + (g.addr ? '<br>' + esc(g.addr) : '')
@@ -1507,7 +1515,7 @@ async function loadNearestGarages(){
       + '<b>'+esc(g.name)+'</b> · cách ~'+g.dist.toFixed(1)+' km'
       + (g.addr?'<br><span class="muted">'+esc(g.addr)+'</span>':'')
       + '<br><a href="https://www.google.com/maps/dir/?api=1&destination='+g.lat+','+g.lng+'" target="_blank" rel="noopener" style="color:var(--accent)">🧭 Chỉ đường tới gara này</a></div>').join('')
-      + '<p class="muted" style="font-size:12px">Danh sách từ dữ liệu bản đồ mở OpenStreetMap — kiểm tra lại trên Google Maps trước khi đi.</p>';
+      + '<p class="muted" style="font-size:12px">Tìm thấy ' + all.length + ' gara ô tô trong 30 km — tất cả đã ghim trên bản đồ, danh sách chỉ hiện 8 chỗ gần nhất. Dữ liệu bản đồ mở OpenStreetMap — kiểm tra lại trên Google Maps trước khi đi.</p>';
   }catch(e){
     box.innerHTML = '<span class="muted">Không tải được danh sách gara (máy chủ dữ liệu chậm) — bấm nút định vị để thử lại, hoặc bấm "Mở trong Google Maps" ở dưới.</span>';
   }
