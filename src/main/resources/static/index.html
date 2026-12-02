@@ -1659,7 +1659,7 @@ async function loadNearestGarages(){
   box.innerHTML = '<span class="muted">Đang tìm gara gần ' + nearLabel + '…</span>';
   try{
     // Nguon 1: danh sach gara Da Nang da kiem chung san (du lieu dia diem that)
-    const builtin = BUILTIN_GARAGES.map(g=>Object.assign({}, g, {dist: haversineKm(sp.lat, sp.lng, g.lat, g.lng)}));
+    const builtin = BUILTIN_GARAGES.map(g=>Object.assign({}, g, {dist: haversineKm(sp.lat, sp.lng, g.lat, g.lng)})).filter(g=>g.dist <= 30);
     // Nguon 2: ban do mo OpenStreetMap (bo sung diem ngoai danh sach tren).
     // Neu may chu ban do mo loi thi van hien danh sach da kiem chung.
     let osm = [];
