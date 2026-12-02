@@ -1627,7 +1627,7 @@ async function loadNearestGarages(){
   const sp = userPos || HOME_AREA;
   const nearLabel = userPos ? 'bạn' : 'Đà Nẵng – Quảng Nam';
   box.innerHTML = '<span class="muted">Đang tìm gara gần ' + nearLabel + '…</span>';
-  const query = '[out:json][timeout:20];(node["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + '););out center 40;';
+  const query = '[out:json][timeout:25];(node["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + '););out center 150;';
   try{
     const data = await fetchOverpass(query);
     // Chi lay diem sua O TO: truy van chi hoi shop=car_repair (sua xe may la
