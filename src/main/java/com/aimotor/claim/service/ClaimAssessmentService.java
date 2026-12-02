@@ -46,6 +46,7 @@ public class ClaimAssessmentService {
     private final VerificationAuditService auditService;
     private final VehicleConditionLogRepository conditionLogRepository;
     private final PriceTableService priceTableService;
+    private final ComponentTableService componentTableService;
 
     @Value("${app.assessment.min-photos:2}")
     private int minPhotos;
@@ -71,7 +72,8 @@ public class ClaimAssessmentService {
                                   AppConfigService appConfigService,
                                   VerificationAuditService auditService,
                                   VehicleConditionLogRepository conditionLogRepository,
-                                  PriceTableService priceTableService) {
+                                  PriceTableService priceTableService,
+                                  ComponentTableService componentTableService) {
         this.vehicleService = vehicleService;
         this.referenceService = referenceService;
         this.imageService = imageService;
@@ -82,6 +84,7 @@ public class ClaimAssessmentService {
         this.auditService = auditService;
         this.conditionLogRepository = conditionLogRepository;
         this.priceTableService = priceTableService;
+        this.componentTableService = componentTableService;
     }
 
     /** Dien cach sua de xuat + khoang chi phi dao dong cho 1 vet theo bang gia (bo phan x muc do). */
@@ -366,6 +369,52 @@ public class ClaimAssessmentService {
                 }
             } catch (Exception e) {
                 log.warn("Khong doi chieu duoc voi lan tham dinh truoc: {}", e.getMessage());
+            }
+        }
+        // ---- Buoc 6: kiem tra cheo ket qua AI theo quy tac cung cua bang gia ----
+        // AI quyet nguoc quy tac (chi tiet chi-thay ma de xuat SUA, chi tiet khong
+        // co trong bang ma co tinh tien, chi tiet 0d trong bang ma tinh tien) thi
+        // GAN CO giam dinh vien — khong tu sua tien cua AI.
+        if ("OK".equals(status) && assessment.getDamages() != null) {
+            try {
+                List<String> ruleFlags = new ArrayList<>();
+                for (ClaimAssessment.DamageItem item : assessment.getDamages()) {
+                    String canon = priceTableService.canonicalPart(item.getPartName());
+                    if (item.getComponents() != null) {
+                        for (ClaimAssessment.ComponentItem c : item.getComponents()) {
+                            long compTotal = c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
+                            ComponentTableService.ComponentRow row =
+                                    componentTableService.findComponent(canon, c.getName());
+                            boolean thay = "THAY".equalsIgnoreCase(c.getAction() == null ? "" : c.getAction().trim());
+                            if (row == null) {
+                                if (compTotal > 0) {
+                                    ruleFlags.add("Chi tiết '" + c.getName() + "' (vết " + item.getPartName()
+                                            + ") không có trong bảng giá chi tiết nhưng đang tính tiền — cần đối chiếu.");
+                                }
+                            } else if (!row.repairable() && !thay) {
+                                ruleFlags.add("Chi tiết '" + c.getName() + "' (vết " + item.getPartName()
+                                        + ") thuộc nhóm chỉ thay mới nhưng AI đề xuất sửa — cần xác nhận.");
+                            } else if (row.partMax() == 0 && row.laborMax() == 0 && row.paintMax() == 0 && compTotal > 0) {
+                                ruleFlags.add("Chi tiết '" + c.getName() + "' (vết " + item.getPartName()
+                                        + ") chưa có giá công khai trong bảng (0đ) nhưng đang tính tiền — cần báo giá hãng.");
+                            }
+                        }
+                    }
+                    if ((item.getComponents() == null || item.getComponents().isEmpty())
+                            && item.getEstimatedCostVnd() > 0
+                            && priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel()) == null) {
+                        ruleFlags.add("Vết '" + item.getPartName() + "' không có trong bảng giá bộ phận và không có chi tiết cấu thành — cần đối chiếu giá.");
+                    }
+                }
+                if (!ruleFlags.isEmpty()) {
+                    assessment.setRequiresHumanReview(true);
+                    String flag = "Kiểm tra chéo theo bảng giá phát hiện " + ruleFlags.size() + " điểm cần xem lại: "
+                            + String.join(" ", ruleFlags);
+                    String reason = assessment.getHumanReviewReason();
+                    assessment.setHumanReviewReason(reason == null || reason.isBlank() ? flag : reason + " " + flag);
+                }
+            } catch (Exception e) {
+                log.warn("Khong kiem tra cheo duoc ket qua AI theo bang gia: {}", e.getMessage());
             }
         }
         ClaimAssessment saved = repository.save(assessment);

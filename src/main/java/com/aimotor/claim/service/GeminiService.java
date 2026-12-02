@@ -903,6 +903,14 @@ public class GeminiService {
         sb.append("   d) Nếu bộ phận không có trong bảng: ước lượng theo mức tương đương gần nhất, ghi rõ trong referenceComparisonNote và đặt requiresHumanReview = true.\n");
         sb.append("   e) Kiểm tra tổng: so totalCompensationVnd với mốc kiểm tra tổng trong bảng. Vượt xa mốc thì giải thích rõ và đặt requiresHumanReview = true. "
                 + "Hệ thống sẽ tự trừ mức miễn thường sau khi nhận kết quả, Gemini chỉ cần báo giá tổng thiệt hại gốc.\n");
+
+        sb.append("BƯỚC 3 - TỰ RÀ SOÁT TRƯỚC KHI CHỐT (BẮT BUỘC làm sau khi đã liệt kê xong các vết, trước khi trả JSON):\n");
+        sb.append("a) BẰNG CHỨNG ẢNH: từng vết trong damages phải nhìn thấy được trong ảnh khách gửi. Vết nào chỉ suy đoán (từ mô tả của khách, từ diễn biến vụ việc, từ ảnh mẫu) mà không thấy rõ trong ảnh -> XÓA khỏi damages, chuyển thành ghi chú trong indirectNote của vết liên quan hoặc assessmentSummary là 'cần kiểm tra trực tiếp', KHÔNG tính tiền.\n");
+        sb.append("b) NHẤT QUÁN MỨC ĐỘ - PHẦN TRĂM: damagePercent phải nằm đúng dải của severityLevel (Mức 1: 1–35%, Mức 2: 36–65%, Mức 3: 66–100%). Lệch dải thì sửa lại mức độ hoặc % cho khớp tình trạng thật nhìn thấy trong ảnh.\n");
+        sb.append("c) ĐÚNG QUY TẮC SỬA/THAY: rà từng chi tiết — nhựa/kính/gioăng đã vỡ/rách/nứt thì action = THAY; vỏ kim loại chỉ móp nhẹ, chưa gãy khung/gân thì action = SUA. Chi tiết nào quyết ngược quy tắc thì sửa lại, đồng thời sửa 3 khoản tiền theo action mới (SUA thì partCostVnd = 0).\n");
+        sb.append("d) KHỚP TIỀN: estimatedCostVnd của từng vết phải bằng tổng (phụ tùng + công + sơn) của các chi tiết trong vết; totalCompensationVnd phải bằng tổng estimatedCostVnd của mọi vết. Chi tiết ẩn không thấy trong ảnh mà đã tính tiền -> bỏ khỏi components, ghi vào indirectNote.\n");
+        sb.append("e) TRÙNG LẶP LẦN CUỐI: 2 vết cùng bộ phận + cùng bên mà thực chất là 1 vết chụp từ 2 góc -> gộp thành 1 vết (giữ mô tả chi tiết hơn), không tính tiền 2 lần.\n");
+        sb.append("f) KHÔNG CHẮC THÌ NÓI THẲNG: vết nào sau rà soát vẫn không chắc chắn (ảnh mờ, thiếu góc, vết quá nhỏ) thì giữ lại nhưng hạ confidenceScore xuống dưới 0.5, đặt requiresHumanReview = true và ghi rõ lý do trong humanReviewReason. Tuyệt đối không nâng mức độ/giá lên để 'phòng hờ'.\n");
         return sb.toString();
     }
 

@@ -1,0 +1,561 @@
+[
+ {
+  "ref": "REF_05",
+  "vehicle": "Kia Seltos 2024",
+  "part": "Động cơ (thủy kích)",
+  "severity": 3,
+  "realTotalVnd": 42000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Crossover",
+  "brand": "Kia",
+  "model": "Seltos",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-05-seltos-thuy-kich.jpg",
+   "ref-05b-seltos-thuy-kich.jpg",
+   "ref-05c-seltos-thuy-kich.jpg"
+  ]
+ },
+ {
+  "ref": "REF_06",
+  "vehicle": "Kia Carnival 2024",
+  "part": "Đuôi xe (cản sau)",
+  "severity": 3,
+  "realTotalVnd": 32000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "MPV",
+  "brand": "Kia",
+  "model": "Carnival",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-06-carnival-duoi-xe.jpg",
+   "ref-06b-carnival-duoi-xe.jpg",
+   "ref-06c-carnival-duoi-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_07",
+  "vehicle": "Honda HR-V 2024",
+  "part": "Thân xe (trầy xước, móp nhẹ)",
+  "severity": 2,
+  "realTotalVnd": 14000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Crossover",
+  "brand": "Honda",
+  "model": "HR-V",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-07-hrv-tray-xuoc.jpg",
+   "ref-07b-hrv-tray-xuoc.jpg",
+   "ref-07c-hrv-tray-xuoc.jpg"
+  ]
+ },
+ {
+  "ref": "REF_08",
+  "vehicle": "Mitsubishi Xpander 2024",
+  "part": "Đầu xe + Đèn pha phải",
+  "severity": 3,
+  "realTotalVnd": 13200000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "MPV",
+  "brand": "Mitsubishi",
+  "model": "Xpander",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-08-xpander-den-pha.jpg",
+   "ref-08b-xpander-den-pha.jpg",
+   "ref-08c-xpander-den-pha.jpg"
+  ]
+ },
+ {
+  "ref": "REF_09",
+  "vehicle": "Toyota Fortuner 2022",
+  "part": "Toàn thân + Gương chiếu hậu",
+  "severity": 2,
+  "realTotalVnd": 22500000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "SUV",
+  "brand": "Toyota",
+  "model": "Fortuner",
+  "year": 2022,
+  "color": "Không rõ",
+  "photos": [
+   "ref-09-fortuner-toan-than.jpg",
+   "ref-09b-fortuner-toan-than.jpg",
+   "ref-09c-fortuner-toan-than.jpg"
+  ]
+ },
+ {
+  "ref": "REF_10",
+  "vehicle": "Toyota Camry 2023",
+  "part": "Cửa xe",
+  "severity": 2,
+  "realTotalVnd": 25000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Sedan",
+  "brand": "Toyota",
+  "model": "Camry",
+  "year": 2023,
+  "color": "Không rõ",
+  "photos": [
+   "ref-10-camry-cua-xe.jpg",
+   "ref-10b-camry-cua-xe.jpg",
+   "ref-10c-camry-cua-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_11",
+  "vehicle": "Honda CR-V 2023",
+  "part": "Cản sau + Đèn hậu",
+  "severity": 2,
+  "realTotalVnd": 28000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Crossover",
+  "brand": "Honda",
+  "model": "CR-V",
+  "year": 2023,
+  "color": "Không rõ",
+  "photos": [
+   "ref-11-crv-can-sau.jpg",
+   "ref-11b-crv-can-sau.jpg",
+   "ref-11c-crv-can-sau.jpg"
+  ]
+ },
+ {
+  "ref": "REF_12",
+  "vehicle": "VinFast VF5 2024",
+  "part": "Đầu xe (trầy xước, móp)",
+  "severity": 2,
+  "realTotalVnd": 8500000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Crossover",
+  "brand": "VinFast",
+  "model": "VF5",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-12-vf5-dau-xe.jpg",
+   "ref-12b-vf5-dau-xe.jpg",
+   "ref-12c-vf5-dau-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_13",
+  "vehicle": "VinFast VF9 2024",
+  "part": "Đầu xe + Thân xe",
+  "severity": 3,
+  "realTotalVnd": 58000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "SUV",
+  "brand": "VinFast",
+  "model": "VF9",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-13-vf9-dau-than.jpg",
+   "ref-13b-vf9-dau-than.jpg",
+   "ref-13c-vf9-dau-than.jpg"
+  ]
+ },
+ {
+  "ref": "REF_14",
+  "vehicle": "Toyota Innova 2021",
+  "part": "Nắp capo",
+  "severity": 2,
+  "realTotalVnd": 12000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "MPV",
+  "brand": "Toyota",
+  "model": "Innova",
+  "year": 2021,
+  "color": "Không rõ",
+  "photos": [
+   "ref-14-innova-capo.jpg",
+   "ref-14b-innova-capo.jpg",
+   "ref-14c-innova-capo.jpg"
+  ]
+ },
+ {
+  "ref": "REF_15",
+  "vehicle": "Mazda 2 2022",
+  "part": "Thân xe (trầy xước nhẹ)",
+  "severity": 1,
+  "realTotalVnd": 4500000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Hatchback",
+  "brand": "Mazda",
+  "model": "2",
+  "year": 2022,
+  "color": "Không rõ",
+  "photos": [
+   "ref-15-mazda2-tray-nhe.jpg",
+   "ref-15b-mazda2-tray-nhe.jpg",
+   "ref-15c-mazda2-tray-nhe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_16",
+  "vehicle": "VinFast VF3 2024",
+  "part": "Cản trước (trầy xước, bong sơn)",
+  "severity": 2,
+  "realTotalVnd": 6800000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Hatchback",
+  "brand": "VinFast",
+  "model": "VF3",
+  "year": 2024,
+  "color": "Không rõ",
+  "photos": [
+   "ref-16-vf3.jpg",
+   "ref-16b-vf3.jpg",
+   "ref-16c-vf3.jpg"
+  ]
+ },
+ {
+  "ref": "REF_17",
+  "vehicle": "Kia Cerato 2022",
+  "part": "Thân xe (trầy xước)",
+  "severity": 1,
+  "realTotalVnd": 6800000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Sedan",
+  "brand": "Kia",
+  "model": "Cerato",
+  "year": 2022,
+  "color": "Không rõ",
+  "photos": [
+   "ref-17-cerato-tray-xuoc.jpg",
+   "ref-17b-cerato-tray-xuoc.jpg",
+   "ref-17c-cerato-tray-xuoc.jpg"
+  ]
+ },
+ {
+  "ref": "REF_18",
+  "vehicle": "Ford Everest 2022",
+  "part": "Đầu xe (hư hỏng nghiêm trọng)",
+  "severity": 3,
+  "realTotalVnd": 75000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "SUV",
+  "brand": "Ford",
+  "model": "Everest",
+  "year": 2022,
+  "color": "Không rõ",
+  "photos": [
+   "ref-18-everest-dau-xe.jpg",
+   "ref-18b-everest-dau-xe.jpg",
+   "ref-18c-everest-dau-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_19",
+  "vehicle": "Mercedes-Benz GLC200",
+  "part": "Thân xe (trầy xước nhiều vết)",
+  "severity": 1,
+  "realTotalVnd": 8200000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "SUV",
+  "brand": "Mercedes-Benz",
+  "model": "GLC200",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-19-merc-glc200-tray-xuoc.jpg"
+  ]
+ },
+ {
+  "ref": "REF_20",
+  "vehicle": "VinFast VF 3 (năm sx 2026)",
+  "part": "Đầu xe + Đèn pha trái",
+  "severity": 3,
+  "realTotalVnd": 7086905,
+  "amountType": "Báo giá chính thức",
+  "vehicleType": "Hatchback",
+  "brand": "VinFast",
+  "model": "VF 3",
+  "year": 2026,
+  "color": "Không rõ",
+  "photos": [
+   "ref-20-vf3-dau-xe-den-pha.jpg"
+  ]
+ },
+ {
+  "ref": "REF_21",
+  "vehicle": "Porsche Panamera",
+  "part": "Cánh cửa",
+  "severity": 2,
+  "realTotalVnd": 238250692,
+  "amountType": "Báo giá chính thức",
+  "vehicleType": "Sedan",
+  "brand": "Porsche",
+  "model": "Panamera",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-21-porsche-panamera-cua.jpg"
+  ]
+ },
+ {
+  "ref": "REF_22",
+  "vehicle": "Audi A8 2023",
+  "part": "Đầu xe",
+  "severity": 3,
+  "realTotalVnd": 428068800,
+  "amountType": "Báo giá chính thức",
+  "vehicleType": "Sedan",
+  "brand": "Audi",
+  "model": "A8",
+  "year": 2023,
+  "color": "Không rõ",
+  "photos": [
+   "ref-22-audi-a8-dau-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_23",
+  "vehicle": "VinFast VF3 (vàng)",
+  "part": "Đầu xe",
+  "severity": 3,
+  "realTotalVnd": 34094405,
+  "amountType": "Báo giá chính thức",
+  "vehicleType": "Hatchback",
+  "brand": "VinFast",
+  "model": "VF3",
+  "year": 0,
+  "color": "Vàng",
+  "photos": [
+   "ref-23-vf3-vang-dau-xe.jpg",
+   "ref-23b-vf3-vang-dau-xe.jpg",
+   "ref-23c-vf3-vang-dau-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_24",
+  "vehicle": "Toyota RAV4 Limited",
+  "part": "Trần xe / Nóc xe",
+  "severity": 3,
+  "realTotalVnd": 244599850,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Crossover",
+  "brand": "Toyota",
+  "model": "RAV4 Limited",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-24-rav4-tran-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_25",
+  "vehicle": "Kia Quoris",
+  "part": "Đầu xe",
+  "severity": 3,
+  "realTotalVnd": 1479500000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Sedan",
+  "brand": "Kia",
+  "model": "Quoris",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-25-quoris-dau-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_26",
+  "vehicle": "VinFast VF5 Plus",
+  "part": "Toàn bộ xe",
+  "severity": 3,
+  "realTotalVnd": 468000000,
+  "amountType": "Đã chi trả thật",
+  "vehicleType": "Crossover",
+  "brand": "VinFast",
+  "model": "VF5 Plus",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-26-vf5-lu-cuon.jpg"
+  ]
+ },
+ {
+  "ref": "REF_27",
+  "vehicle": "Honda Brio",
+  "part": "Hông xe (tai + cửa + gương)",
+  "severity": 2,
+  "realTotalVnd": 36000000,
+  "amountType": "Báo giá chính thức",
+  "vehicleType": "Hatchback",
+  "brand": "Honda",
+  "model": "Brio",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-27-brio-hong-xe.jpg",
+   "ref-27b-brio-hong-xe.jpg",
+   "ref-27c-brio-hong-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_28",
+  "vehicle": "Toyota Fortuner",
+  "part": "Đầu xe",
+  "severity": 3,
+  "realTotalVnd": 322340000,
+  "amountType": "Báo giá chính thức",
+  "vehicleType": "SUV",
+  "brand": "Toyota",
+  "model": "Fortuner",
+  "year": 0,
+  "color": "Trắng",
+  "photos": [
+   "ref-28-fortuner-nat-dau.jpg",
+   "ref-28b-fortuner-nat-dau.jpg"
+  ]
+ },
+ {
+  "ref": "REF_29",
+  "vehicle": "Mercedes-Benz GLC300",
+  "part": "Nắp cốp + Kính hậu",
+  "severity": 2,
+  "realTotalVnd": 10700000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "SUV",
+  "brand": "Mercedes-Benz",
+  "model": "GLC300",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-29-glc300-mop-cop.jpg",
+   "ref-29b-glc300-mop-cop.jpg",
+   "ref-29c-glc300-mop-cop.jpg",
+   "ref-29d-glc300-mop-cop.jpg",
+   "ref-29e-glc300-mop-cop.jpg"
+  ]
+ },
+ {
+  "ref": "REF_30",
+  "vehicle": "Hyundai Tucson 2021",
+  "part": "Hông xe + Cửa sau + Cản sau",
+  "severity": 3,
+  "realTotalVnd": 80000000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "Crossover",
+  "brand": "Hyundai",
+  "model": "Tucson",
+  "year": 2021,
+  "color": "Không rõ",
+  "photos": [
+   "ref-30-tucson-nat-hong.jpg",
+   "ref-30b-tucson-nat-hong.jpg",
+   "ref-30c-tucson-nat-hong.jpg",
+   "ref-30d-tucson-nat-hong.jpg",
+   "ref-30e-tucson-nat-hong.jpg",
+   "ref-30f-tucson-nat-hong.jpg",
+   "ref-30g-tucson-nat-hong.jpg"
+  ]
+ },
+ {
+  "ref": "REF_31",
+  "vehicle": "Beijing X7",
+  "part": "Đầu xe + Đèn pha + Cản trước",
+  "severity": 3,
+  "realTotalVnd": 28000000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "Crossover",
+  "brand": "Beijing",
+  "model": "X7",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-31-beijing-x7-dau-xe.jpg",
+   "ref-31b-beijing-x7-dau-xe.jpg",
+   "ref-31c-beijing-x7-dau-xe.jpg",
+   "ref-31d-beijing-x7-dau-xe.jpg",
+   "ref-31e-beijing-x7-dau-xe.jpg"
+  ]
+ },
+ {
+  "ref": "REF_32",
+  "vehicle": "Toyota Camry 2.4G (2012)",
+  "part": "Đuôi xe + Đèn hậu",
+  "severity": 3,
+  "realTotalVnd": 20000000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "Sedan",
+  "brand": "Toyota",
+  "model": "Camry 2.4G",
+  "year": 2012,
+  "color": "Không rõ",
+  "photos": [
+   "ref-32-camry-dap-duoi.jpg",
+   "ref-32b-camry-dap-duoi.jpg",
+   "ref-32c-camry-dap-duoi.jpg",
+   "ref-32d-camry-dap-duoi.jpg",
+   "ref-32e-camry-dap-duoi.jpg"
+  ]
+ },
+ {
+  "ref": "REF_33",
+  "vehicle": "Mazda2",
+  "part": "Tai xe + Cửa xe + Đèn pha",
+  "severity": 2,
+  "realTotalVnd": 8000000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "Hatchback",
+  "brand": "Mazda",
+  "model": "2",
+  "year": 0,
+  "color": "Không rõ",
+  "photos": [
+   "ref-33-mazda2-mop-hong.jpg",
+   "ref-33b-mazda2-mop-hong.jpg",
+   "ref-33c-mazda2-mop-hong.jpg",
+   "ref-33d-mazda2-mop-hong.jpg",
+   "ref-33e-mazda2-mop-hong.jpg"
+  ]
+ },
+ {
+  "ref": "REF_34",
+  "vehicle": "Mazda CX5 2018",
+  "part": "Đầu xe + Đèn pha + Tai xe",
+  "severity": 3,
+  "realTotalVnd": 20000000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "Crossover",
+  "brand": "Mazda",
+  "model": "CX5",
+  "year": 2018,
+  "color": "Trắng",
+  "photos": [
+   "ref-34-cx5-vo-dau.jpg",
+   "ref-34b-cx5-vo-dau.jpg",
+   "ref-34c-cx5-vo-dau.jpg",
+   "ref-34d-cx5-vo-dau.jpg",
+   "ref-34e-cx5-vo-dau.jpg"
+  ]
+ },
+ {
+  "ref": "REF_35",
+  "vehicle": "Kia Seltos 2021",
+  "part": "Cửa xe + Hông xe",
+  "severity": 2,
+  "realTotalVnd": 10000000,
+  "amountType": "Ước tính gara (~)",
+  "vehicleType": "Crossover",
+  "brand": "Kia",
+  "model": "Seltos",
+  "year": 2021,
+  "color": "Không rõ",
+  "photos": [
+   "ref-35-seltos-mop-cua.jpg",
+   "ref-35b-seltos-mop-cua.jpg",
+   "ref-35c-seltos-mop-cua.jpg",
+   "ref-35d-seltos-mop-cua.jpg",
+   "ref-35e-seltos-mop-cua.jpg"
+  ]
+ }
+]
