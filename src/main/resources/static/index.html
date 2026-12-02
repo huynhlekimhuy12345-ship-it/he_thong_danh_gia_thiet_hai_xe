@@ -1270,7 +1270,7 @@ async function loadRefs(){
       return '<div style="font-size:12px;margin:6px 0"><b>Chi tiết hư hại trong ảnh này (ước tính theo bảng giá chi tiết):</b>'
         + '<ul style="margin:4px 0 4px 16px;padding:0">'+rows+'</ul>'
         + '<div>Tổng phần hư nhìn thấy: <b>'+fmt(c.totalMinVnd)+' – '+fmt(c.totalMaxVnd)+'</b></div>'
-        + '<div style="color:var(--muted)">Ước tính tham khảo mức độ hư hại — không phải tiền thật của vụ (tiền thật ghi ở mô tả trên).</div></div>';
+        + '<div style="color:var(--muted)">Ước tính tham khảo mức độ (chưa trừ khấu hao theo đời xe) — không phải tiền thật của vụ (tiền thật ghi ở mô tả trên).</div></div>';
     };
     const box = $('#refGrid');
     if(!list.length){ box.innerHTML = '<span class="muted">Kho mẫu đang trống.</span>'; return; }
