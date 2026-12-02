@@ -120,6 +120,19 @@
   .comp-table th,.comp-table td{border:1px solid var(--line);padding:5px 8px;text-align:left}
   .comp-table td.money,.comp-table th.money{text-align:right}
   .pill.proc{background:rgba(59,130,246,.16);color:#60a5fa}
+  /* The bo tron tung muc hu hai: moi bo phan + chi tiet cau thanh trong 1 the */
+  .dmg-card{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.025));border:1px solid var(--card-border);border-radius:18px;padding:18px 20px 14px;margin-bottom:16px}
+  .dmg-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;justify-content:space-between}
+  .dmg-name{font-size:18px;font-weight:800;line-height:1.3}
+  .dmg-price{text-align:right}
+  .dmg-price .big{font-size:20px;font-weight:800;color:var(--accent)}
+  .dmg-price .range{font-size:12px;color:var(--muted)}
+  .sev-line{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13.5px;flex-wrap:wrap}
+  .sev-line .pct-bar{width:140px;margin-top:0}
+  .dmg-desc{margin-top:10px;font-size:14px;line-height:1.65}
+  .dmg-ref{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .dmg-card .comp-box{margin-top:14px;background:rgba(16,185,129,.05);border:1px solid rgba(16,185,129,.16);border-radius:14px;padding:12px 14px}
+  .dmg-foot{margin-top:10px;font-size:13px}
   .map-frame{width:100%;height:480px;border:1px solid var(--card-border);border-radius:14px;background:#0d1830}
   #garageMap{position:relative;z-index:0}
   .garage-card{border:1px solid var(--card-border);border-radius:14px;padding:13px 16px;margin-bottom:10px;background:rgba(255,255,255,.025)}
@@ -706,31 +719,32 @@ function renderResult(r, target){
   if(r.customerNote) html += '<p style="font-size:14px;line-height:1.7;margin:12px 0">📝 <b>Mô tả của khách:</b> '+esc(r.customerNote)+'</p>';
 
   if(r.damages && r.damages.length){
-    html += '<table><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ hư hại</th><th>Cách sửa đề xuất</th><th>Đối chiếu mẫu</th><th>Chi phí ước tính</th><th>Độ rõ của ảnh</th></tr></thead><tbody>';
+    // Moi muc hu hai = 1 the bo tron (bo phan + tinh trang + muc do + gia + chi tiet cau thanh).
     for(const d of r.damages){
-      html += '<tr><td><b>'+d.partName+'</b></td><td>'+d.observedCondition+'</td>'
-        + '<td>Mức '+(d.severityLevel||'—')+(d.damagePercent>0?' · hư hại ~'+d.damagePercent+'%':'')
-        + (d.damagePercent>0?'<div class="pct-bar"><i style="width:'+d.damagePercent+'%"></i></div>':'')+'</td>'
-        + '<td>'+(d.repairMethod?('<span class="pill ok">'+esc(d.repairMethod)+'</span>'):'<span class="muted">—</span>')+'</td>'
-        + '<td>'+(d.matchedReferenceId?('<span class="pill ok">'+d.matchedReferenceId+'</span><br><span class="muted">'+(d.referenceComparisonNote||'')+'</span>'):'<span class="muted">Không có mẫu tương đương</span>')+'</td>'
-        + '<td class="money">'+fmt(d.estimatedCostVnd)
-        + ((d.priceMinVnd>0&&d.priceMaxVnd>0)?'<br><span class="muted" style="font-size:12px">dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+'</span>':'')
-        + '</td>'
-        + '<td>'+Math.round((d.confidenceScore||0)*100)+'%</td></tr>';
+      html += '<div class="dmg-card">'
+        + '<div class="dmg-head"><div><div class="dmg-name">'+d.partName+'</div>'
+        + '<div class="sev-line"><span><b>Mức '+(d.severityLevel||'—')+'</b>'+(d.damagePercent>0?' · hư hại ~'+d.damagePercent+'%':'')+'</span>'
+        + (d.damagePercent>0?'<span class="pct-bar"><i style="width:'+d.damagePercent+'%"></i></span>':'')
+        + (d.repairMethod?'<span class="pill ok">'+esc(d.repairMethod)+'</span>':'')
+        + '</div></div>'
+        + '<div class="dmg-price"><div class="big">'+fmt(d.estimatedCostVnd)+'</div>'
+        + '<div class="range">'+((d.priceMinVnd>0&&d.priceMaxVnd>0)?'dao động '+fmt(d.priceMinVnd)+' – '+fmt(d.priceMaxVnd)+' · ':'')+'độ rõ ảnh '+Math.round((d.confidenceScore||0)*100)+'%</div></div></div>'
+        + '<p class="dmg-desc">'+d.observedCondition+'</p>'
+        + (d.matchedReferenceId?'<p class="dmg-ref"><span class="pill ok">'+d.matchedReferenceId+'</span> '+(d.referenceComparisonNote||'')+'</p>':'<p class="dmg-ref">Không có mẫu tương đương</p>');
       if(d.components && d.components.length){
-        html += '<tr class="comp-row"><td colspan="7"><div class="comp-box"><b>Chi tiết cấu thành bị hư:</b>'
+        html += '<div class="comp-box"><b>Chi tiết cấu thành bị hư:</b>'
           + '<table class="comp-table"><thead><tr><th>Chi tiết</th><th>Sửa / Thay</th><th>Phụ tùng</th><th>Công</th><th>Sơn</th><th>Thành tiền</th></tr></thead><tbody>'
           + d.components.map(c=>'<tr><td>'+esc(c.name||'')+(c.note?'<br><span class="muted" style="font-size:12px">'+esc(c.note)+'</span>':'')+'</td>'
               + '<td>'+(String(c.action||'').toUpperCase()==='THAY'?'<span class="pill warn">Thay mới</span>':'<span class="pill ok">Sửa</span>')+'</td>'
               + '<td class="money">'+fmt(c.partCostVnd||0)+'</td><td class="money">'+fmt(c.laborCostVnd||0)+'</td><td class="money">'+fmt(c.paintCostVnd||0)+'</td>'
               + '<td class="money"><b>'+fmt((c.partCostVnd||0)+(c.laborCostVnd||0)+(c.paintCostVnd||0))+'</b></td></tr>').join('')
           + '</tbody></table>'
-          + (d.repairDays>0?'<div style="margin-top:6px;font-size:13px">🕐 Thời gian nằm xưởng ước tính: <b>'+d.repairDays+' ngày</b></div>':'')
-          + (d.indirectNote?'<div style="margin-top:6px;font-size:13px;color:#fbbf24">⚠️ Thiệt hại gián tiếp (tham khảo, không tính vào bồi thường): '+esc(d.indirectNote)+'</div>':'')
-          + '</div></td></tr>';
+          + (d.repairDays>0?'<div class="dmg-foot">🕐 Thời gian nằm xưởng ước tính: <b>'+d.repairDays+' ngày</b></div>':'')
+          + (d.indirectNote?'<div class="dmg-foot" style="color:#fbbf24">⚠️ Thiệt hại gián tiếp (tham khảo, không tính vào bồi thường): '+esc(d.indirectNote)+'</div>':'')
+          + '</div>';
       }
+      html += '</div>';
     }
-    html += '</tbody></table>';
     const ded = r.deductibleVnd||0;
     const net = (r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : r.totalCompensationVnd;
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">'
