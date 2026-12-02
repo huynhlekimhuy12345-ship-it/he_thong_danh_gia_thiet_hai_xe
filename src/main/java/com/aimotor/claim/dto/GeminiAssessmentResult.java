@@ -14,7 +14,7 @@ public class GeminiAssessmentResult {
     private long totalCompensationVnd;
     private boolean requiresHumanReview;
     private String humanReviewReason;
-    /** Ghi chu ve qua trinh kiem chung (khong phai do AI tra ve): VD chay 3 lan lay trung vi. */
+    /** Ghi chu ve qua trinh kiem chung (khong phai do AI tra ve): VD chay 5 lan, gia tung vet lay trung vi. */
     private String consensusNote;
 
     @JsonIgnoreProperties(ignoreUnknown = true)

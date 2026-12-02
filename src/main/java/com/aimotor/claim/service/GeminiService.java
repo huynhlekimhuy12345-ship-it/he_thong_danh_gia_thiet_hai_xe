@@ -41,11 +41,15 @@ public class GeminiService {
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
-    // Pool rieng cho 3 lan chay kiem chung chay SONG SONG (01/12/2026):
-    // moi lan chay la 1 request Gemini doc lap voi cung du lieu vao, ket qua
-    // bo phieu nhu cu — chi nhanh hon, khong doi do chinh xac. Toi da 6
-    // request dong thoi (2 ho so tham dinh cung luc x 3 lan chay).
-    private final ExecutorService assessRunPool = Executors.newFixedThreadPool(6, r -> {
+    // So lan chay kiem chung moi ho so (02/12/2026: tang 3 -> 5 de giam chenh
+    // lech tong tien giua cac lan tham dinh; chay song song nen thoi gian cho
+    // gan nhu khong doi, chi phi API tang ~2/3 so voi 3 lan).
+    private static final int ASSESS_RUNS = 5;
+
+    // Pool rieng cho cac lan chay kiem chung chay SONG SONG (01/12/2026):
+    // moi lan chay la 1 request Gemini doc lap voi cung du lieu vao. Toi da 10
+    // request dong thoi (2 ho so tham dinh cung luc x 5 lan chay).
+    private final ExecutorService assessRunPool = Executors.newFixedThreadPool(10, r -> {
         Thread t = new Thread(r, "gemini-assess-run");
         t.setDaemon(true);
         return t;
@@ -97,7 +101,7 @@ public class GeminiService {
 
     /**
      * Goi Gemini tham dinh theo luong kiem chung chat che (de giam sai so giua cac lan chay):
-     * chay 3 lan o nhiet do 0 voi cung 1 bo anh + prompt, lay lan chay co tong o giua (trung vi),
+     * chay 5 lan o nhiet do 0 voi cung 1 bo anh + prompt, bo phieu theo tung vet + gia trung vi,
      * chot gia tung vet ve nac gan nhat cua bang gia (min/giua/max). Gia van len xuong theo
      * muc do hu hai that, chi khong cho chon so le giua cac nac nua.
      *
@@ -114,11 +118,11 @@ public class GeminiService {
                                          List<String> customerBase64,
                                          List<String> blurryHints,
                                          String customerNote) {
-        // 3 lan chay kiem chung chay SONG SONG (truoc day chay noi tiep):
+        // Cac lan chay kiem chung chay SONG SONG (truoc day chay noi tiep):
         // moi lan la 1 request doc lap, nhan cung du lieu vao, khong nhin thay
-        // nhau -> ket qua bo phieu giu nguyen, thoi gian cho giam con ~1/3.
+        // nhau -> bo phieu + trung vi on dinh hon, thoi gian cho ~1 lan chay.
         List<CompletableFuture<GeminiAssessmentResult>> futures = new ArrayList<>();
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < ASSESS_RUNS; i++) {
             final int runNo = i + 1;
             futures.add(CompletableFuture.supplyAsync(() -> {
                 try {
@@ -183,11 +187,11 @@ public class GeminiService {
             out.setTotalCompensationVnd(0);
             out.setRequiresHumanReview(false);
             out.setHumanReviewReason(strictest.getHumanReviewReason());
-            out.setConsensusNote("Đã chạy kiểm chứng " + runs.size() + "/3 lần ở nhiệt độ 0, không lần nào đủ điều kiện thẩm định.");
+            out.setConsensusNote("Đã chạy kiểm chứng " + runs.size() + "/" + ASSESS_RUNS + " lần ở nhiệt độ 0, không lần nào đủ điều kiện thẩm định.");
             return out;
         }
         int n = okRuns.size();
-        int need = n / 2 + 1; // da so tuyet doi: 3 lan -> can 2, 2 lan -> can 2, 1 lan -> can 1
+        int need = n / 2 + 1; // da so tuyet doi: 5 lan -> can 3, 4 lan -> can 3, 3 lan -> can 2, 2 lan -> can 2, 1 lan -> can 1
         // Gop vet theo (bo phan chuan + ben): moi lan chay dong gop toi da 1 vet/nhom
         // (cung nhom 2 vet thi giu vet co do ro cao hon).
         Map<String, List<GeminiAssessmentResult.Damage>> groups = new LinkedHashMap<>();
@@ -233,14 +237,22 @@ public class GeminiService {
             boolean destroyed = rawPct >= 90;
             if (destroyed) votedSev = 3;
             int votedPct = clampPercentToBand(pcts.isEmpty() ? bandMidPercent(votedSev) : rawPct, votedSev);
-            // Nac gia: moi vet lay chi so nac gan nhat theo muc do cua chinh no, roi bo phieu.
-            List<Integer> anchorIdxs = new ArrayList<>();
+            // Gia trung vi cua vet: gom gia tung lan chay (co chi tiet thi tong chi
+            // tiet cua lan do, khong thi gia AI uoc tinh), lay trung vi de lam muot
+            // cac lan lat muc do / lat gia — giam chenh lech tong tien giua cac lan
+            // tham dinh. Gia cuoi cung van chot ve nac bang gia gan nhat.
+            List<Long> runPrices = new ArrayList<>();
             for (GeminiAssessmentResult.Damage d : g) {
-                int idx = nearestAnchorIndex(d.getPartName(), d.getSeverityLevel(), d.getEstimatedCostVnd());
-                if (idx >= 0) anchorIdxs.add(idx);
+                long p = 0;
+                if (d.getComponents() != null) {
+                    for (GeminiAssessmentResult.Component c : d.getComponents()) {
+                        if (c != null) p += Math.max(0, c.getPartCostVnd()) + Math.max(0, c.getLaborCostVnd()) + Math.max(0, c.getPaintCostVnd());
+                    }
+                }
+                if (p <= 0) p = Math.max(0, d.getEstimatedCostVnd());
+                if (p > 0) runPrices.add(p);
             }
-            anchorIdxs.sort(Integer::compareTo);
-            int votedIdx = anchorIdxs.isEmpty() ? -1 : anchorIdxs.get((anchorIdxs.size() - 1) / 2);
+            long medianPrice = median(runPrices);
             // Vet dai dien: do ro cao nhat; do ro lay trung binh nhom.
             GeminiAssessmentResult.Damage rep = g.get(0);
             double confSum = 0;
@@ -255,9 +267,10 @@ public class GeminiService {
                 if (destroyed && anchors != null) {
                     price = anchors[2];
                     anchorNote = " — Hư nặng không còn thấy tình trạng bộ phận (" + votedPct + "%), tính luôn tiền thay mới (nấc max).";
-                } else if (anchors != null && votedIdx >= 0) {
-                    price = anchors[votedIdx];
-                    anchorNote = " — Chốt nấc " + anchorName(votedIdx) + " theo đa số (" + g.size() + "/" + n + " lần chạy).";
+                } else if (anchors != null && medianPrice > 0) {
+                    int idx = nearestAnchorIndex(rep.getPartName(), votedSev, medianPrice);
+                    price = anchors[idx];
+                    anchorNote = " — Chốt nấc " + anchorName(idx) + " theo giá trung vị " + String.format("%,d", medianPrice) + " đ của " + g.size() + "/" + n + " lần chạy.";
                 } else {
                     price = rep.getEstimatedCostVnd();
                 }
@@ -305,12 +318,12 @@ public class GeminiService {
         }
         okRuns.sort(Comparator.comparingLong(GeminiAssessmentResult::getTotalCompensationVnd));
         GeminiAssessmentResult chosen = okRuns.get((okRuns.size() - 1) / 2);
-        boolean weak = okRuns.size() < 3;
+        boolean weak = okRuns.size() * 2 <= runs.size();
         chosen.setDamages(voted);
         chosen.setTotalCompensationVnd(total);
         if (weak) {
             chosen.setRequiresHumanReview(true);
-            String reason = "Chỉ " + okRuns.size() + "/3 lần chạy kiểm chứng cho kết quả OK — cần giám định viên xem lại.";
+            String reason = "Chỉ " + okRuns.size() + "/" + runs.size() + " lần chạy kiểm chứng cho kết quả OK — cần giám định viên xem lại.";
             chosen.setHumanReviewReason(chosen.getHumanReviewReason() == null || chosen.getHumanReviewReason().isBlank()
                     ? reason : chosen.getHumanReviewReason() + " " + reason);
         }
@@ -323,7 +336,7 @@ public class GeminiService {
         List<Long> totals = new ArrayList<>();
         for (GeminiAssessmentResult r : okRuns) totals.add(r.getTotalCompensationVnd());
         totals.sort(Long::compareTo);
-        StringBuilder note = new StringBuilder("Đã chạy thẩm định 3 lần ở nhiệt độ 0, bỏ phiếu theo từng vết (vết đủ " + need + "/" + n + " lần thì giá theo đa số; vết chỉ thiểu số lần thấy vẫn giữ lại ở nấc min để giám định viên xác nhận; tổng các lần OK: ");
+        StringBuilder note = new StringBuilder("Đã chạy thẩm định " + runs.size() + " lần ở nhiệt độ 0, bỏ phiếu theo từng vết + giá từng vết lấy trung vị các lần chạy (vết đủ " + need + "/" + n + " lần thì giá theo trung vị; vết chỉ thiểu số lần thấy vẫn giữ lại ở nấc min để giám định viên xác nhận; tổng các lần OK: ");
         for (int i = 0; i < totals.size(); i++) {
             if (i > 0) note.append(" / ");
             note.append(String.format("%,d", totals.get(i))).append(" đ");
@@ -363,9 +376,9 @@ public class GeminiService {
                 paints.add(Math.max(0, c.getPaintCostVnd()));
             }
             String action = thayCount * 2 >= cs.size() ? "THAY" : "SUA";
-            long part = confident ? lowerMedian(parts) : 0;
-            long labor = confident ? lowerMedian(labors) : 0;
-            long paint = confident ? lowerMedian(paints) : 0;
+            long part = confident ? median(parts) : 0;
+            long labor = confident ? median(labors) : 0;
+            long paint = confident ? median(paints) : 0;
             long[] snapped = componentTableService.snapComponent(canon, cs.get(0).getName(), action, part, labor, paint);
             GeminiAssessmentResult.Component merged = new GeminiAssessmentResult.Component();
             merged.setName(cs.get(0).getName());
@@ -379,11 +392,14 @@ public class GeminiService {
         return out;
     }
 
-    private static long lowerMedian(List<Long> values) {
+    /** Trung vi (so chan thi lay trung binh 2 so giua, lam tron) — lam muot gia giua cac lan chay. */
+    private static long median(List<Long> values) {
         if (values.isEmpty()) return 0;
         List<Long> sorted = new ArrayList<>(values);
         sorted.sort(Long::compareTo);
-        return sorted.get((sorted.size() - 1) / 2);
+        int mid = sorted.size() / 2;
+        if (sorted.size() % 2 == 1) return sorted.get(mid);
+        return Math.round((sorted.get(mid - 1) + sorted.get(mid)) / 2.0);
     }
 
     /** Chi so nac gan nhat (0=min, 1=giua, 2=max) cua gia theo o (bo phan x muc do); khong co o -> -1. */
@@ -426,7 +442,7 @@ public class GeminiService {
     }
 
     /**
-     * 1 lan goi Gemini tham dinh duy nhat (phuc vu luong kiem chung 3 lan o assess()).
+     * 1 lan goi Gemini tham dinh duy nhat (phuc vu luong kiem chung nhieu lan o assess()).
      *
      * @param vehicle      ho so xe goc (de doi chieu mau/loai xe)
      * @param references   anh mau du tru (da resize + Base64)

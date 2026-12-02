@@ -183,7 +183,7 @@ không trộn với nội dung đã xác minh.
   Nguồn: code: `ClaimAssessmentService.java` (lưu ảnh chỉ xảy ra sau khi
   `identity.isPassed()`).
 
-### Bước 6 — Gọi Gemini đánh giá (3 lần kiểm chứng, nhiệt độ 0, chạy nền)
+### Bước 6 — Gọi Gemini đánh giá (5 lần kiểm chứng, nhiệt độ 0, chạy nền)
 
 - **Chạy nền (30/11/2026):** sau khi xác minh danh tính + kiểm tra ảnh xong,
   backend lưu hồ sơ ở trạng thái `PROCESSING` và trả về NGAY; Gemini chạy ở
@@ -242,7 +242,7 @@ không trộn với nội dung đã xác minh.
   phí sửa >50% giá thay → thay theo PVI Điều 15.1.6; thanh gia cường cong →
   thay), định giá 3 khoản phụ tùng + công + sơn; thay panel sơn trong+ngoài
   ×2; màu khó cộng sơn lan 50% (chuẩn Mitchell). Backend bỏ phiếu chi tiết qua
-  3 lần chạy + chốt nấc từng khoản; tổng vết = tổng chi tiết. Thiệt hại gián
+  5 lần chạy + chốt nấc từng khoản; tổng vết = tổng chi tiết. Thiệt hại gián
   tiếp (mất zin, hư ẩn, nằm xưởng) tách dòng tham khảo — bảo hiểm VN loại trừ
   (PVI Điều 13.2). Chi tiết chưa có giá công khai (cảm biến túi khí hông, dây
   điện, công tắc, tôn nóc thay mới...) để 0đ + cờ "cần báo giá hãng".
@@ -268,15 +268,18 @@ không trộn với nội dung đã xác minh.
   lốp / đồng sơn); nút "Mở trong Google Maps" mở tab mới. Bản đồ nhúng chỉ
   hiện khi mở app qua http://localhost:8080.
   Nguồn: code: `index.html` (`#panel-garage`, `locateMe`, `loadNearestGarages`).
-- Gửi 3 lần giống hệt nhau (cùng bộ ảnh + prompt, nhiệt độ 0): ảnh mẫu có nhãn
-  + ảnh gốc của xe + ảnh khách gửi + system prompt. Ép trả về
+- Gửi 5 lần giống hệt nhau (cùng bộ ảnh + prompt, nhiệt độ 0, chạy song song):
+  ảnh mẫu có nhãn + ảnh gốc của xe + ảnh khách gửi + system prompt. Ép trả về
   `application/json` theo `responseSchema` (không có markdown). Hợp nhất bằng
   bỏ phiếu theo từng vết (`mergeConsensus`): gộp vết theo bộ phận chuẩn + bên
   (`PriceTableService.groupKey` — "Cửa sau trái" và "Cánh cửa bên trái" về chung
-  1 nhóm); vết đủ 2/3 lần thì mức độ + nấc giá (min/giữa/max) lấy theo đa số,
-  chốt lại bằng `snapToAnchor`; vết chỉ thiểu số lần thấy thì GIỮ LẠI ở nấc min
-  + gắn cờ để giám định viên xác nhận (không loại vết nào khỏi tổng). Chỉ 1/3 lần
-  OK thì chuyển giám định viên.
+  1 nhóm); vết đủ 3/5 lần thì mức độ lấy trung vị và GIÁ VẾT LẤY TRUNG VỊ của
+  các lần chạy (có chi tiết thì tổng chi tiết từng lần, không thì giá AI ước
+  tính) rồi chốt về nấc giá gần nhất (min/giữa/max) — giảm chênh lệch tổng tiền
+  giữa các lần thẩm định (đổi 02/12/2026: trước là 3 lần + bỏ phiếu nấc giá);
+  vết chỉ thiểu số lần thấy thì GIỮ LẠI ở nấc min + gắn cờ để giám định viên
+  xác nhận (không loại vết nào khỏi tổng). Số lần OK không đủ đa số thì chuyển
+  giám định viên.
   Ghi chú kiểm chứng hiện ở kết quả (`consensusNote`).
   Nguồn: code: `GeminiService.java` (`assess` + `mergeConsensus`);
   `PriceTableService.java` (`groupKey`, `canonicalPart`, `anchorsFor`).

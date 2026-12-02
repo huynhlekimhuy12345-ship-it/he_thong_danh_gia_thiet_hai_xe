@@ -51,7 +51,7 @@ public class ClaimAssessment {
     /** Mo ta them cua khach ve vu viec (khong bat buoc), gui kem cho Gemini + luu vao kho mau. */
     private String customerNote;
 
-    /** Ghi chu ve qua trinh kiem chung 3 lan (chi tra ve kem ket qua, KHONG luu xuong SQLite). */
+    /** Ghi chu ve qua trinh kiem chung nhieu lan (chi tra ve kem ket qua, KHONG luu xuong SQLite). */
     private String consensusNote;
 
     /** true neu giam dinh vien da chinh sua thu cong cac vet/gia sau khi AI ra bao cao. */
