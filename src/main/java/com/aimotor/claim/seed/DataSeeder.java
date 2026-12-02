@@ -105,16 +105,28 @@ public class DataSeeder implements CommandLineRunner {
             fileName = fileName.substring(fileName.lastIndexOf('/') + 1);
             var r = byFileName.get(fileName);
             if (r == null) continue;
-            if (newDesc.equals(r.getDescription())) continue;
-            boolean untouched = false;
-            for (var old : node.path("oldDescriptions")) {
-                if (old.asText("").equals(r.getDescription())) {
-                    untouched = true;
-                    break;
+            boolean changed = false;
+            // Mo ta: chi doi khi khop nguyen van ban cu (chua sua tay).
+            if (!newDesc.equals(r.getDescription())) {
+                boolean untouched = false;
+                for (var old : node.path("oldDescriptions")) {
+                    if (old.asText("").equals(r.getDescription())) {
+                        untouched = true;
+                        break;
+                    }
+                }
+                if (untouched) {
+                    r.setDescription(newDesc);
+                    changed = true;
                 }
             }
-            if (!untouched) continue;
-            r.setDescription(newDesc);
+            // Dau ~ / > truoc gia uoc tinh: dat theo file nhan (khong sua tay qua UI).
+            String qualifier = node.path("priceQualifier").asText("");
+            if (!qualifier.isEmpty() && !qualifier.equals(r.getPriceQualifier())) {
+                r.setPriceQualifier(qualifier);
+                changed = true;
+            }
+            if (!changed) continue;
             repository.save(r);
             updated++;
         }

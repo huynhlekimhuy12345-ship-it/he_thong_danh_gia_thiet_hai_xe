@@ -152,10 +152,16 @@ public class DatabaseService {
                     + "severity_label TEXT, "
                     + "description TEXT, "
                     + "standard_price_vnd INTEGER NOT NULL DEFAULT 0, "
+                    + "price_qualifier TEXT NOT NULL DEFAULT '', "
                     + "image_path TEXT NOT NULL, "
                     + "needs_metadata INTEGER NOT NULL DEFAULT 0, "
                     + "image_hash TEXT, "
                     + "created_at TEXT NOT NULL)");
+            // Migration: dau ~ / > truoc gia uoc tinh (DB cu chua co cot nay).
+            try {
+                st.execute("ALTER TABLE reference_damages ADD COLUMN price_qualifier TEXT NOT NULL DEFAULT ''");
+            } catch (Exception ignored) {
+            }
             st.execute("CREATE TABLE IF NOT EXISTS app_config ("
                     + "id TEXT PRIMARY KEY, "
                     + "api_key TEXT, "

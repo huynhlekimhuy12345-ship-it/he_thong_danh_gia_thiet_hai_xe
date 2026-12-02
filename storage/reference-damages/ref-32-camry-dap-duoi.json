@@ -3,5 +3,6 @@
   "severityLevel": 3,
   "severityLabel": "Mức 3: Vỡ/Biến dạng nặng",
   "description": "Ảnh này cho thấy: góc sau bên trái: đuôi xe dập, cản sau đã tháo đặt dưới đất, nắp cốp cong đội lên, panel sau lộ ra. Case thực tế Garage Quang Đức — Toyota Camry 2.4G đời 2012 bị dập nát phần đuôi: nắp cốp và khoang cốp biến dạng, đèn hậu hai bên vỡ, cản sau tháo rời móp rách. Chi phí gara công bố ~hơn 20.000.000đ, sửa 5 ngày — là ước tính của gara cho đúng chiếc xe này, chưa có hóa đơn thanh toán. Nguồn: quangducauto.com/sua-vet-mop-cop-xe-toyota-camry-2-4g-vo-den-hau-hai-ben",
-  "standardPriceVnd": 20000000
+  "standardPriceVnd": 20000000,
+  "priceQualifier": ">"
 }

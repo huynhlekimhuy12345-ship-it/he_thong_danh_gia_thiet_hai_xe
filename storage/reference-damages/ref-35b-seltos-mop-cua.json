@@ -3,5 +3,6 @@
   "severityLevel": 2,
   "severityLabel": "Mức 2: Móp vừa",
   "description": "Ảnh này cho thấy: cận cảnh cửa trước: móp lõm kèm vệt trầy sơn trắng. Case thực tế Garage Quang Đức — Kia Seltos 2021 bị móp hai cửa bên lái, trầy sơn sâu lộ lót, ốp hốc bánh và lazang sau hư. Chi phí gara công bố ~10.000.000đ, sửa 5 ngày — là ước tính của gara cho đúng chiếc xe này, chưa có hóa đơn thanh toán. Nguồn: quangducauto.com/sua-vet-mop-cua-xe-kia-seltos-2021-tai-nan",
-  "standardPriceVnd": 10000000
+  "standardPriceVnd": 10000000,
+  "priceQualifier": "~"
 }

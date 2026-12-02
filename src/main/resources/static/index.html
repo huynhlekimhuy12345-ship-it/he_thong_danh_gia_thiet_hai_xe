@@ -1254,6 +1254,24 @@ function closeConditionHistory(){ $('#conditionModal').style.display = 'none'; }
 async function loadRefs(){
   try{
     const list = await api('/api/references');
+    let compMap = {};
+    try{
+      const comps = await api('/api/references/components');
+      (comps||[]).forEach(c=>{ compMap[c.fileName] = c; });
+    }catch(e){ /* khong co bang chi tiet thi bo qua, the van hien nhu cu */ }
+    const compHtml = r=>{
+      const fn = (r.imagePath||'').replace(/\\/g,'/').split('/').pop();
+      const c = compMap[fn];
+      if(!c) return '';
+      if(!c.components || !c.components.length){
+        return c.note ? '<div style="font-size:12px;margin:6px 0;color:var(--muted)">'+c.note+'</div>' : '';
+      }
+      const rows = c.components.map(x=>'<li>'+x.name+(x.detail?' ('+x.detail+')':'')+' — '+(x.action==='THAY'?'thay mới':'sửa (gò + sơn)')+': <b>'+fmt(x.minVnd)+' – '+fmt(x.maxVnd)+'</b></li>').join('');
+      return '<div style="font-size:12px;margin:6px 0"><b>Chi tiết hư hại trong ảnh này (ước tính theo bảng giá chi tiết):</b>'
+        + '<ul style="margin:4px 0 4px 16px;padding:0">'+rows+'</ul>'
+        + '<div>Tổng phần hư nhìn thấy: <b>'+fmt(c.totalMinVnd)+' – '+fmt(c.totalMaxVnd)+'</b></div>'
+        + '<div style="color:var(--muted)">Ước tính tham khảo mức độ hư hại — không phải tiền thật của vụ (tiền thật ghi ở mô tả trên).</div></div>';
+    };
     const box = $('#refGrid');
     if(!list.length){ box.innerHTML = '<span class="muted">Kho mẫu đang trống.</span>'; return; }
     box.innerHTML = list.map(r=>'<div class="refcard"><img src="/api/references/'+r.id+'/image" alt="'+r.partName+'">'
@@ -1261,7 +1279,8 @@ async function loadRefs(){
       + '<span class="pill '+(r.severityLevel===1?'ok':r.severityLevel===2?'warn':'bad')+'">Mức '+r.severityLevel+'</span>'
       + (r.needsMetadata?'<span class="pill warn" style="margin-left:5px">Cần bổ sung</span>':'')
       + '<p>'+(r.description||'')+'</p>'
-      + '<div class="row"><span class="money">'+(r.needsMetadata?'Chưa có giá':fmt(r.standardPriceVnd))+'</span>'
+      + compHtml(r)
+      + '<div class="row"><span class="money">'+(r.needsMetadata?'Chưa có giá':((r.priceQualifier||'')+fmt(r.standardPriceVnd)+(r.priceQualifier?' (ước tính)':'')))+'</span>'
       + '<span><button class="btn ghost" style="padding:7px 12px;font-size:12px;margin-right:6px" onclick="editRef(\''+r.id+'\')">✏️ Sửa</button>'
       + '<button class="btn danger" style="padding:7px 12px;font-size:12px" onclick="deleteRef(\''+r.id+'\')">Xóa</button></span></div></div></div>').join('');
   }catch(e){ $('#refGrid').innerHTML = '<span class="muted">Không tải được kho mẫu: '+e.message+'</span>'; }

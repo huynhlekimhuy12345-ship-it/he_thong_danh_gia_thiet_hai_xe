@@ -233,6 +233,7 @@ public class ReferenceLibraryService {
                 String severityLabel = "Mức 2: Móp vừa";
                 String description = "Ảnh tự quét từ folder — cần bổ sung bộ phận, mức độ và giá chuẩn trước khi dùng để thẩm định.";
                 long price = 0;
+                String priceQualifier = "";
                 boolean complete = false;
                 Path sidecar = file.resolveSibling(
                         file.getFileName().toString().replaceFirst("\\.[^.]+$", "") + ".json");
@@ -252,6 +253,7 @@ public class ReferenceLibraryService {
                             }
                             description = meta.path("description").asText("");
                             price = pr;
+                            priceQualifier = meta.path("priceQualifier").asText("");
                             complete = true;
                         }
                     } catch (Exception e) {
@@ -262,6 +264,7 @@ public class ReferenceLibraryService {
                         nextReferenceId(), partName, severityLevel, severityLabel,
                         description, price, normalized);
                 ref.setNeedsMetadata(!complete);
+                ref.setPriceQualifier(priceQualifier);
                 ref.setImageHash(hash);
                 imported.add(repository.save(ref));
                 knownPaths.add(normalized);

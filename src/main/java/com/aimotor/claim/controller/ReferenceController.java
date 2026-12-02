@@ -35,6 +35,21 @@ public class ReferenceController {
         return service.listAll();
     }
 
+    /**
+     * Bang chi tiet hu hai tung anh mau (reference-components.json):
+     * chi tiet nhin thay trong tung anh + khoang gia uoc tinh theo bang gia
+     * chi tiet. Chi de hien thi tham khao tren the kho mau.
+     */
+    @GetMapping(value = "/components", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<String> components() throws Exception {
+        var resource = new org.springframework.core.io.ClassPathResource("reference-components.json");
+        if (!resource.exists()) {
+            return ResponseEntity.ok("[]");
+        }
+        return ResponseEntity.ok(new String(resource.getInputStream().readAllBytes(),
+                java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     /** Xem truc tiep anh mau (de frontend hien thi). */
     @GetMapping("/{id}/image")
     public ResponseEntity<Resource> image(@PathVariable String id) throws Exception {

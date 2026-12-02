@@ -3,5 +3,6 @@
   "severityLevel": 3,
   "severityLabel": "Mức 3: Vỡ/Biến dạng nặng",
   "description": "Ảnh này cho thấy: nhìn thẳng đầu xe: ốp dưới cản trước rách bung treo xuống, vùng lưới tản nhiệt hư. Case thực tế Garage Quang Đức — Beijing X7 bị va chạm phần đầu: cản trước rách treo lủng lẳng, cụm đèn chiếu sáng vỡ, radar calang và lốp trước hư. Chi phí gara công bố ~28.000.000đ, sửa 6 ngày — là ước tính của gara cho đúng chiếc xe này, chưa có hóa đơn thanh toán. Nguồn: quangducauto.com/sua-chua-xe-beijing-x7-bi-tai-nan-va-cham-phan-dau-vo-den-chieu-sang",
-  "standardPriceVnd": 28000000
+  "standardPriceVnd": 28000000,
+  "priceQualifier": "~"
 }

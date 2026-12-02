@@ -27,6 +27,13 @@ public class ReferenceDamage {
     /** Don gia boi thuong chuan (VND) */
     private long standardPriceVnd;
 
+    /**
+     * Dau truoc gia khi hien thi: "" = so chinh xac (hoa don/bao gia in),
+     * "~" = uoc tinh cua gara, ">" = hon muc nay (nguon ghi "~hon ...").
+     * Chi de hien thi, khong anh huong dinh gia.
+     */
+    private String priceQualifier = "";
+
     /** Duong dan file anh mau, VD: storage/reference-damages/ref-01-bumper-scratch.jpg */
     private String imagePath;
 
@@ -71,6 +78,8 @@ public class ReferenceDamage {
     public void setDescription(String description) { this.description = description; }
     public long getStandardPriceVnd() { return standardPriceVnd; }
     public void setStandardPriceVnd(long standardPriceVnd) { this.standardPriceVnd = standardPriceVnd; }
+    public String getPriceQualifier() { return priceQualifier; }
+    public void setPriceQualifier(String priceQualifier) { this.priceQualifier = priceQualifier == null ? "" : priceQualifier; }
     public String getImagePath() { return imagePath; }
     public void setImagePath(String imagePath) { this.imagePath = imagePath; }
     public boolean isNeedsMetadata() { return needsMetadata; }

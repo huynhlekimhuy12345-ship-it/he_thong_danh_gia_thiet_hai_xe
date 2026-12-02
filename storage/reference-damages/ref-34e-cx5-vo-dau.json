@@ -3,5 +3,6 @@
   "severityLevel": 3,
   "severityLabel": "Mức 3: Vỡ/Biến dạng nặng",
   "description": "Ảnh này cho thấy: toàn cảnh góc trước bên trái: đèn pha trái vỡ, tai xe rách, cản nứt. Case thực tế Garage Quang Đức — Mazda CX5 2018 màu trắng bị vỡ nặng góc đầu bên lái: đèn pha vỡ nát, tai xe dập, nắp capo cong vênh, cản trước nứt vỡ. Chi phí gara công bố ~20.000.000đ, sửa 5 ngày — là ước tính của gara cho đúng chiếc xe này, chưa có hóa đơn thanh toán. Nguồn: quangducauto.com/phuc-hoi-xe-tai-nan-mazda-cx5-2018-mau-trang-vo-den-bien-dang-capo-tai-xe-son-chuan-phu-tung-chuan",
-  "standardPriceVnd": 20000000
+  "standardPriceVnd": 20000000,
+  "priceQualifier": "~"
 }

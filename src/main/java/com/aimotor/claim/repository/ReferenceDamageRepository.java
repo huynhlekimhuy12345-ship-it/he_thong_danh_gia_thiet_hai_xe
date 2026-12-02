@@ -84,19 +84,19 @@ public class ReferenceDamageRepository {
         try (var conn = db.newConnection()) {
             try (PreparedStatement ps = conn.prepareStatement(
                     "UPDATE reference_damages SET reference_id = ?, part_name = ?, severity_level = ?,"
-                    + " severity_label = ?, description = ?, standard_price_vnd = ?, image_path = ?,"
+                    + " severity_label = ?, description = ?, standard_price_vnd = ?, price_qualifier = ?, image_path = ?,"
                     + " needs_metadata = ?, image_hash = ?, created_at = ? WHERE id = ?")) {
                 bind(ps, r);
-                ps.setString(11, r.getId());
+                ps.setString(12, r.getId());
                 if (ps.executeUpdate() > 0) return r;
             }
             try (PreparedStatement ps = conn.prepareStatement(
                     "INSERT INTO reference_damages (reference_id, part_name, severity_level,"
-                    + " severity_label, description, standard_price_vnd, image_path,"
+                    + " severity_label, description, standard_price_vnd, price_qualifier, image_path,"
                     + " needs_metadata, image_hash, created_at, id)"
-                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 bind(ps, r);
-                ps.setString(11, r.getId());
+                ps.setString(12, r.getId());
                 ps.executeUpdate();
             }
             return r;
@@ -124,10 +124,11 @@ public class ReferenceDamageRepository {
         ps.setString(4, r.getSeverityLabel());
         ps.setString(5, r.getDescription());
         ps.setLong(6, r.getStandardPriceVnd());
-        ps.setString(7, r.getImagePath());
-        ps.setInt(8, r.isNeedsMetadata() ? 1 : 0);
-        ps.setString(9, r.getImageHash());
-        ps.setString(10, r.getCreatedAt() == null ? Instant.now().toString() : r.getCreatedAt().toString());
+        ps.setString(7, r.getPriceQualifier() == null ? "" : r.getPriceQualifier());
+        ps.setString(8, r.getImagePath());
+        ps.setInt(9, r.isNeedsMetadata() ? 1 : 0);
+        ps.setString(10, r.getImageHash());
+        ps.setString(11, r.getCreatedAt() == null ? Instant.now().toString() : r.getCreatedAt().toString());
     }
 
     private ReferenceDamage mapRow(ResultSet rs) throws Exception {
@@ -139,6 +140,13 @@ public class ReferenceDamageRepository {
         r.setSeverityLabel(rs.getString("severity_label"));
         r.setDescription(rs.getString("description"));
         r.setStandardPriceVnd(rs.getLong("standard_price_vnd"));
+        try {
+            String q = rs.getString("price_qualifier");
+            r.setPriceQualifier(q == null ? "" : q);
+        } catch (Exception ignored) {
+            // DB cu chua co cot price_qualifier (migration chay sau) -> de trong.
+            r.setPriceQualifier("");
+        }
         r.setImagePath(rs.getString("image_path"));
         r.setNeedsMetadata(rs.getInt("needs_metadata") == 1);
         r.setImageHash(rs.getString("image_hash"));

@@ -1,0 +1,2300 @@
+[
+ {
+  "id": "REF_01",
+  "fileName": "ref-01-bumper-scratch.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_02",
+  "fileName": "ref-02-door-dent.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau bên phụ",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1000000,
+  "totalMaxVnd": 1700000,
+  "note": ""
+ },
+ {
+  "id": "REF_03",
+  "fileName": "ref-03-headlight-broken.jpg",
+  "components": [
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn pha trái",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   }
+  ],
+  "totalMinVnd": 1560000,
+  "totalMaxVnd": 6200000,
+  "note": ""
+ },
+ {
+  "id": "REF_04",
+  "fileName": "ref-04-hood-crushed.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 5300000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn pha phải",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   }
+  ],
+  "totalMinVnd": 8710000,
+  "totalMaxVnd": 22850000,
+  "note": ""
+ },
+ {
+  "id": "REF_05",
+  "fileName": "ref-05-seltos-thuy-kich.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Hư động cơ do thủy kích — không nhìn thấy qua ảnh bên ngoài."
+ },
+ {
+  "id": "REF_05b",
+  "fileName": "ref-05b-seltos-thuy-kich.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Hư động cơ do thủy kích — không nhìn thấy qua ảnh bên ngoài."
+ },
+ {
+  "id": "REF_05c",
+  "fileName": "ref-05c-seltos-thuy-kich.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Hư động cơ do thủy kích — không nhìn thấy qua ảnh bên ngoài."
+ },
+ {
+  "id": "REF_06",
+  "fileName": "ref-06-carnival-duoi-xe.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản sau phải",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 1700000,
+  "totalMaxVnd": 3700000,
+  "note": ""
+ },
+ {
+  "id": "REF_06b",
+  "fileName": "ref-06b-carnival-duoi-xe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "ốp dưới cản sau rách nát",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   }
+  ],
+  "totalMinVnd": 3000000,
+  "totalMaxVnd": 7200000,
+  "note": ""
+ },
+ {
+  "id": "REF_06c",
+  "fileName": "ref-06c-carnival-duoi-xe.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "hông sau phải",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   }
+  ],
+  "totalMinVnd": 3750000,
+  "totalMaxVnd": 9600000,
+  "note": ""
+ },
+ {
+  "id": "REF_07",
+  "fileName": "ref-07-hrv-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 2000000,
+  "totalMaxVnd": 3400000,
+  "note": ""
+ },
+ {
+  "id": "REF_07b",
+  "fileName": "ref-07b-hrv-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản trước trái",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_07c",
+  "fileName": "ref-07c-hrv-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 3150000,
+  "totalMaxVnd": 6200000,
+  "note": ""
+ },
+ {
+  "id": "REF_08",
+  "fileName": "ref-08-xpander-den-pha.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "nhựa nứt",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 2450000,
+  "totalMaxVnd": 6300000,
+  "note": ""
+ },
+ {
+  "id": "REF_08b",
+  "fileName": "ref-08b-xpander-den-pha.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "mép capo",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "vỏ đèn nứt",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 4710000,
+  "totalMaxVnd": 13300000,
+  "note": ""
+ },
+ {
+  "id": "REF_08c",
+  "fileName": "ref-08c-xpander-den-pha.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "nhựa rách toác",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 1850000,
+  "totalMaxVnd": 4800000,
+  "note": ""
+ },
+ {
+  "id": "REF_09",
+  "fileName": "ref-09-fortuner-toan-than.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Gương chiếu hậu",
+    "name": "Nguyên cụm gương",
+    "action": "THAY",
+    "detail": "gương trái gãy",
+    "minVnd": 560000,
+    "maxVnd": 4150000
+   }
+  ],
+  "totalMinVnd": 2160000,
+  "totalMaxVnd": 7350000,
+  "note": ""
+ },
+ {
+  "id": "REF_09b",
+  "fileName": "ref-09b-fortuner-toan-than.jpg",
+  "components": [
+   {
+    "part": "Gương chiếu hậu",
+    "name": "Nguyên cụm gương",
+    "action": "THAY",
+    "detail": "gương trái gãy",
+    "minVnd": 560000,
+    "maxVnd": 4150000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 1160000,
+  "totalMaxVnd": 5650000,
+  "note": ""
+ },
+ {
+  "id": "REF_09c",
+  "fileName": "ref-09c-fortuner-toan-than.jpg",
+  "components": [
+   {
+    "part": "Gương chiếu hậu",
+    "name": "Nguyên cụm gương",
+    "action": "THAY",
+    "detail": "gương trái gãy",
+    "minVnd": 560000,
+    "maxVnd": 4150000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 2160000,
+  "totalMaxVnd": 7350000,
+  "note": ""
+ },
+ {
+  "id": "REF_10",
+  "fileName": "ref-10-camry-cua-xe.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa trước trái rách tôn",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa sau trái rách tôn",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   }
+  ],
+  "totalMinVnd": 10100000,
+  "totalMaxVnd": 23700000,
+  "note": ""
+ },
+ {
+  "id": "REF_10b",
+  "fileName": "ref-10b-camry-cua-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "trầy nhẹ gần vòm bánh",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 600000,
+  "totalMaxVnd": 1500000,
+  "note": ""
+ },
+ {
+  "id": "REF_10c",
+  "fileName": "ref-10c-camry-cua-xe.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa trước trái",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa sau trái",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   }
+  ],
+  "totalMinVnd": 10100000,
+  "totalMaxVnd": 23700000,
+  "note": ""
+ },
+ {
+  "id": "REF_11",
+  "fileName": "ref-11-crv-can-sau.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản sau phải",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_11b",
+  "fileName": "ref-11b-crv-can-sau.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản sau",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_11c",
+  "fileName": "ref-11c-crv-can-sau.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "nhựa nứt lộ nhựa đen",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 1850000,
+  "totalMaxVnd": 4800000,
+  "note": ""
+ },
+ {
+  "id": "REF_12",
+  "fileName": "ref-12-vf5-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "mép capo",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   }
+  ],
+  "totalMinVnd": 1900000,
+  "totalMaxVnd": 3800000,
+  "note": ""
+ },
+ {
+  "id": "REF_12b",
+  "fileName": "ref-12b-vf5-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai quanh đèn trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 600000,
+  "totalMaxVnd": 1500000,
+  "note": ""
+ },
+ {
+  "id": "REF_12c",
+  "fileName": "ref-12c-vf5-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 600000,
+  "totalMaxVnd": 1500000,
+  "note": ""
+ },
+ {
+  "id": "REF_13",
+  "fileName": "ref-13-vf9-dau-than.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "góc trái dập nứt",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái dập nứt",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   }
+  ],
+  "totalMinVnd": 4350000,
+  "totalMaxVnd": 10150000,
+  "note": ""
+ },
+ {
+  "id": "REF_13b",
+  "fileName": "ref-13b-vf9-dau-than.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "góc trái",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   }
+  ],
+  "totalMinVnd": 4350000,
+  "totalMaxVnd": 10150000,
+  "note": ""
+ },
+ {
+  "id": "REF_13c",
+  "fileName": "ref-13c-vf9-dau-than.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "góc trái",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   }
+  ],
+  "totalMinVnd": 4350000,
+  "totalMaxVnd": 10150000,
+  "note": ""
+ },
+ {
+  "id": "REF_14",
+  "fileName": "ref-14-innova-capo.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   }
+  ],
+  "totalMinVnd": 1300000,
+  "totalMaxVnd": 2300000,
+  "note": ""
+ },
+ {
+  "id": "REF_14b",
+  "fileName": "ref-14b-innova-capo.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   }
+  ],
+  "totalMinVnd": 1300000,
+  "totalMaxVnd": 2300000,
+  "note": ""
+ },
+ {
+  "id": "REF_14c",
+  "fileName": "ref-14c-innova-capo.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   }
+  ],
+  "totalMinVnd": 1300000,
+  "totalMaxVnd": 2300000,
+  "note": ""
+ },
+ {
+  "id": "REF_15",
+  "fileName": "ref-15-mazda2-tray-nhe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc trái",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "mép tai",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 1150000,
+  "totalMaxVnd": 2800000,
+  "note": ""
+ },
+ {
+  "id": "REF_15b",
+  "fileName": "ref-15b-mazda2-tray-nhe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc trái",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_15c",
+  "fileName": "ref-15c-mazda2-tray-nhe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc trái",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "mép tai",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 1150000,
+  "totalMaxVnd": 2800000,
+  "note": ""
+ },
+ {
+  "id": "REF_16",
+  "fileName": "ref-16-vf3.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_16b",
+  "fileName": "ref-16b-vf3.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_16c",
+  "fileName": "ref-16c-vf3.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 550000,
+  "totalMaxVnd": 1300000,
+  "note": ""
+ },
+ {
+  "id": "REF_17",
+  "fileName": "ref-17-cerato-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau phải",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "hông sau phải",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   }
+  ],
+  "totalMinVnd": 3050000,
+  "totalMaxVnd": 7600000,
+  "note": ""
+ },
+ {
+  "id": "REF_17b",
+  "fileName": "ref-17b-cerato-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "hông sau phải",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản sau phải",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 2600000,
+  "totalMaxVnd": 7200000,
+  "note": ""
+ },
+ {
+  "id": "REF_17c",
+  "fileName": "ref-17c-cerato-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau phải",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "hông sau phải",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   }
+  ],
+  "totalMinVnd": 3050000,
+  "totalMaxVnd": 7600000,
+  "note": ""
+ },
+ {
+  "id": "REF_18",
+  "fileName": "ref-18-everest-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   }
+  ],
+  "totalMinVnd": 4350000,
+  "totalMaxVnd": 10150000,
+  "note": ""
+ },
+ {
+  "id": "REF_18b",
+  "fileName": "ref-18b-everest-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "THAY",
+    "detail": "capo gập",
+    "minVnd": 5300000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn trái vỡ",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 8710000,
+  "totalMaxVnd": 22850000,
+  "note": ""
+ },
+ {
+  "id": "REF_18c",
+  "fileName": "ref-18c-everest-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "THAY",
+    "detail": "capo gập",
+    "minVnd": 5300000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn trái",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   }
+  ],
+  "totalMinVnd": 11210000,
+  "totalMaxVnd": 28200000,
+  "note": ""
+ },
+ {
+  "id": "REF_19",
+  "fileName": "ref-19-merc-glc200-tray-xuoc.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "xước sơn hông sau trái",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   }
+  ],
+  "totalMinVnd": 2050000,
+  "totalMaxVnd": 5900000,
+  "note": ""
+ },
+ {
+  "id": "REF_20",
+  "fileName": "ref-20-vf3-dau-xe-den-pha.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "mép vỏ đèn nứt",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản lệch",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 2710000,
+  "totalMaxVnd": 9000000,
+  "note": ""
+ },
+ {
+  "id": "REF_21",
+  "fileName": "ref-21-porsche-panamera-cua.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "góc dưới cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1000000,
+  "totalMaxVnd": 1700000,
+  "note": ""
+ },
+ {
+  "id": "REF_22",
+  "fileName": "ref-22-audi-a8-dau-xe.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Ảnh hiện trường — hư hại đầu xe bị che khuất sau hông xe buýt, không tách chi tiết qua ảnh này."
+ },
+ {
+  "id": "REF_23",
+  "fileName": "ref-23-vf3-vang-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Ốp cua lốp",
+    "action": "THAY",
+    "detail": "ốp vè bánh trước phải bung mất",
+    "minVnd": 450000,
+    "maxVnd": 3600000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Lót hốc bánh nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 490000,
+    "maxVnd": 1960000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản lệch",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 1490000,
+  "totalMaxVnd": 6860000,
+  "note": ""
+ },
+ {
+  "id": "REF_23b",
+  "fileName": "ref-23b-vf3-vang-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Ốp cua lốp",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 450000,
+    "maxVnd": 3600000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "cản tách hở",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn pha phải vỡ",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   }
+  ],
+  "totalMinVnd": 2560000,
+  "totalMaxVnd": 11100000,
+  "note": ""
+ },
+ {
+  "id": "REF_23c",
+  "fileName": "ref-23c-vf3-vang-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "mép cửa phải",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Ốp cua lốp",
+    "action": "THAY",
+    "detail": "ốp vè sau rách",
+    "minVnd": 450000,
+    "maxVnd": 3600000
+   }
+  ],
+  "totalMinVnd": 1450000,
+  "totalMaxVnd": 5300000,
+  "note": ""
+ },
+ {
+  "id": "REF_24",
+  "fileName": "ref-24-rav4-tran-xe.jpg",
+  "components": [
+   {
+    "part": "Trần xe / Nóc xe",
+    "name": "Tôn nóc",
+    "action": "THAY",
+    "detail": "trần sập phía trước",
+    "minVnd": 4000000,
+    "maxVnd": 11250000
+   },
+   {
+    "part": "Kính chắn gió",
+    "name": "Kính chắn gió thay mới",
+    "action": "THAY",
+    "detail": "kính vỡ sập",
+    "minVnd": 3300000,
+    "maxVnd": 10500000
+   },
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   },
+   {
+    "part": "Khung sườn / Kết cấu",
+    "name": "Thanh dọc / cột (kéo nắn giàn)",
+    "action": "SUA",
+    "detail": "cột A cong",
+    "minVnd": 3000000,
+    "maxVnd": 15000000
+   }
+  ],
+  "totalMinVnd": 11600000,
+  "totalMaxVnd": 39050000,
+  "note": ""
+ },
+ {
+  "id": "REF_25",
+  "fileName": "ref-25-quoris-dau-xe.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Tổn thất toàn bộ — không tách giá từng chi tiết qua ảnh này."
+ },
+ {
+  "id": "REF_26",
+  "fileName": "ref-26-vf5-lu-cuon.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Tổn thất toàn bộ (lũ cuốn) — không tách giá từng chi tiết qua ảnh này."
+ },
+ {
+  "id": "REF_27",
+  "fileName": "ref-27-brio-hong-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Gương chiếu hậu",
+    "name": "Nguyên cụm gương",
+    "action": "THAY",
+    "detail": "gương trái vỡ",
+    "minVnd": 560000,
+    "maxVnd": 4150000
+   }
+  ],
+  "totalMinVnd": 2160000,
+  "totalMaxVnd": 7350000,
+  "note": ""
+ },
+ {
+  "id": "REF_27b",
+  "fileName": "ref-27b-brio-hong-xe.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "hông sau trái",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   }
+  ],
+  "totalMinVnd": 3050000,
+  "totalMaxVnd": 7600000,
+  "note": ""
+ },
+ {
+  "id": "REF_27c",
+  "fileName": "ref-27c-brio-hong-xe.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "mép vè rách thủng",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   }
+  ],
+  "totalMinVnd": 2875000,
+  "totalMaxVnd": 7250000,
+  "note": ""
+ },
+ {
+  "id": "REF_28",
+  "fileName": "ref-28-fortuner-nat-dau.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 5300000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Khung sườn / Kết cấu",
+    "name": "Khung đỡ két nước",
+    "action": "THAY",
+    "detail": "két nước cong",
+    "minVnd": 1400000,
+    "maxVnd": 4150000
+   },
+   {
+    "part": "Kính chắn gió",
+    "name": "Kính chắn gió thay mới",
+    "action": "THAY",
+    "detail": "kính nứt",
+    "minVnd": 3300000,
+    "maxVnd": 10500000
+   }
+  ],
+  "totalMinVnd": 13410000,
+  "totalMaxVnd": 37500000,
+  "note": ""
+ },
+ {
+  "id": "REF_28b",
+  "fileName": "ref-28b-fortuner-nat-dau.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Chụp xa lúc cẩu xe — đầu xe vỡ nát, xem chi tiết ở ảnh REF_28 cùng vụ."
+ },
+ {
+  "id": "REF_29",
+  "fileName": "ref-29-glc300-mop-cop.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Kính hậu (hatchback/SUV)",
+    "action": "THAY",
+    "detail": "kính hậu vỡ mất",
+    "minVnd": 1300000,
+    "maxVnd": 5300000
+   }
+  ],
+  "totalMinVnd": 2450000,
+  "totalMaxVnd": 7700000,
+  "note": ""
+ },
+ {
+  "id": "REF_29b",
+  "fileName": "ref-29b-glc300-mop-cop.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "vết móp gập",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   }
+  ],
+  "totalMinVnd": 1150000,
+  "totalMaxVnd": 2400000,
+  "note": ""
+ },
+ {
+  "id": "REF_29c",
+  "fileName": "ref-29c-glc300-mop-cop.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "mép trên cốp",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Kính hậu (hatchback/SUV)",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 5300000
+   }
+  ],
+  "totalMinVnd": 2450000,
+  "totalMaxVnd": 7700000,
+  "note": ""
+ },
+ {
+  "id": "REF_29d",
+  "fileName": "ref-29d-glc300-mop-cop.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Kính hậu (hatchback/SUV)",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 5300000
+   }
+  ],
+  "totalMinVnd": 2450000,
+  "totalMaxVnd": 7700000,
+  "note": ""
+ },
+ {
+  "id": "REF_29e",
+  "fileName": "ref-29e-glc300-mop-cop.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Kính hậu (hatchback/SUV)",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 5300000
+   }
+  ],
+  "totalMinVnd": 2450000,
+  "totalMaxVnd": 7700000,
+  "note": ""
+ },
+ {
+  "id": "REF_30",
+  "fileName": "ref-30-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "hông sau trái dập nát",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa sau trái",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "cản rách treo",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Đèn hậu",
+    "name": "Nguyên cụm đèn hậu",
+    "action": "THAY",
+    "detail": "đèn hậu trái",
+    "minVnd": 1200000,
+    "maxVnd": 4300000
+   }
+  ],
+  "totalMinVnd": 10975000,
+  "totalMaxVnd": 28200000,
+  "note": ""
+ },
+ {
+  "id": "REF_30b",
+  "fileName": "ref-30b-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "hông sau trái",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Kính hậu (hatchback/SUV)",
+    "action": "THAY",
+    "detail": "kính hậu mất",
+    "minVnd": 1300000,
+    "maxVnd": 5300000
+   },
+   {
+    "part": "Đèn hậu",
+    "name": "Nguyên cụm đèn hậu",
+    "action": "THAY",
+    "detail": "dải đèn hậu cong",
+    "minVnd": 1200000,
+    "maxVnd": 4300000
+   }
+  ],
+  "totalMinVnd": 5375000,
+  "totalMaxVnd": 16850000,
+  "note": ""
+ },
+ {
+  "id": "REF_30c",
+  "fileName": "ref-30c-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa sau trái",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "hông sau trái",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Kính hậu (hatchback/SUV)",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 1300000,
+    "maxVnd": 5300000
+   }
+  ],
+  "totalMinVnd": 9225000,
+  "totalMaxVnd": 24400000,
+  "note": ""
+ },
+ {
+  "id": "REF_30d",
+  "fileName": "ref-30d-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "THAY",
+    "detail": "cửa sau trái",
+    "minVnd": 5050000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "hông sau trái",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "cản sau",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 9775000,
+  "totalMaxVnd": 23900000,
+  "note": ""
+ },
+ {
+  "id": "REF_30e",
+  "fileName": "ref-30e-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Đèn hậu",
+    "name": "Nguyên cụm đèn hậu",
+    "action": "THAY",
+    "detail": "đèn hậu trái nứt lệch",
+    "minVnd": 1200000,
+    "maxVnd": 4300000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "tôn quanh đèn dập",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   }
+  ],
+  "totalMinVnd": 4075000,
+  "totalMaxVnd": 11550000,
+  "note": ""
+ },
+ {
+  "id": "REF_30f",
+  "fileName": "ref-30f-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "ốp dưới cản rách mất",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 1150000,
+    "maxVnd": 2400000
+   }
+  ],
+  "totalMinVnd": 3000000,
+  "totalMaxVnd": 7200000,
+  "note": ""
+ },
+ {
+  "id": "REF_30g",
+  "fileName": "ref-30g-tucson-nat-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "THAY",
+    "detail": "hông sau quanh nắp xăng dập nát",
+    "minVnd": 2875000,
+    "maxVnd": 7250000
+   }
+  ],
+  "totalMinVnd": 2875000,
+  "totalMaxVnd": 7250000,
+  "note": ""
+ },
+ {
+  "id": "REF_31",
+  "fileName": "ref-31-beijing-x7-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "ốp dưới cản rách bung",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 1850000,
+  "totalMaxVnd": 4800000,
+  "note": ""
+ },
+ {
+  "id": "REF_31b",
+  "fileName": "ref-31b-beijing-x7-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "ốp dưới cản tách rời",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 1850000,
+  "totalMaxVnd": 4800000,
+  "note": ""
+ },
+ {
+  "id": "REF_31c",
+  "fileName": "ref-31c-beijing-x7-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "mặt đèn trái nứt vỡ",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "trầy xước",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 2110000,
+  "totalMaxVnd": 7500000,
+  "note": ""
+ },
+ {
+  "id": "REF_31d",
+  "fileName": "ref-31d-beijing-x7-dau-xe.jpg",
+  "components": [
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "chi tiết cản đã tháo, nứt trầy",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 1850000,
+  "totalMaxVnd": 4800000,
+  "note": ""
+ },
+ {
+  "id": "REF_31e",
+  "fileName": "ref-31e-beijing-x7-dau-xe.jpg",
+  "components": [],
+  "totalMinVnd": 0,
+  "totalMaxVnd": 0,
+  "note": "Vùng radar trước/lưới tản nhiệt trầy xước — bảng giá chưa có chi tiết radar trước, cần báo giá hãng."
+ },
+ {
+  "id": "REF_32",
+  "fileName": "ref-32-camry-dap-duoi.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "THAY",
+    "detail": "cốp cong đội",
+    "minVnd": 4425000,
+    "maxVnd": 10100000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "cản đã tháo đặt dưới đất",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 4975000,
+  "totalMaxVnd": 11400000,
+  "note": ""
+ },
+ {
+  "id": "REF_32b",
+  "fileName": "ref-32b-camry-dap-duoi.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 4425000,
+    "maxVnd": 10100000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   },
+   {
+    "part": "Đèn hậu",
+    "name": "Nguyên cụm đèn hậu",
+    "action": "THAY",
+    "detail": "đèn hậu lệch",
+    "minVnd": 1200000,
+    "maxVnd": 4300000
+   }
+  ],
+  "totalMinVnd": 6175000,
+  "totalMaxVnd": 15700000,
+  "note": ""
+ },
+ {
+  "id": "REF_32c",
+  "fileName": "ref-32c-camry-dap-duoi.jpg",
+  "components": [
+   {
+    "part": "Đèn hậu",
+    "name": "Nguyên cụm đèn hậu",
+    "action": "THAY",
+    "detail": "đèn hậu trái nứt vỡ",
+    "minVnd": 1200000,
+    "maxVnd": 4300000
+   }
+  ],
+  "totalMinVnd": 1200000,
+  "totalMaxVnd": 4300000,
+  "note": ""
+ },
+ {
+  "id": "REF_32d",
+  "fileName": "ref-32d-camry-dap-duoi.jpg",
+  "components": [
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "THAY",
+    "detail": "",
+    "minVnd": 4425000,
+    "maxVnd": 10100000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 4975000,
+  "totalMaxVnd": 11400000,
+  "note": ""
+ },
+ {
+  "id": "REF_32e",
+  "fileName": "ref-32e-camry-dap-duoi.jpg",
+  "components": [
+   {
+    "part": "Đèn hậu",
+    "name": "Nguyên cụm đèn hậu",
+    "action": "THAY",
+    "detail": "đèn hậu phải nứt",
+    "minVnd": 1200000,
+    "maxVnd": 4300000
+   },
+   {
+    "part": "Nắp cốp / Đuôi xe",
+    "name": "Vỏ cốp",
+    "action": "THAY",
+    "detail": "mép cốp cong",
+    "minVnd": 4425000,
+    "maxVnd": 10100000
+   }
+  ],
+  "totalMinVnd": 5625000,
+  "totalMaxVnd": 14400000,
+  "note": ""
+ },
+ {
+  "id": "REF_33",
+  "fileName": "ref-33-mazda2-mop-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1600000,
+  "totalMaxVnd": 3200000,
+  "note": ""
+ },
+ {
+  "id": "REF_33b",
+  "fileName": "ref-33b-mazda2-mop-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1600000,
+  "totalMaxVnd": 3200000,
+  "note": ""
+ },
+ {
+  "id": "REF_33c",
+  "fileName": "ref-33c-mazda2-mop-hong.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước móp sâu gập tôn",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1000000,
+  "totalMaxVnd": 1700000,
+  "note": ""
+ },
+ {
+  "id": "REF_33d",
+  "fileName": "ref-33d-mazda2-mop-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai quanh đèn",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   }
+  ],
+  "totalMinVnd": 600000,
+  "totalMaxVnd": 1500000,
+  "note": ""
+ },
+ {
+  "id": "REF_33e",
+  "fileName": "ref-33e-mazda2-mop-hong.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "SUA",
+    "detail": "tai trái",
+    "minVnd": 600000,
+    "maxVnd": 1500000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "SUA",
+    "detail": "góc cản trước",
+    "minVnd": 550000,
+    "maxVnd": 1300000
+   }
+  ],
+  "totalMinVnd": 1150000,
+  "totalMaxVnd": 2800000,
+  "note": ""
+ },
+ {
+  "id": "REF_34",
+  "fileName": "ref-34-cx5-vo-dau.jpg",
+  "components": [
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn trái vỡ",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái rách",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "cản nứt",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "mép capo cong",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   }
+  ],
+  "totalMinVnd": 7210000,
+  "totalMaxVnd": 18650000,
+  "note": ""
+ },
+ {
+  "id": "REF_34b",
+  "fileName": "ref-34b-cx5-vo-dau.jpg",
+  "components": [
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn trái dập",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "cản tách nứt",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Lót hốc bánh nhựa",
+    "action": "THAY",
+    "detail": "lòng vè rách",
+    "minVnd": 490000,
+    "maxVnd": 1960000
+   }
+  ],
+  "totalMinVnd": 3900000,
+  "totalMaxVnd": 12960000,
+  "note": ""
+ },
+ {
+  "id": "REF_34c",
+  "fileName": "ref-34c-cx5-vo-dau.jpg",
+  "components": [
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "THAY",
+    "detail": "capo gập",
+    "minVnd": 5300000,
+    "maxVnd": 11850000
+   },
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn dập",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   }
+  ],
+  "totalMinVnd": 6860000,
+  "totalMaxVnd": 18050000,
+  "note": ""
+ },
+ {
+  "id": "REF_34d",
+  "fileName": "ref-34d-cx5-vo-dau.jpg",
+  "components": [
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn dập",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "cản nứt toác",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   }
+  ],
+  "totalMinVnd": 3410000,
+  "totalMaxVnd": 11000000,
+  "note": ""
+ },
+ {
+  "id": "REF_34e",
+  "fileName": "ref-34e-cx5-vo-dau.jpg",
+  "components": [
+   {
+    "part": "Đèn pha",
+    "name": "Nguyên cụm đèn pha",
+    "action": "THAY",
+    "detail": "đèn trái vỡ",
+    "minVnd": 1560000,
+    "maxVnd": 6200000
+   },
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai trước (bắt vít)",
+    "action": "THAY",
+    "detail": "tai trái rách",
+    "minVnd": 2500000,
+    "maxVnd": 5350000
+   },
+   {
+    "part": "Cản trước / Cản sau",
+    "name": "Vỏ cản nhựa",
+    "action": "THAY",
+    "detail": "cản nứt",
+    "minVnd": 1850000,
+    "maxVnd": 4800000
+   },
+   {
+    "part": "Nắp capo",
+    "name": "Tôn capo",
+    "action": "SUA",
+    "detail": "mép capo cong",
+    "minVnd": 1300000,
+    "maxVnd": 2300000
+   }
+  ],
+  "totalMinVnd": 7210000,
+  "totalMaxVnd": 18650000,
+  "note": ""
+ },
+ {
+  "id": "REF_35",
+  "fileName": "ref-35-seltos-mop-cua.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 2000000,
+  "totalMaxVnd": 3400000,
+  "note": ""
+ },
+ {
+  "id": "REF_35b",
+  "fileName": "ref-35b-seltos-mop-cua.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1000000,
+  "totalMaxVnd": 1700000,
+  "note": ""
+ },
+ {
+  "id": "REF_35c",
+  "fileName": "ref-35c-seltos-mop-cua.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 1000000,
+  "totalMaxVnd": 1700000,
+  "note": ""
+ },
+ {
+  "id": "REF_35d",
+  "fileName": "ref-35d-seltos-mop-cua.jpg",
+  "components": [
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa trước trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   },
+   {
+    "part": "Cánh cửa",
+    "name": "Tôn vỏ ngoài",
+    "action": "SUA",
+    "detail": "cửa sau trái",
+    "minVnd": 1000000,
+    "maxVnd": 1700000
+   }
+  ],
+  "totalMinVnd": 2000000,
+  "totalMaxVnd": 3400000,
+  "note": ""
+ },
+ {
+  "id": "REF_35e",
+  "fileName": "ref-35e-seltos-mop-cua.jpg",
+  "components": [
+   {
+    "part": "Tai xe / Vè (dè)",
+    "name": "Tai sau (hàn liền thân)",
+    "action": "SUA",
+    "detail": "hông sau trái trầy nhẹ",
+    "minVnd": 2050000,
+    "maxVnd": 5900000
+   }
+  ],
+  "totalMinVnd": 2050000,
+  "totalMaxVnd": 5900000,
+  "note": ""
+ }
+]

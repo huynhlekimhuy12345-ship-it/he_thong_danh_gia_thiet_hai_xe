@@ -3,5 +3,6 @@
   "severityLevel": 3,
   "severityLabel": "Mức 3: Vỡ/Biến dạng nặng",
   "description": "Ảnh này cho thấy: góc sau bên trái từ trên cao: cửa sau dập, hông sau dập, kính hậu mất. Case thực tế Garage Quang Đức — Hyundai Tucson 2021 bị tai nạn nát hông bên lái, rách cửa sau, cản sau và đèn hậu hư nặng, gầm sau hư hỏng. Chi phí gara công bố ~hơn 80.000.000đ, sửa 17 ngày — là ước tính của gara cho đúng chiếc xe này, chưa có hóa đơn thanh toán. Nguồn: quangducauto.com/phuc-hoi-sua-chua-hyundai-tucson-tai-nan-nat-hong-lai-rach-cua-sau",
-  "standardPriceVnd": 80000000
+  "standardPriceVnd": 80000000,
+  "priceQualifier": ">"
 }
