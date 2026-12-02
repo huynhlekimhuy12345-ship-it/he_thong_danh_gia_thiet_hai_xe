@@ -85,14 +85,26 @@ public class DataSeeder implements CommandLineRunner {
         if (!resource.exists()) return 0;
         var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
         var root = mapper.readTree(resource.getInputStream());
+        // Doi chieu theo TEN FILE anh, khong theo ma REF: anh nhap qua quet
+        // folder duoc danh ma noi tiep (REF_41, REF_42...) khac ma trong
+        // DataSeeder (REF_30...), nen doi chieu theo ma se khong tim thay.
+        java.util.Map<String, com.aimotor.claim.model.ReferenceDamage> byFileName = new java.util.HashMap<>();
+        for (var row : repository.findAll()) {
+            String p = row.getImagePath();
+            if (p == null || p.isBlank()) continue;
+            String name = p.replace("\\", "/");
+            name = name.substring(name.lastIndexOf('/') + 1);
+            byFileName.put(name, row);
+        }
         int updated = 0;
         for (var node : root) {
-            String id = node.path("id").asText("");
+            String imagePath = node.path("imagePath").asText("");
             String newDesc = node.path("newDescription").asText("");
-            if (id.isBlank() || newDesc.isBlank()) continue;
-            var found = repository.findByReferenceId(id);
-            if (found.isEmpty()) continue;
-            var r = found.get();
+            if (imagePath.isBlank() || newDesc.isBlank()) continue;
+            String fileName = imagePath.replace("\\", "/");
+            fileName = fileName.substring(fileName.lastIndexOf('/') + 1);
+            var r = byFileName.get(fileName);
+            if (r == null) continue;
             if (newDesc.equals(r.getDescription())) continue;
             boolean untouched = false;
             for (var old : node.path("oldDescriptions")) {
