@@ -145,6 +145,10 @@
   .garage-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none;background:var(--accent);color:#04150e}
   .garage-btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(16,185,129,.45)}
   .user-dot{background:#2f7bff;border:3px solid #fff;border-radius:50%;width:18px;height:18px;box-shadow:0 0 0 2px rgba(47,123,255,.45),0 2px 8px rgba(0,0,0,.5)}
+  .garage-pin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#ef4444;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+  .garage-pin span{transform:rotate(45deg);font-size:13px;line-height:1}
+  .garage-pin.unnamed{background:#6b7280;width:20px;height:20px}
+  .garage-pin.unnamed span{font-size:10px}
   .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
   .chip{background:var(--card);border:1px solid var(--card-border);color:var(--text);border-radius:999px;padding:8px 14px;font-size:13px;cursor:pointer}
   .chip:hover,.chip.active{border-color:var(--accent);color:var(--accent)}
@@ -386,7 +390,7 @@
       <div class="map-frame" id="garageMap" title="Bản đồ gara sửa xe"></div>
       <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <a class="btn ghost" id="garageOpenMaps" href="https://www.google.com/maps/search/gara+%C3%B4+t%C3%B4+%C4%90%C3%A0+N%E1%BA%B5ng" target="_blank" rel="noopener">🗺️ Mở trong Google Maps</a>
-        <span class="muted">Chấm xanh là vị trí của bạn; ghim đỏ là gara gần nhất (dữ liệu bản đồ mở OpenStreetMap). Bấm nút bên để xem thêm địa chỉ, đánh giá trên Google Maps.</span>
+        <span class="muted">Chấm xanh là vị trí của bạn; ghim đỏ là gara gần nhất (dữ liệu bản đồ mở OpenStreetMap). Nếu chấm xanh lệch vị trí thật, <b>bấm vào bản đồ để chọn lại vị trí của bạn</b> — danh sách gara sẽ tìm lại quanh điểm bạn chọn. Bấm nút bên để xem thêm địa chỉ, đánh giá trên Google Maps.</span>
       </div>
     </div>
   </section>
@@ -1551,14 +1555,21 @@ function initGarageMap(){
   });
   googleTiles.addTo(gmap);
   garageLayer = L.layerGroup().addTo(gmap);
+  // Bam vao ban do de chon lai vi tri (khi dinh vi lech) -> tim gara quanh diem chon
+  gmap.on('click', e=>{
+    userPos = {lat: e.latlng.lat, lng: e.latlng.lng, acc: null};
+    $('#locateStatus').textContent = '📍 Đã chọn vị trí thủ công (' + userPos.lat.toFixed(4) + ', ' + userPos.lng.toFixed(4) + ') — đang tìm gara quanh điểm này. Bấm nút định vị để quay lại vị trí thật.';
+    updateGarageMap(true);
+    loadNearestGarages();
+  });
 }
-function updateGarageMap(){
+function updateGarageMap(keepView){
   const q = encodeURIComponent(garageQuery);
   initGarageMap();
   if(userPos){
     $('#garageOpenMaps').href = 'https://www.google.com/maps/search/' + q + '/@' + userPos.lat + ',' + userPos.lng + ',14z';
     if(gmap){
-      gmap.setView([userPos.lat, userPos.lng], 14);
+      if(!keepView) gmap.setView([userPos.lat, userPos.lng], 13);
       const dot = L.divIcon({className: '', html: '<div class="user-dot"></div>', iconSize: [18, 18], iconAnchor: [9, 9]});
       if(userMarker) userMarker.setLatLng([userPos.lat, userPos.lng]);
       else userMarker = L.marker([userPos.lat, userPos.lng], {icon: dot}).addTo(gmap).bindPopup('📍 Bạn đang ở đây');
@@ -1579,7 +1590,7 @@ function locateMe(){
   st.textContent = 'Đang định vị… (trình duyệt sẽ hỏi quyền truy cập vị trí)';
   navigator.geolocation.getCurrentPosition(pos=>{
     userPos = {lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy};
-    st.textContent = '✅ Đã định vị (' + userPos.lat.toFixed(4) + ', ' + userPos.lng.toFixed(4) + ') — chấm xanh trên bản đồ là vị trí của bạn. Vị trí chỉ dùng trong trình duyệt của bạn.';
+    st.textContent = '✅ Đã định vị (' + userPos.lat.toFixed(4) + ', ' + userPos.lng.toFixed(4) + (userPos.acc ? ', sai số khoảng ~' + Math.round(userPos.acc) + ' m' : '') + ') — chấm xanh trên bản đồ là vị trí của bạn. Nếu lệch, bấm vào bản đồ để chọn lại vị trí. Vị trí chỉ dùng trong trình duyệt của bạn.';
     updateGarageMap();
     loadNearestGarages();
   }, err=>{
@@ -1654,14 +1665,24 @@ async function loadNearestGarages(){
     if(garageLayer){
       garageLayer.clearLayers();
       // Ghim TAT CA diem tim duoc len ban do (danh sach chi hien 8 cho gan nhat co ten)
+      // Dung ghim CSS (do) thay anh marker mac dinh de khong phu thuoc CDN anh.
+      const pinNamed = L.divIcon({className: '', html: '<div class="garage-pin"><span>🔧</span></div>', iconSize: [28, 28], iconAnchor: [14, 26]});
+      const pinUnnamed = L.divIcon({className: '', html: '<div class="garage-pin unnamed"><span>?</span></div>', iconSize: [20, 20], iconAnchor: [10, 18]});
       parsed.forEach(g=>{
-        L.marker([g.lat, g.lng]).addTo(garageLayer)
+        L.marker([g.lat, g.lng], {icon: g.name ? pinNamed : pinUnnamed}).addTo(garageLayer)
           .bindPopup('<b>' + esc(g.name || 'Điểm sửa xe (chưa có tên — chưa xác minh)') + '</b><br>Cách ' + nearLabel + ' ~' + g.dist.toFixed(1) + ' km'
             + (g.addr ? '<br>📍 ' + esc(g.addr) : '')
             + (g.phone ? '<br>📞 ' + esc(g.phone) : '')
             + '<br><a href="https://www.google.com/maps/dir/?api=1&destination=' + g.lat + ',' + g.lng + '" target="_blank" rel="noopener">🧭 Chỉ đường tới gara này</a>'
             + (g.name ? '<br><a href="' + verifyUrl(g) + '" target="_blank" rel="noopener">🔎 Kiểm tra trên Google Maps</a>' : ''));
       });
+      // Dua khung ban do de thay duoc vi tri cua ban + cac ghim gara gan nhat
+      if(gmap && parsed.length){
+        const focus = items.length ? items : parsed.slice(0, 8);
+        const bounds = L.latLngBounds([[sp.lat, sp.lng]]);
+        focus.forEach(g=>bounds.extend([g.lat, g.lng]));
+        gmap.fitBounds(bounds, {padding: [36, 36], maxZoom: 14});
+      }
     }
     if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào có tên trong bán kính 30 km trên dữ liệu bản đồ mở — bấm nút "Mở trong Google Maps" ở dưới để tìm thêm.</span>'; return; }
     box.innerHTML = '<h3 style="font-size:15px;margin-bottom:10px">🔧 Gara gần ' + nearLabel + ' nhất</h3>' + items.map(g=>
