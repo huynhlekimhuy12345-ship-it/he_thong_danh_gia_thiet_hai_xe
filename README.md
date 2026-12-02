@@ -332,7 +332,7 @@ JSON (mục `sources`).
 Mỗi bộ phận được chia thành các **chi tiết cấu thành** (khung vỏ / kính-gioăng
 / cơ khí-điện tử / nội thất) trong **`src/main/resources/component-table.json`**
 — 55 chi tiết cho 11 bộ phận, mỗi chi tiết có giá phụ tùng thay mới + công
-tháo lắp/gò + sơn (tổng hợp từ 22 nguồn: 1CAR Gara, Ô tô Mỹ Đình THC, Thiên
+tháo lắp/gò + sơn (tổng hợp từ 33 nguồn: 1CAR Gara, Ô tô Mỹ Đình THC, Thiên
 Minh, Mcar Pro, Thanh Phong Auto, Mytour, Auto HC 579, Sửa Chữa Ô Tô TPHCM,
 báo giá sửa xe thật của THC, quy tắc bảo hiểm PVI + Bảo Việt, chuẩn giám định
 quốc tế Mitchell/CCC + position statement của Nissan/Stellantis...).

@@ -257,6 +257,31 @@ không trộn với nội dung đã xác minh.
   toàn bộ 1,5–3tr của Gia Đình Auto / GTX Auto Care / VietnamNet; M2/M3 ước
   tính theo panel tương đương, ghi rõ trong `note` của từng dòng).
   Nguồn: code: `index.html`, `GeminiService.java` (quy tắc c),
+- **Chuẩn 100% thông tin thật + lấp giá chi tiết (02/12/2026):** rà soát lại
+  toàn bộ bảng giá chi tiết — 17 chi tiết còn ghi "ước tính"/0đ được tra cứu
+  lại từ nguồn thật công khai (chỉ xem, không đăng nhập) và kiểm chứng trực
+  tiếp từng trang. Có giá thật mới: tappi cửa 6.280.000–12.690.000đ (xe5s,
+  chính hãng Toyota), bản lề capo 200.000–700.000đ, cách nhiệt capo
+  650.000–1.200.000đ + công 150.000đ, bản lề cốp 550.000–800.000đ, khóa ngậm
+  cốp 1.200.000–1.400.000đ (AISIN), ty cốp phổ thông 171.000–345.000đ/cặp,
+  gioăng cốp 774.400–1.512.500đ, bóng đèn hậu 16.500–26.400đ (Osram), hiệu
+  chuẩn ADAS gara ngoài 1.500.000–2.200.000đ, vỏ gương 250.000–669.000đ, dầm
+  cản trước 2.450.000đ (1 điểm Brio), công thay nóc THC 3.500.000–4.500.000đ.
+  Trần xe trong bảng giá bộ phận: M2 2–6tr, M3 6,5–15tr (trọn gói thay nóc xe
+  phổ thông). Vẫn KHÔNG có giá công khai (giữ 0đ + cờ báo giá hãng): crash
+  box, khung xương cửa (không bán rời — thay cả vỏ cửa 3–8,5tr), loa zin xe
+  con, vỏ cốp trần, tôn nóc phần phụ tùng, xà ngang nóc. Bảng chi tiết lên
+  v1.2, 33 nguồn; bảng giá bộ phận 21 nguồn. Cùng đợt: prompt AI thêm BƯỚC 3
+  tự rà soát trước khi chốt + backend kiểm tra chéo theo bảng giá (gắn cờ
+  giám định viên khi AI quyết ngược quy tắc) + bộ back-test 31 vụ
+  (`tools/backtest.ps1`, endpoint `/api/backtest/assess` không lưu DB).
+  Nguồn: web: xe5s.vn, phutungotouytin.vn, phutungotogiare.vn,
+  phutungoto24h.com, vietparts.vn, shopnoithatoto.vn, kinhotothienke.vn,
+  visunautoparts.com, mercedesbinhduong.vn, 1cargara.vn, phutungotohp.vn,
+  otomydinhthc.com (tra cứu + kiểm chứng 02/12/2026, bằng chứng lưu ở
+  `nguon-tham-khao-2026-11-30/`); code: `component-table.json`,
+  `price-table.json`, `GeminiService.java`, `ClaimAssessmentService.java`,
+  `BacktestController.java`.
   `ClaimAssessmentService.java`, `price-table.json`.
 - **Tab Gara sửa xe (30/11/2026, nâng cấp cùng ngày):** tự định vị vị trí cá
   nhân bằng trình duyệt (mở tab lần đầu tự hỏi quyền; nút "📍 Định vị vị trí

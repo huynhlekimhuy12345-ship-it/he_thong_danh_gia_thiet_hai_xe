@@ -151,19 +151,19 @@
       "severityLabel": "Mức 2: Móp vừa",
       "action": "Gò + sơn",
       "minVnd": 2000000,
-      "maxVnd": 4500000,
-      "confidence": "trung bình",
-      "note": "Gò móp (mưa đá, vật rơi) + sơn lại nóc; ước tính theo panel tương đương"
+      "maxVnd": 6000000,
+      "confidence": "cao",
+      "note": "Công gò móp nóc THC 8/2026: không tháo trần 500.000đ, tháo trần 1.200.000–1.800.000đ, tháo cả kính chắn gió 2.000.000–2.800.000đ + sơn lại nóc 1,4–3,5tr"
     },
     {
       "part": "Trần xe / Nóc xe",
       "severity": 3,
       "severityLabel": "Mức 3: Vỡ/Biến dạng nặng",
       "action": "Thay nóc + sơn",
-      "minVnd": 5000000,
-      "maxVnd": 12000000,
+      "minVnd": 6500000,
+      "maxVnd": 15000000,
       "confidence": "trung bình",
-      "note": "Ước tính theo panel tương đương (nắp capo thay mới 3,7-8tr) cộng công cắt/hàn; chưa có nguồn giá thay nóc riêng, giám định viên đối chiếu"
+      "note": "Trọn gói thay nóc gồm vật tư + nhân công xe phổ thông 6.500.000–15.000.000đ (Mercedes Bình Dương: Morning 6,5–10tr, Accent 7–11tr, Vios 8–12tr, City 10–15tr); công thay nóc THC 3.500.000–4.500.000đ; SUV lớn/xe điện cao hơn (tới 35tr) — ngoài khoảng thì giám định viên đối chiếu"
     },
     {
       "action": "Sơn dặm",
@@ -439,8 +439,12 @@
       "name": "Vietnam CarPro - Sơn xước xe ô tô giá bao nhiêu",
       "url": "https://vietnamcarpro.vn/son-xuoc-xe-o-to-gia-bao-nhieu/",
       "usedFor": "Đối chiếu phụ: dặm vết nhỏ 300-500k, cản từ 800k, cửa/capo 1tr, toàn xe 14tr"
+    },
+    {
+      "name": "Mercedes Bình Dương - Giá thay nóc xe ô tô theo dòng xe",
+      "url": "https://mercedesbinhduong.vn/bai-viet/gia-noc-xe-o-to/"
     }
   ],
-  "updated": "2026-11-30",
+  "updated": "2026-12-02",
   "version": "1.0"
 }

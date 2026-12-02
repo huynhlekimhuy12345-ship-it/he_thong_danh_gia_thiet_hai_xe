@@ -1,883 +1,927 @@
 {
- "paintRules": {
-  "blendFactor": 0.5,
-  "note": "Thay mới panel (cửa/capo/cốp/tai/nóc) phải sơn cả mặt trong + mặt ngoài: tiền sơn = sơn mặt ngoài x hệ số 2,5 (đối chiếu: sơn cửa trong+ngoài+chạy chỉ 4.000.000đ/cánh tại THC; sơn chi tiết mới 2-3,5tr). Màu khó 2 lớp: sơn lan panel kề = 50% tiền sơn mặt ngoài của panel chính; màu 3 lớp (ngọc trai, pha lê): sơn lan = 70% (chuẩn CCC/Mitchell quốc tế).",
-  "replacePanelFactor": 2.5,
-  "triCoatBlendFactor": 0.7
- },
- "parts": [
-  {
-   "components": [
+  "paintRules": {
+    "blendFactor": 0.5,
+    "note": "Thay mới panel (cửa/capo/cốp/tai/nóc) phải sơn cả mặt trong + mặt ngoài: tiền sơn = sơn mặt ngoài x hệ số 2,5 (đối chiếu: sơn cửa trong+ngoài+chạy chỉ 4.000.000đ/cánh tại THC; sơn chi tiết mới 2-3,5tr). Màu khó 2 lớp: sơn lan panel kề = 50% tiền sơn mặt ngoài của panel chính; màu 3 lớp (ngọc trai, pha lê): sơn lan = 70% (chuẩn CCC/Mitchell quốc tế).",
+    "replacePanelFactor": 2.5,
+    "triCoatBlendFactor": 0.7
+  },
+  "parts": [
     {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 300000,
-     "laborMinVnd": 150000,
-     "name": "Vỏ cản nhựa",
-     "paintMaxVnd": 1000000,
-     "paintMinVnd": 400000,
-     "partMaxVnd": 3500000,
-     "partMinVnd": 1300000,
-     "repairable": true,
-     "source": "Auto HC 579; 1CAR Gara; Ô tô Mỹ Đình THC (tháo lắp cản 150-300k)"
+      "components": [
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 300000,
+          "laborMinVnd": 150000,
+          "name": "Vỏ cản nhựa",
+          "paintMaxVnd": 1000000,
+          "paintMinVnd": 400000,
+          "partMaxVnd": 3500000,
+          "partMinVnd": 1300000,
+          "repairable": true,
+          "source": "Auto HC 579; 1CAR Gara; Ô tô Mỹ Đình THC (tháo lắp cản 150-300k)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 0,
+          "laborMinVnd": 0,
+          "name": "Xốp hấp thụ xung lực",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 800000,
+          "partMinVnd": 500000,
+          "repairable": false,
+          "source": "phutungotogiare.vn (xốp cản Kia Forte 800k)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 300000,
+          "laborMinVnd": 150000,
+          "name": "Dầm cản",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 2450000,
+          "partMinVnd": 2450000,
+          "repairable": true,
+          "source": "xe5s.vn (xương đỡ cản trước Honda Brio hợp kim 2.450.000đ — 1 điểm giá thật); công theo bảng THC 8/2026 (thay xương gài cản 150k, căn chỉnh ba đờ sốc 300k)"
+        },
+        {
+          "confidence": "thấp",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 0,
+          "laborMinVnd": 0,
+          "name": "Hộp hấp thụ (crash box)",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": false,
+          "source": "Không có giá bán công khai tại VN (tra cứu 02/12/2026) — cần báo giá hãng"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 400000,
+          "laborMinVnd": 200000,
+          "name": "Cảm biến đỗ xe / lùi",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1200000,
+          "partMinVnd": 500000,
+          "repairable": false,
+          "source": "xe5s.vn (cảm biến siêu âm 500k-1,2tr/cái, công 200-400k)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 0,
+          "laborMinVnd": 0,
+          "name": "Phe cài / chốt nhựa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 300000,
+          "partMinVnd": 150000,
+          "repairable": false,
+          "source": "Auto HC 579"
+        }
+      ],
+      "part": "Cản trước / Cản sau"
     },
     {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 0,
-     "laborMinVnd": 0,
-     "name": "Xốp hấp thụ xung lực",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 800000,
-     "partMinVnd": 500000,
-     "repairable": false,
-     "source": "phutungotogiare.vn (xốp cản Kia Forte 800k)"
+      "components": [
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 600000,
+          "laborMinVnd": 300000,
+          "name": "Tôn vỏ ngoài",
+          "paintMaxVnd": 1100000,
+          "paintMinVnd": 700000,
+          "partMaxVnd": 8500000,
+          "partMinVnd": 3000000,
+          "repairable": true,
+          "source": "1CAR Gara (vỏ cửa trần); Ô tô Mỹ Đình THC (sơn cửa); Mercedes Bình Dương (gò-sơn)"
+        },
+        {
+          "confidence": "thấp",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 0,
+          "laborMinVnd": 0,
+          "name": "Khung xương + thanh gia cường",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": false,
+          "source": "Không bán rời công khai — thay cả vỏ cửa (Thiên Minh Auto Safety; 1CAR Gara: vỏ cửa trần 3.000.000–8.500.000đ xe phổ thông); công gò cả xương cửa THC 700.000–1.200.000đ"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Bản lề cửa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 600000,
+          "partMinVnd": 320000,
+          "repairable": true,
+          "source": "Mytour (bảng giá Hyundai); Phụ Tùng Ưu Việt"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Thanh hãm cửa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 450000,
+          "partMinVnd": 300000,
+          "repairable": false,
+          "source": "Mytour (giới hạn cửa Vios)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 400000,
+          "laborMinVnd": 200000,
+          "name": "Kính lên xuống",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 2500000,
+          "partMinVnd": 800000,
+          "repairable": false,
+          "source": "Mercedes Bình Dương; MNS (từ 1,6tr gồm công)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Gioăng / nẹp chân kính",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1050000,
+          "partMinVnd": 650000,
+          "repairable": false,
+          "source": "Mytour; Phụ Tùng Ưu Việt"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 350000,
+          "laborMinVnd": 200000,
+          "name": "Compa nâng kính",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1850000,
+          "partMinVnd": 850000,
+          "repairable": false,
+          "source": "Mytour; Parts Việt Nam; OrderChinhHang"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 350000,
+          "laborMinVnd": 200000,
+          "name": "Mô-tơ nâng kính",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 2000000,
+          "partMinVnd": 400000,
+          "repairable": false,
+          "source": "Mytour; Phutungducanh"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 350000,
+          "laborMinVnd": 200000,
+          "name": "Ổ khóa ngậm + mô-tơ khóa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1800000,
+          "partMinVnd": 650000,
+          "repairable": false,
+          "source": "Liên Việt Auto; Thiên Minh Auto Safety; Viettopreview"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Tay nắm trong / ngoài",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 700000,
+          "partMinVnd": 300000,
+          "repairable": false,
+          "source": "Mytour; Phụ Tùng Ưu Việt"
+        },
+        {
+          "confidence": "cao",
+          "group": "Nội thất",
+          "laborMaxVnd": 3000000,
+          "laborMinVnd": 800000,
+          "name": "Tappi (ốp trong cửa)",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 12690000,
+          "partMinVnd": 6280000,
+          "repairable": true,
+          "source": "xe5s.vn (tappi cửa sau Innova 2018 chính hãng Toyota 7.330.000đ; Altis 2009 12.690.000đ; Fortuner 2019 6.280.000đ); công bọc lại GTX/DT Auto"
+        },
+        {
+          "confidence": "cao",
+          "group": "Công",
+          "laborMaxVnd": 950000,
+          "laborMinVnd": 950000,
+          "name": "Công tháo lắp cửa (sang đồ)",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "Ô tô Mỹ Đình THC (tháo lắp đồ sơn cánh cửa 950k/cánh)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Cụm công tắc kính / khóa / gương",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 2700000,
+          "partMinVnd": 450000,
+          "repairable": false,
+          "source": "Thanh Phong Auto (600k-1,5tr); phutungoto.id.vn (450k-2,7tr); xe5s.vn (Camry 2,3tr)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 800000,
+          "laborMinVnd": 300000,
+          "name": "Dây điện cửa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 3000000,
+          "partMinVnd": 1500000,
+          "repairable": false,
+          "source": "Mercedes Bình Dương (cáp chính hãng 1,5-3tr + công 300-800k)"
+        },
+        {
+          "confidence": "thấp",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Loa cửa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": false,
+          "source": "Không có giá loa zin xe con công khai (tra cứu 02/12/2026) — cần báo giá hãng; loa thay thế phổ thông 380.000–990.000đ/cái (Shopee)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 1200000,
+          "laborMinVnd": 400000,
+          "name": "Cảm biến túi khí hông",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 4500000,
+          "partMinVnd": 1000000,
+          "repairable": false,
+          "source": "Thiên Minh Auto Safety (cảm biến hông 1-3tr); VinFast FAQ (1,7-4,5tr); Frey (công 500k-1,2tr)"
+        }
+      ],
+      "part": "Cánh cửa"
     },
     {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 600000,
-     "laborMinVnd": 300000,
-     "name": "Dầm cản",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 2000000,
-     "partMinVnd": 800000,
-     "repairable": true,
-     "source": "Ước tính theo gói thay cản"
+      "components": [
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 600000,
+          "laborMinVnd": 300000,
+          "name": "Tôn capo",
+          "paintMaxVnd": 1700000,
+          "paintMinVnd": 1000000,
+          "partMaxVnd": 7000000,
+          "partMinVnd": 2500000,
+          "repairable": true,
+          "source": "1CAR Gara; Thanh Phong Auto (XL7 4-7tr); Ô tô Mỹ Đình THC (sơn capo)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Bản lề capo",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 700000,
+          "partMinVnd": 200000,
+          "repairable": true,
+          "source": "phutungotohp.vn (bản lề capo chính hãng 200.000–700.000đ); xe5s.vn (Mazda 2 2016 chính hãng 580.000đ)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Khóa capo + cáp mở",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1100000,
+          "partMinVnd": 500000,
+          "repairable": false,
+          "source": "phutungoto.info (cáp 500k); phutungotogiare.vn (cáp Cross 650k); OrderChinhHang (khóa 1,1tr)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 100000,
+          "laborMinVnd": 0,
+          "name": "Ty chống capo",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 550000,
+          "partMinVnd": 95000,
+          "repairable": false,
+          "source": "Shopee (ty thủy lực 95-260k/cái); Auto365 (bộ ty capo 550k)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 150000,
+          "laborMinVnd": 150000,
+          "name": "Tấm cách nhiệt capo",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1200000,
+          "partMinVnd": 650000,
+          "repairable": false,
+          "source": "phutungotouytin.vn (tấm cách nhiệt capo Honda Civic 2018 OEM 800.000đ); theo form xe 650.000–1.200.000đ; công thay THC 150.000đ"
+        }
+      ],
+      "part": "Nắp capo"
     },
     {
-     "confidence": "thấp",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 0,
-     "laborMinVnd": 0,
-     "name": "Hộp hấp thụ (crash box)",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 800000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "Ước tính"
+      "components": [
+        {
+          "confidence": "thấp",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 600000,
+          "laborMinVnd": 300000,
+          "name": "Vỏ cốp",
+          "paintMaxVnd": 1800000,
+          "paintMinVnd": 850000,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "Không có giá vỏ cốp trần công khai tại VN (tra cứu 02/12/2026, các trang đều báo giá theo xe) — cần báo giá hãng; công + sơn theo THC"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Bản lề cốp",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 800000,
+          "partMinVnd": 550000,
+          "repairable": true,
+          "source": "phutungotogiare.vn (bản lề cốp sau Nissan Sunny chính hãng 800.000đ); vietparts.vn (Vios 2014 627.000đ)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Khóa ngậm cốp + cáp/mô-tơ",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1400000,
+          "partMinVnd": 1200000,
+          "repairable": false,
+          "source": "phutungoto24h.com (khóa ngậm cốp sau Toyota Raize chính hãng AISIN 1.200.000–1.400.000đ/cái, chưa VAT/công); mô-tơ mở cốp điện zin chưa có giá công khai"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 100000,
+          "laborMinVnd": 0,
+          "name": "Ty nâng cốp",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 345000,
+          "partMinVnd": 171000,
+          "repairable": false,
+          "source": "Ty phổ thông theo cặp 171.000–345.000đ (Shopee); chính hãng theo xe có thể tới 4.600.000đ (Kia Carnival, phutungotogiare.vn) — ty điện/chính hãng cần báo giá riêng"
+        },
+        {
+          "confidence": "cao",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 100000,
+          "laborMinVnd": 0,
+          "name": "Gioăng viền cốp",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1512500,
+          "partMinVnd": 774400,
+          "repairable": false,
+          "source": "vietparts.vn (gioăng nắp cốp sau Toyota Camry 2.4 chính hãng 1.512.500đ); Innova 2017–2020 774.400đ (Shopee)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 300000,
+          "laborMinVnd": 300000,
+          "name": "Kính hậu (hatchback/SUV)",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 5000000,
+          "partMinVnd": 1000000,
+          "repairable": false,
+          "source": "Mercedes Bình Dương (kính sau 1-3tr); Ô tô Mỹ Đình THC (Carnival 3,8-5tr + công 300k)"
+        }
+      ],
+      "part": "Nắp cốp / Đuôi xe"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 400000,
-     "laborMinVnd": 200000,
-     "name": "Cảm biến đỗ xe / lùi",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1200000,
-     "partMinVnd": 500000,
-     "repairable": false,
-     "source": "xe5s.vn (cảm biến siêu âm 500k-1,2tr/cái, công 200-400k)"
+      "components": [
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 600000,
+          "laborMinVnd": 200000,
+          "name": "Tai trước (bắt vít)",
+          "paintMaxVnd": 900000,
+          "paintMinVnd": 400000,
+          "partMaxVnd": 2500000,
+          "partMinVnd": 1300000,
+          "repairable": true,
+          "source": "Auto HC 579 (sơn dặm 400-500k, gò từ 200k, thay từ 1,3tr); Ô tô Mỹ Đình THC"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 5000000,
+          "laborMinVnd": 1500000,
+          "name": "Tai sau (hàn liền thân)",
+          "paintMaxVnd": 900000,
+          "paintMinVnd": 550000,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "Thiên Minh Auto Safety (gò tai sau 1,5-3tr, nặng từ 5tr); Ô tô Mỹ Đình THC"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 100000,
+          "laborMinVnd": 0,
+          "name": "Lót hốc bánh nhựa",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1860000,
+          "partMinVnd": 490000,
+          "repairable": false,
+          "source": "Shopee (chắn bùn lòng dè Carens 490k); AKauto (Fortuner 1,86tr/bộ)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 100000,
+          "laborMinVnd": 0,
+          "name": "Ốp cua lốp",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 3500000,
+          "partMinVnd": 450000,
+          "repairable": false,
+          "source": "phutungoto.info (ốp phồng CRV 450k/cái); Ô Tô Hoàng Kim (ốp cua lốp 2-3,5tr/bộ)"
+        }
+      ],
+      "part": "Tai xe / Vè (dè)"
     },
     {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 0,
-     "laborMinVnd": 0,
-     "name": "Phe cài / chốt nhựa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 300000,
-     "partMinVnd": 150000,
-     "repairable": false,
-     "source": "Auto HC 579"
+      "components": [
+        {
+          "confidence": "trung bình",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 400000,
+          "laborMinVnd": 150000,
+          "name": "Bóng đèn pha",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 800000,
+          "partMinVnd": 200000,
+          "repairable": false,
+          "source": "Sửa Chữa Ô Tô TPHCM (công thay bóng 150-400k/bên)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 300000,
+          "laborMinVnd": 150000,
+          "name": "Ballast / driver LED",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 1500000,
+          "partMinVnd": 1200000,
+          "repairable": false,
+          "source": "ledoto.vn (ballast xenon 1,2-1,5tr)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 60000,
+          "name": "Nguyên cụm đèn pha",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 6000000,
+          "partMinVnd": 1500000,
+          "repairable": false,
+          "source": "Sửa Chữa Ô Tô TPHCM (phổ thông 1,5-3tr, trung 2,5-4,5tr); Thanh Phong Auto (Suzuki 2,8-6tr); 1CAR Gara"
+        }
+      ],
+      "part": "Đèn pha"
+    },
+    {
+      "components": [
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 60000,
+          "laborMinVnd": 60000,
+          "name": "Bóng đèn hậu",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 26400,
+          "partMinVnd": 16500,
+          "repairable": false,
+          "source": "shopnoithatoto.vn (combo 10 bóng Osram Neolux S25: P21W 165.000đ, P21/5W 264.000đ → 16.500–26.400đ/bóng); công tháo lắp thay đèn hậu THC 60.000đ/cái"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 300000,
+          "laborMinVnd": 100000,
+          "name": "Nguyên cụm đèn hậu",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 4000000,
+          "partMinVnd": 1100000,
+          "repairable": false,
+          "source": "XeHoi (Innova 1,1tr); Thanh Phong Auto (Suzuki 1,8-4tr)"
+        }
+      ],
+      "part": "Đèn hậu"
+    },
+    {
+      "components": [
+        {
+          "confidence": "cao",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 1800000,
+          "laborMinVnd": 300000,
+          "name": "Hàn kính (vết nứt/mẻ nhỏ)",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "GlasWeld Âu Lạc (theo độ nứt 300k-1,8tr); Mercedes Bình Dương (800k-2tr)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 500000,
+          "laborMinVnd": 300000,
+          "name": "Kính chắn gió thay mới",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 10000000,
+          "partMinVnd": 3000000,
+          "repairable": false,
+          "source": "XEtv (hạng B phổ thông 3-6tr, chính hãng 7-10tr); MNS (từ 2,8tr gồm công+keo); Thanh Phong Auto (Suzuki 5-9tr)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 2200000,
+          "laborMinVnd": 1500000,
+          "name": "Hiệu chuẩn ADAS sau thay kính",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": false,
+          "source": "Kính Ô Tô Thiên Kế (phí hiệu chuẩn ADAS gara ngoài 1.500.000–2.200.000đ); đại lý chính hãng 3.000.000–15.000.000đ (XEtv) — bảng giá theo gara ngoài"
+        }
+      ],
+      "part": "Kính chắn gió"
+    },
+    {
+      "components": [
+        {
+          "confidence": "trung bình",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Mặt gương",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 2000000,
+          "partMinVnd": 300000,
+          "repairable": false,
+          "source": "1CAR Gara (mặt gương vài trăm k - 2tr)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 200000,
+          "laborMinVnd": 100000,
+          "name": "Vỏ / gáo gương",
+          "paintMaxVnd": 300000,
+          "paintMinVnd": 200000,
+          "partMaxVnd": 669000,
+          "partMinVnd": 250000,
+          "repairable": true,
+          "source": "VISUN Auto Parts (ốp gương Kia Morning chính hãng Mobis 250.000đ); theo dòng xe tới 669.000đ (Shopee); sơn ốp gương THC 200.000đ"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 300000,
+          "laborMinVnd": 150000,
+          "name": "Mô-tơ chỉnh / gập gương",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 3000000,
+          "partMinVnd": 1000000,
+          "repairable": false,
+          "source": "An Thành Phát (thay mô-tơ gập 1-3tr)"
+        },
+        {
+          "confidence": "cao",
+          "group": "Cơ khí & điện tử",
+          "laborMaxVnd": 150000,
+          "laborMinVnd": 60000,
+          "name": "Nguyên cụm gương",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 4000000,
+          "partMinVnd": 500000,
+          "repairable": false,
+          "source": "1CAR Gara (cơ bản 500k-1,5tr, chỉnh điện 1,5-4tr); Thanh Phong Auto (Suzuki 1,5-2,8tr)"
+        }
+      ],
+      "part": "Gương chiếu hậu"
+    },
+    {
+      "components": [
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 4500000,
+          "laborMinVnd": 3500000,
+          "name": "Tôn nóc",
+          "paintMaxVnd": 3500000,
+          "paintMinVnd": 1400000,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "Công thay nóc xe THC 8/2026: 2–5 chỗ 3.500.000đ, 5–7 chỗ 4.500.000đ; trọn gói thay nóc gồm vật tư 6.500.000–35.000.000đ tùy dòng xe (Mercedes Bình Dương) — phụ tùng tôn nóc trần chưa có giá công khai, cần báo giá hãng"
+        },
+        {
+          "confidence": "thấp",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 2800000,
+          "laborMinVnd": 500000,
+          "name": "Xà ngang nóc",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "Không bán rời công khai (tra cứu 02/12/2026) — đi kèm công gò nóc THC: không tháo trần 500.000đ, tháo trần 1.200.000–1.800.000đ, tháo cả kính 2.000.000–2.800.000đ"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Kính & gioăng",
+          "laborMaxVnd": 0,
+          "laborMinVnd": 0,
+          "name": "Kính cửa sổ trời",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 15000000,
+          "partMinVnd": 2000000,
+          "repairable": false,
+          "source": "Mercedes Bình Dương (kính trời 2-15tr+ tùy loại)"
+        },
+        {
+          "confidence": "trung bình",
+          "group": "Nội thất",
+          "laborMaxVnd": 0,
+          "laborMinVnd": 0,
+          "name": "Trần nỉ trong",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 7800000,
+          "partMinVnd": 4800000,
+          "repairable": false,
+          "source": "GTX Auto Care (bọc trần xe phổ thông 4,8-7,8tr)"
+        }
+      ],
+      "part": "Trần xe / Nóc xe"
+    },
+    {
+      "components": [
+        {
+          "confidence": "trung bình",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 15000000,
+          "laborMinVnd": 3000000,
+          "name": "Thanh dọc / cột (kéo nắn giàn)",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 0,
+          "partMinVnd": 0,
+          "repairable": true,
+          "source": "Mercedes Bình Dương (nắn khung từ 3tr); phải đo giàn nắn, không kết luận qua ảnh"
+        },
+        {
+          "confidence": "cao",
+          "group": "Khung vỏ",
+          "laborMaxVnd": 400000,
+          "laborMinVnd": 200000,
+          "name": "Khung đỡ két nước",
+          "paintMaxVnd": 0,
+          "paintMinVnd": 0,
+          "partMaxVnd": 3750000,
+          "partMinVnd": 1200000,
+          "repairable": false,
+          "source": "phutungkia.vn (Sorento chính hãng 3,75tr); DaisanStore (MG5 1,2tr)"
+        }
+      ],
+      "part": "Khung sườn / Kết cấu"
     }
-   ],
-   "part": "Cản trước / Cản sau"
-  },
-  {
-   "components": [
+  ],
+  "repairReplaceRules": [
+    "Vỏ kim loại biến dạng dưới 30-40%, chưa gãy gân/rách tôn -> SỬA (gò + sơn).",
+    "Nhựa, kính, gioăng, phe cài vỡ/rách -> THAY MỚI 100%.",
+    "Chi phí sửa vượt 50% giá thay mới của chi tiết -> THAY (quy tắc PVI Điều 15.1.6).",
+    "Thanh gia cường chống va đập / khung xương đã cong -> THAY, không gò lại.",
+    "Chi tiết ẩn (dây điện, cảm biến, xốp cản, xà ngang nóc) không thấy trong ảnh -> gắn cờ cần tháo kiểm tra trực tiếp, không tự tính tiền.",
+    "Vỏ cản trong vòng 25cm quanh cảm biến điểm mù/radar: KHÔNG sửa/bả/sơn (chuẩn Stellantis/Nissan) -> THAY vỏ cản.",
+    "Clips/phe cài, bu-lông siết góc, keo dán kính/gioăng dán: dùng 1 lần, tháo ra là thay mới (chuẩn Nissan/Stellantis/Audi).",
+    "Thép UHSS kết cấu đã biến dạng: thay tại mối nối hãng, không gia nhiệt/nắn (chuẩn Nissan/I-CAR)."
+  ],
+  "scope": "Xe ô tô phổ thông tại Việt Nam. Giá gara tư nhân, chưa gồm VAT. Mỗi chi tiết: giá phụ tùng thay mới + công tháo lắp/gò + sơn. Chi tiết có giá 0 = không có giá công khai, cần báo giá hãng/kiểm tra trực tiếp.",
+  "sources": [
     {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 600000,
-     "laborMinVnd": 300000,
-     "name": "Tôn vỏ ngoài",
-     "paintMaxVnd": 1100000,
-     "paintMinVnd": 700000,
-     "partMaxVnd": 8500000,
-     "partMinVnd": 3000000,
-     "repairable": true,
-     "source": "1CAR Gara (vỏ cửa trần); Ô tô Mỹ Đình THC (sơn cửa); Mercedes Bình Dương (gò-sơn)"
+      "name": "1CAR Gara - Bảng giá phụ tùng thân vỏ",
+      "url": "https://1cargara.vn/phu-tung-than-vo-o-to.html"
     },
     {
-     "confidence": "thấp",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 0,
-     "laborMinVnd": 0,
-     "name": "Khung xương + thanh gia cường",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": false,
-     "source": "Không bán rời phổ biến - thay cả vỏ cửa; cần kiểm tra trực tiếp"
+      "name": "Ô tô Mỹ Đình THC - Bảng giá sơn theo chi tiết",
+      "url": "https://otomydinhthc.com/bang-gia-son-xe-o-to-theo-tung-chi-tiet-hang-muc/"
     },
     {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Bản lề cửa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 600000,
-     "partMinVnd": 320000,
-     "repairable": true,
-     "source": "Mytour (bảng giá Hyundai); Phụ Tùng Ưu Việt"
+      "name": "Ô tô Mỹ Đình THC - Gò sơn BMW X5 / Kia Carnival (công tháo lắp, gò)",
+      "url": "https://otomydinhthc.com/go-son-xe-bmw-x5/"
     },
     {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Thanh hãm cửa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 450000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "Mytour (giới hạn cửa Vios)"
+      "name": "Thiên Minh Auto Safety - Thay vỏ cửa, giá ổ khóa, gò tai sau",
+      "url": "https://thienminh-autosafety.com/thay-vo-xe-o-to-toyota-bi-mop-quy-trinh-va-chi-phi-sua-chua/"
     },
     {
-     "confidence": "trung bình",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 400000,
-     "laborMinVnd": 200000,
-     "name": "Kính lên xuống",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 2500000,
-     "partMinVnd": 800000,
-     "repairable": false,
-     "source": "Mercedes Bình Dương; MNS (từ 1,6tr gồm công)"
+      "name": "Mcar Pro - Bảng giá đồng sơn + thời gian sơn",
+      "url": "https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet"
     },
     {
-     "confidence": "cao",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Gioăng / nẹp chân kính",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1050000,
-     "partMinVnd": 650000,
-     "repairable": false,
-     "source": "Mytour; Phụ Tùng Ưu Việt"
+      "name": "Thanh Phong Auto - Giá giờ công hãng vs gara ngoài",
+      "url": "https://thanhphongauto.com/chon-gara-ngoai-hay-gara-chinh-hang/"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 350000,
-     "laborMinVnd": 200000,
-     "name": "Compa nâng kính",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1850000,
-     "partMinVnd": 850000,
-     "repairable": false,
-     "source": "Mytour; Parts Việt Nam; OrderChinhHang"
+      "name": "PVI - Quy tắc bảo hiểm vật chất xe ô tô (ngưỡng sửa 50%, khấu hao)",
+      "url": "https://cms.pvi.digital/2026/05/23/quy-tac-bao-hiem-vat-chat-xe-o-to/"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 350000,
-     "laborMinVnd": 200000,
-     "name": "Mô-tơ nâng kính",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 2000000,
-     "partMinVnd": 400000,
-     "repairable": false,
-     "source": "Mytour; Phutungducanh"
+      "name": "Bảo Việt - Quy tắc BHVC ô tô QĐ 6556 (bảng khấu hao 0/15/25/35/50%)",
+      "url": "https://www.scribd.com/document/599590101/QT-BHVC-OTO"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 350000,
-     "laborMinVnd": 200000,
-     "name": "Ổ khóa ngậm + mô-tơ khóa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1800000,
-     "partMinVnd": 650000,
-     "repairable": false,
-     "source": "Liên Việt Auto; Thiên Minh Auto Safety; Viettopreview"
+      "name": "Mytour - Danh sách giá phụ tùng chính hãng",
+      "url": "https://mytour.vn/vi/blog/bai-viet/danh-sach-gia-phu-tung-o-to-chinh-hang-moi-nhat.html"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Tay nắm trong / ngoài",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 700000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "Mytour; Phụ Tùng Ưu Việt"
+      "name": "Auto HC 579 - Giá sơn/gò/thay cản và tai xe",
+      "url": "https://autohc.vn/gia-son-badersoc-xe-o-to-moi-nhat-tai-ha-noi"
     },
     {
-     "confidence": "thấp",
-     "group": "Nội thất",
-     "laborMaxVnd": 3000000,
-     "laborMinVnd": 800000,
-     "name": "Tappi (ốp trong cửa)",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "GTX (bọc lại tappi 3tr/cửa); DT Auto (làm lại 1,5-2,5tr/xe); phụ tùng chính hãng không có giá công khai"
+      "name": "Sửa Chữa Ô Tô TPHCM - Bảng giá thay đèn pha 2026",
+      "url": "https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/"
     },
     {
-     "confidence": "cao",
-     "group": "Công",
-     "laborMaxVnd": 950000,
-     "laborMinVnd": 950000,
-     "name": "Công tháo lắp cửa (sang đồ)",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "Ô tô Mỹ Đình THC (tháo lắp đồ sơn cánh cửa 950k/cánh)"
+      "name": "Thanh Phong Auto - Bảng giá thay thế phụ tùng Suzuki",
+      "url": "https://thanhphongauto.com/bang-gia-thay-the-phu-tung-xe-suzuki/"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Cụm công tắc kính / khóa / gương",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 2700000,
-     "partMinVnd": 450000,
-     "repairable": false,
-     "source": "Thanh Phong Auto (600k-1,5tr); phutungoto.id.vn (450k-2,7tr); xe5s.vn (Camry 2,3tr)"
+      "name": "Mitchell estimating guide (qua Peachyback) - blend, tri-coat, overlap",
+      "url": "https://peachyback.com/blog/estimate-body-shop"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 800000,
-     "laborMinVnd": 300000,
-     "name": "Dây điện cửa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 3000000,
-     "partMinVnd": 1500000,
-     "repairable": false,
-     "source": "Mercedes Bình Dương (cáp chính hãng 1,5-3tr + công 300-800k)"
+      "name": "The Daily Automotive - Phân rã chi phí thay cửa",
+      "url": "https://thedailyautomotive.com/how-much-is-a-car-door/"
     },
     {
-     "confidence": "thấp",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Loa cửa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": false,
-     "source": "Chưa có giá bán lẻ công khai cho loa zin xe con (1 mẫu loa Hyundai/Kia xe tải 963k) - cần báo giá hãng"
+      "name": "Ô tô Mỹ Đình THC - Báo giá sửa xe thật (C250, Mazda 3, BMW 320i, Brio, Accent)",
+      "url": "https://otomydinhthc.com/sua-chua-va-go-son-xe-mercedes-c250/"
     },
     {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 1200000,
-     "laborMinVnd": 400000,
-     "name": "Cảm biến túi khí hông",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 4500000,
-     "partMinVnd": 1000000,
-     "repairable": false,
-     "source": "Thiên Minh Auto Safety (cảm biến hông 1-3tr); VinFast FAQ (1,7-4,5tr); Frey (công 500k-1,2tr)"
+      "name": "Ô tô Mỹ Đình THC - Bảng giá gò hàn phục hồi + công tháo lắp từng món",
+      "url": "https://otomydinhthc.com/bang-gia-dich-vu-go-han-phuc-hoi-o-to-moi-nhat/"
+    },
+    {
+      "name": "XEtv - Chi phí hiệu chỉnh ADAS tại đại lý VN",
+      "url": "https://xetv.vn/threads/xe-o-to-cang-nhieu-cong-nghe-chi-phi-sua-chua-cang-dat-phai-lam-gi-de-khong-vo-vi.8751/"
+    },
+    {
+      "name": "Mercedes Bình Dương - Cửa xe bị kẹt (dây điện cửa)",
+      "url": "https://mercedesbinhduong.vn/bai-viet/cua-xe-o-to-bi-ket/"
+    },
+    {
+      "name": "ledoto.vn - Ballast đèn xenon",
+      "url": "https://ledoto.vn/danh-muc/den-xenon/?add-to-cart=720"
+    },
+    {
+      "name": "phutungotogiare.vn - Xốp đệm giảm chấn cản trước",
+      "url": "https://phutungotogiare.vn/san-pham/xop-dem-giam-chan-can-truoc-kia-forte-2018-2022-86520m6000"
+    },
+    {
+      "name": "Nissan Position Statement NPSB/18-420 - chi tiết dùng 1 lần (I-CAR)",
+      "url": "https://rts.i-car.com/images/pdf/oem-info/nissan/position-statements/35027.pdf"
+    },
+    {
+      "name": "Stellantis position statement 2025 - cấm sửa cản vùng cảm biến (Collision Repair Mag)",
+      "url": "https://www.collisionrepairmag.com/business/training/oem-certifications/article/15817653/position-stated-stellantis"
+    },
+    {
+      "name": "xe5s.vn - Tappi cửa sau Innova 2018 chính hãng Toyota",
+      "url": "https://xe5s.vn/mua-ban-phu-tung/phu-kien-noi-that/tappi-cua-sau-innova-2018-51787.html"
+    },
+    {
+      "name": "xe5s.vn - Xương đỡ cản trước Honda Brio (hợp kim)",
+      "url": "https://xe5s.vn/mua-ban-phu-tung/phu-tung-khac/xuong-do-can-truoc-xe-honda-brio-hop-kim-22864.html"
+    },
+    {
+      "name": "phutungotouytin.vn - Tấm cách nhiệt nắp capo Honda Civic 2018 OEM",
+      "url": "https://phutungotouytin.vn/san-pham/tam-cach-nhiet-nap-capo-honda-civic-2018-74141teth00/"
+    },
+    {
+      "name": "phutungotogiare.vn - Bản lề cốp sau Nissan Sunny chính hãng",
+      "url": "https://phutungotogiare.vn/san-pham/ban-le-cop-sau-nissan-sunny-2013-2019-h44003awma"
+    },
+    {
+      "name": "phutungoto24h.com - Khóa ngậm cốp sau Toyota Raize chính hãng AISIN",
+      "url": "https://phutungoto24h.com/o-khoa-ngam-cop-sau-toyota-raize-i1483.html"
+    },
+    {
+      "name": "vietparts.vn - Gioăng nắp cốp sau Toyota Camry 2.4 chính hãng",
+      "url": "https://vietparts.vn/gioang-nap-cop-sau-toyota-camry-24-6446106030.html"
+    },
+    {
+      "name": "shopnoithatoto.vn - Combo 10 bóng đèn sau Osram Neolux S25",
+      "url": "https://shopnoithatoto.vn/combo-10-bong-den-sau-chan-cai-s25-osram-neolux-lap-den-hau-den-phanh-xi-nhan-den-lui-xe-o-to-xe-may-nhap-khau-chinh-hang"
+    },
+    {
+      "name": "Kính Ô Tô Thiên Kế - Phí hiệu chuẩn ADAS sau thay kính Santa Fe",
+      "url": "https://kinhotothienke.vn/dich-vu-thay-kinh-chan-gio-hyundai-santa-fe-ha-noi/"
+    },
+    {
+      "name": "VISUN Auto Parts - Ốp gương chiếu hậu Kia Morning chính hãng Mobis",
+      "url": "https://www.visunautoparts.com/product-page/87626g6020abp-ốp-gương-chiếu-hậu-loại-có-xi-nhan-màu-đen-rh-morning-17"
+    },
+    {
+      "name": "Mercedes Bình Dương - Giá thay nóc xe ô tô theo dòng xe",
+      "url": "https://mercedesbinhduong.vn/bai-viet/gia-noc-xe-o-to/"
+    },
+    {
+      "name": "phutungotohp.vn - Giá bản lề nắp capo chính hãng",
+      "url": "https://phutungotohp.vn/?p=8237"
     }
-   ],
-   "part": "Cánh cửa"
-  },
-  {
-   "components": [
-    {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 600000,
-     "laborMinVnd": 300000,
-     "name": "Tôn capo",
-     "paintMaxVnd": 1700000,
-     "paintMinVnd": 1000000,
-     "partMaxVnd": 7000000,
-     "partMinVnd": 2500000,
-     "repairable": true,
-     "source": "1CAR Gara; Thanh Phong Auto (XL7 4-7tr); Ô tô Mỹ Đình THC (sơn capo)"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Bản lề capo",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 600000,
-     "partMinVnd": 300000,
-     "repairable": true,
-     "source": "Ước tính (vài trăm k/cái)"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Khóa capo + cáp mở",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1100000,
-     "partMinVnd": 500000,
-     "repairable": false,
-     "source": "phutungoto.info (cáp 500k); phutungotogiare.vn (cáp Cross 650k); OrderChinhHang (khóa 1,1tr)"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 100000,
-     "laborMinVnd": 0,
-     "name": "Ty chống capo",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 550000,
-     "partMinVnd": 95000,
-     "repairable": false,
-     "source": "Shopee (ty thủy lực 95-260k/cái); Auto365 (bộ ty capo 550k)"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 100000,
-     "laborMinVnd": 0,
-     "name": "Tấm cách nhiệt capo",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 800000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "Ước tính"
-    }
-   ],
-   "part": "Nắp capo"
-  },
-  {
-   "components": [
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 600000,
-     "laborMinVnd": 300000,
-     "name": "Vỏ cốp",
-     "paintMaxVnd": 1800000,
-     "paintMinVnd": 850000,
-     "partMaxVnd": 5000000,
-     "partMinVnd": 2000000,
-     "repairable": true,
-     "source": "Ô tô Mỹ Đình THC (sơn cốp); ước tính phụ tùng theo nắp capo"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Bản lề cốp",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 600000,
-     "partMinVnd": 300000,
-     "repairable": true,
-     "source": "Ước tính"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Khóa ngậm cốp + cáp/mô-tơ",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1500000,
-     "partMinVnd": 500000,
-     "repairable": false,
-     "source": "Ước tính"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 100000,
-     "laborMinVnd": 0,
-     "name": "Ty nâng cốp",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 800000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "Ước tính (vài trăm k/cặp)"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 100000,
-     "laborMinVnd": 0,
-     "name": "Gioăng viền cốp",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 800000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "Ước tính"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 300000,
-     "laborMinVnd": 300000,
-     "name": "Kính hậu (hatchback/SUV)",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 5000000,
-     "partMinVnd": 1000000,
-     "repairable": false,
-     "source": "Mercedes Bình Dương (kính sau 1-3tr); Ô tô Mỹ Đình THC (Carnival 3,8-5tr + công 300k)"
-    }
-   ],
-   "part": "Nắp cốp / Đuôi xe"
-  },
-  {
-   "components": [
-    {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 600000,
-     "laborMinVnd": 200000,
-     "name": "Tai trước (bắt vít)",
-     "paintMaxVnd": 900000,
-     "paintMinVnd": 400000,
-     "partMaxVnd": 2500000,
-     "partMinVnd": 1300000,
-     "repairable": true,
-     "source": "Auto HC 579 (sơn dặm 400-500k, gò từ 200k, thay từ 1,3tr); Ô tô Mỹ Đình THC"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 5000000,
-     "laborMinVnd": 1500000,
-     "name": "Tai sau (hàn liền thân)",
-     "paintMaxVnd": 900000,
-     "paintMinVnd": 550000,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "Thiên Minh Auto Safety (gò tai sau 1,5-3tr, nặng từ 5tr); Ô tô Mỹ Đình THC"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 100000,
-     "laborMinVnd": 0,
-     "name": "Lót hốc bánh nhựa",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1860000,
-     "partMinVnd": 490000,
-     "repairable": false,
-     "source": "Shopee (chắn bùn lòng dè Carens 490k); AKauto (Fortuner 1,86tr/bộ)"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 100000,
-     "laborMinVnd": 0,
-     "name": "Ốp cua lốp",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 3500000,
-     "partMinVnd": 450000,
-     "repairable": false,
-     "source": "phutungoto.info (ốp phồng CRV 450k/cái); Ô Tô Hoàng Kim (ốp cua lốp 2-3,5tr/bộ)"
-    }
-   ],
-   "part": "Tai xe / Vè (dè)"
-  },
-  {
-   "components": [
-    {
-     "confidence": "trung bình",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 400000,
-     "laborMinVnd": 150000,
-     "name": "Bóng đèn pha",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 800000,
-     "partMinVnd": 200000,
-     "repairable": false,
-     "source": "Sửa Chữa Ô Tô TPHCM (công thay bóng 150-400k/bên)"
-    },
-    {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 300000,
-     "laborMinVnd": 150000,
-     "name": "Ballast / driver LED",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 1500000,
-     "partMinVnd": 1200000,
-     "repairable": false,
-     "source": "ledoto.vn (ballast xenon 1,2-1,5tr)"
-    },
-    {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 60000,
-     "name": "Nguyên cụm đèn pha",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 6000000,
-     "partMinVnd": 1500000,
-     "repairable": false,
-     "source": "Sửa Chữa Ô Tô TPHCM (phổ thông 1,5-3tr, trung 2,5-4,5tr); Thanh Phong Auto (Suzuki 2,8-6tr); 1CAR Gara"
-    }
-   ],
-   "part": "Đèn pha"
-  },
-  {
-   "components": [
-    {
-     "confidence": "thấp",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 150000,
-     "laborMinVnd": 50000,
-     "name": "Bóng đèn hậu",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 300000,
-     "partMinVnd": 50000,
-     "repairable": false,
-     "source": "Ước tính"
-    },
-    {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 300000,
-     "laborMinVnd": 100000,
-     "name": "Nguyên cụm đèn hậu",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 4000000,
-     "partMinVnd": 1100000,
-     "repairable": false,
-     "source": "XeHoi (Innova 1,1tr); Thanh Phong Auto (Suzuki 1,8-4tr)"
-    }
-   ],
-   "part": "Đèn hậu"
-  },
-  {
-   "components": [
-    {
-     "confidence": "cao",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 1800000,
-     "laborMinVnd": 300000,
-     "name": "Hàn kính (vết nứt/mẻ nhỏ)",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "GlasWeld Âu Lạc (theo độ nứt 300k-1,8tr); Mercedes Bình Dương (800k-2tr)"
-    },
-    {
-     "confidence": "cao",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 500000,
-     "laborMinVnd": 300000,
-     "name": "Kính chắn gió thay mới",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 10000000,
-     "partMinVnd": 3000000,
-     "repairable": false,
-     "source": "XEtv (hạng B phổ thông 3-6tr, chính hãng 7-10tr); MNS (từ 2,8tr gồm công+keo); Thanh Phong Auto (Suzuki 5-9tr)"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 15000000,
-     "laborMinVnd": 1000000,
-     "name": "Hiệu chuẩn ADAS sau thay kính",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": false,
-     "source": "XEtv (gara ngoài 1-3tr; đại lý chính hãng 3-15tr tùy số cảm biến)"
-    }
-   ],
-   "part": "Kính chắn gió"
-  },
-  {
-   "components": [
-    {
-     "confidence": "trung bình",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Mặt gương",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 2000000,
-     "partMinVnd": 300000,
-     "repairable": false,
-     "source": "1CAR Gara (mặt gương vài trăm k - 2tr)"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 200000,
-     "laborMinVnd": 100000,
-     "name": "Vỏ / gáo gương",
-     "paintMaxVnd": 300000,
-     "paintMinVnd": 200000,
-     "partMaxVnd": 800000,
-     "partMinVnd": 300000,
-     "repairable": true,
-     "source": "Ô tô Mỹ Đình THC (sơn ốp gương 200k, cả gương 300k); ước tính vỏ"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 300000,
-     "laborMinVnd": 150000,
-     "name": "Mô-tơ chỉnh / gập gương",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 3000000,
-     "partMinVnd": 1000000,
-     "repairable": false,
-     "source": "An Thành Phát (thay mô-tơ gập 1-3tr)"
-    },
-    {
-     "confidence": "cao",
-     "group": "Cơ khí & điện tử",
-     "laborMaxVnd": 150000,
-     "laborMinVnd": 60000,
-     "name": "Nguyên cụm gương",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 4000000,
-     "partMinVnd": 500000,
-     "repairable": false,
-     "source": "1CAR Gara (cơ bản 500k-1,5tr, chỉnh điện 1,5-4tr); Thanh Phong Auto (Suzuki 1,5-2,8tr)"
-    }
-   ],
-   "part": "Gương chiếu hậu"
-  },
-  {
-   "components": [
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 2500000,
-     "laborMinVnd": 500000,
-     "name": "Tôn nóc",
-     "paintMaxVnd": 3500000,
-     "paintMinVnd": 1400000,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "1CAR Gara (công lắp ráp nóc 2,5tr, sơn tấm mới 1,4-2tr); Ô tô Mỹ Đình THC (sơn nóc 1,8-3,5tr); chưa có giá phụ tùng tôn nóc công khai"
-    },
-    {
-     "confidence": "thấp",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 1500000,
-     "laborMinVnd": 500000,
-     "name": "Xà ngang nóc",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "Đi kèm công gò nóc; cần tháo trần nỉ kiểm tra"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Kính & gioăng",
-     "laborMaxVnd": 0,
-     "laborMinVnd": 0,
-     "name": "Kính cửa sổ trời",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 15000000,
-     "partMinVnd": 2000000,
-     "repairable": false,
-     "source": "Mercedes Bình Dương (kính trời 2-15tr+ tùy loại)"
-    },
-    {
-     "confidence": "trung bình",
-     "group": "Nội thất",
-     "laborMaxVnd": 0,
-     "laborMinVnd": 0,
-     "name": "Trần nỉ trong",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 7800000,
-     "partMinVnd": 4800000,
-     "repairable": false,
-     "source": "GTX Auto Care (bọc trần xe phổ thông 4,8-7,8tr)"
-    }
-   ],
-   "part": "Trần xe / Nóc xe"
-  },
-  {
-   "components": [
-    {
-     "confidence": "trung bình",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 15000000,
-     "laborMinVnd": 3000000,
-     "name": "Thanh dọc / cột (kéo nắn giàn)",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 0,
-     "partMinVnd": 0,
-     "repairable": true,
-     "source": "Mercedes Bình Dương (nắn khung từ 3tr); phải đo giàn nắn, không kết luận qua ảnh"
-    },
-    {
-     "confidence": "cao",
-     "group": "Khung vỏ",
-     "laborMaxVnd": 400000,
-     "laborMinVnd": 200000,
-     "name": "Khung đỡ két nước",
-     "paintMaxVnd": 0,
-     "paintMinVnd": 0,
-     "partMaxVnd": 3750000,
-     "partMinVnd": 1200000,
-     "repairable": false,
-     "source": "phutungkia.vn (Sorento chính hãng 3,75tr); DaisanStore (MG5 1,2tr)"
-    }
-   ],
-   "part": "Khung sườn / Kết cấu"
-  }
- ],
- "repairReplaceRules": [
-  "Vỏ kim loại biến dạng dưới 30-40%, chưa gãy gân/rách tôn -> SỬA (gò + sơn).",
-  "Nhựa, kính, gioăng, phe cài vỡ/rách -> THAY MỚI 100%.",
-  "Chi phí sửa vượt 50% giá thay mới của chi tiết -> THAY (quy tắc PVI Điều 15.1.6).",
-  "Thanh gia cường chống va đập / khung xương đã cong -> THAY, không gò lại.",
-  "Chi tiết ẩn (dây điện, cảm biến, xốp cản, xà ngang nóc) không thấy trong ảnh -> gắn cờ cần tháo kiểm tra trực tiếp, không tự tính tiền.",
-  "Vỏ cản trong vòng 25cm quanh cảm biến điểm mù/radar: KHÔNG sửa/bả/sơn (chuẩn Stellantis/Nissan) -> THAY vỏ cản.",
-  "Clips/phe cài, bu-lông siết góc, keo dán kính/gioăng dán: dùng 1 lần, tháo ra là thay mới (chuẩn Nissan/Stellantis/Audi).",
-  "Thép UHSS kết cấu đã biến dạng: thay tại mối nối hãng, không gia nhiệt/nắn (chuẩn Nissan/I-CAR)."
- ],
- "scope": "Xe ô tô phổ thông tại Việt Nam. Giá gara tư nhân, chưa gồm VAT. Mỗi chi tiết: giá phụ tùng thay mới + công tháo lắp/gò + sơn. Chi tiết có giá 0 = không có giá công khai, cần báo giá hãng/kiểm tra trực tiếp.",
- "sources": [
-  {
-   "name": "1CAR Gara - Bảng giá phụ tùng thân vỏ",
-   "url": "https://1cargara.vn/phu-tung-than-vo-o-to.html"
-  },
-  {
-   "name": "Ô tô Mỹ Đình THC - Bảng giá sơn theo chi tiết",
-   "url": "https://otomydinhthc.com/bang-gia-son-xe-o-to-theo-tung-chi-tiet-hang-muc/"
-  },
-  {
-   "name": "Ô tô Mỹ Đình THC - Gò sơn BMW X5 / Kia Carnival (công tháo lắp, gò)",
-   "url": "https://otomydinhthc.com/go-son-xe-bmw-x5/"
-  },
-  {
-   "name": "Thiên Minh Auto Safety - Thay vỏ cửa, giá ổ khóa, gò tai sau",
-   "url": "https://thienminh-autosafety.com/thay-vo-xe-o-to-toyota-bi-mop-quy-trinh-va-chi-phi-sua-chua/"
-  },
-  {
-   "name": "Mcar Pro - Bảng giá đồng sơn + thời gian sơn",
-   "url": "https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet"
-  },
-  {
-   "name": "Thanh Phong Auto - Giá giờ công hãng vs gara ngoài",
-   "url": "https://thanhphongauto.com/chon-gara-ngoai-hay-gara-chinh-hang/"
-  },
-  {
-   "name": "PVI - Quy tắc bảo hiểm vật chất xe ô tô (ngưỡng sửa 50%, khấu hao)",
-   "url": "https://cms.pvi.digital/2026/05/23/quy-tac-bao-hiem-vat-chat-xe-o-to/"
-  },
-  {
-   "name": "Bảo Việt - Quy tắc BHVC ô tô QĐ 6556 (bảng khấu hao 0/15/25/35/50%)",
-   "url": "https://www.scribd.com/document/599590101/QT-BHVC-OTO"
-  },
-  {
-   "name": "Mytour - Danh sách giá phụ tùng chính hãng",
-   "url": "https://mytour.vn/vi/blog/bai-viet/danh-sach-gia-phu-tung-o-to-chinh-hang-moi-nhat.html"
-  },
-  {
-   "name": "Auto HC 579 - Giá sơn/gò/thay cản và tai xe",
-   "url": "https://autohc.vn/gia-son-badersoc-xe-o-to-moi-nhat-tai-ha-noi"
-  },
-  {
-   "name": "Sửa Chữa Ô Tô TPHCM - Bảng giá thay đèn pha 2026",
-   "url": "https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/"
-  },
-  {
-   "name": "Thanh Phong Auto - Bảng giá thay thế phụ tùng Suzuki",
-   "url": "https://thanhphongauto.com/bang-gia-thay-the-phu-tung-xe-suzuki/"
-  },
-  {
-   "name": "Mitchell estimating guide (qua Peachyback) - blend, tri-coat, overlap",
-   "url": "https://peachyback.com/blog/estimate-body-shop"
-  },
-  {
-   "name": "The Daily Automotive - Phân rã chi phí thay cửa",
-   "url": "https://thedailyautomotive.com/how-much-is-a-car-door/"
-  },
-  {
-   "name": "Ô tô Mỹ Đình THC - Báo giá sửa xe thật (C250, Mazda 3, BMW 320i, Brio, Accent)",
-   "url": "https://otomydinhthc.com/sua-chua-va-go-son-xe-mercedes-c250/"
-  },
-  {
-   "name": "Ô tô Mỹ Đình THC - Bảng giá gò hàn phục hồi + công tháo lắp từng món",
-   "url": "https://otomydinhthc.com/bang-gia-dich-vu-go-han-phuc-hoi-o-to-moi-nhat/"
-  },
-  {
-   "name": "XEtv - Chi phí hiệu chỉnh ADAS tại đại lý VN",
-   "url": "https://xetv.vn/threads/xe-o-to-cang-nhieu-cong-nghe-chi-phi-sua-chua-cang-dat-phai-lam-gi-de-khong-vo-vi.8751/"
-  },
-  {
-   "name": "Mercedes Bình Dương - Cửa xe bị kẹt (dây điện cửa)",
-   "url": "https://mercedesbinhduong.vn/bai-viet/cua-xe-o-to-bi-ket/"
-  },
-  {
-   "name": "ledoto.vn - Ballast đèn xenon",
-   "url": "https://ledoto.vn/danh-muc/den-xenon/?add-to-cart=720"
-  },
-  {
-   "name": "phutungotogiare.vn - Xốp đệm giảm chấn cản trước",
-   "url": "https://phutungotogiare.vn/san-pham/xop-dem-giam-chan-can-truoc-kia-forte-2018-2022-86520m6000"
-  },
-  {
-   "name": "Nissan Position Statement NPSB/18-420 - chi tiết dùng 1 lần (I-CAR)",
-   "url": "https://rts.i-car.com/images/pdf/oem-info/nissan/position-statements/35027.pdf"
-  },
-  {
-   "name": "Stellantis position statement 2025 - cấm sửa cản vùng cảm biến (Collision Repair Mag)",
-   "url": "https://www.collisionrepairmag.com/business/training/oem-certifications/article/15817653/position-stated-stellantis"
-  }
- ],
- "updated": "2026-11-30",
- "version": "1.1"
+  ],
+  "updated": "2026-12-02",
+  "version": "1.2"
 }
