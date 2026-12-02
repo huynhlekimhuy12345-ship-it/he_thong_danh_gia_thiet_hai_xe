@@ -19,7 +19,7 @@ CREATE TABLE meta (
     value TEXT NOT NULL
 );
 INSERT INTO "meta" VALUES('version','1.0');
-INSERT INTO "meta" VALUES('updated','2026-11-30');
+INSERT INTO "meta" VALUES('updated','2026-12-02');
 INSERT INTO "meta" VALUES('currency','VND');
 INSERT INTO "meta" VALUES('scope','Xe ô tô phổ thông tại Việt Nam. Giá KHÔNG phân biệt hãng/model xe. Chưa gồm VAT. Giá gara tư nhân; hãng chính hãng thường cao hơn 30-50%.');
 CREATE TABLE price_items (
@@ -46,8 +46,8 @@ INSERT INTO "price_items" VALUES(10,'Nắp cốp / Đuôi xe',1,'Mức 1: Xướ
 INSERT INTO "price_items" VALUES(11,'Nắp cốp / Đuôi xe',2,'Mức 2: Móp vừa','Gò + sơn',1200000,3000000,'cao',NULL);
 INSERT INTO "price_items" VALUES(12,'Nắp cốp / Đuôi xe',3,'Mức 3: Vỡ/Biến dạng nặng','Thay mới + sơn',3000000,7000000,'trung bình',NULL);
 INSERT INTO "price_items" VALUES(13,'Trần xe / Nóc xe',1,'Mức 1: Xước nhẹ','Sơn dặm',800000,1500000,'trung bình','Suy từ giá sơn nóc toàn bộ 1,5-3tr (Gia Đình Auto, GTX Auto Care, VietnamNet); dặm vết nhỏ rẻ hơn sơn cả nóc');
-INSERT INTO "price_items" VALUES(14,'Trần xe / Nóc xe',2,'Mức 2: Móp vừa','Gò + sơn',2000000,4500000,'trung bình','Gò móp (mưa đá, vật rơi) + sơn lại nóc; ước tính theo panel tương đương');
-INSERT INTO "price_items" VALUES(15,'Trần xe / Nóc xe',3,'Mức 3: Vỡ/Biến dạng nặng','Thay nóc + sơn',5000000,12000000,'trung bình','Ước tính theo panel tương đương (nắp capo thay mới 3,7-8tr) cộng công cắt/hàn; chưa có nguồn giá thay nóc riêng, giám định viên đối chiếu');
+INSERT INTO "price_items" VALUES(14,'Trần xe / Nóc xe',2,'Mức 2: Móp vừa','Gò + sơn',2000000,6000000,'cao','Công gò móp nóc THC 8/2026: không tháo trần 500.000đ, tháo trần 1.200.000–1.800.000đ, tháo cả kính chắn gió 2.000.000–2.800.000đ + sơn lại nóc 1,4–3,5tr');
+INSERT INTO "price_items" VALUES(15,'Trần xe / Nóc xe',3,'Mức 3: Vỡ/Biến dạng nặng','Thay nóc + sơn',6500000,15000000,'trung bình','Trọn gói thay nóc gồm vật tư + nhân công xe phổ thông 6.500.000–15.000.000đ (Mercedes Bình Dương: Morning 6,5–10tr, Accent 7–11tr, Vios 8–12tr, City 10–15tr); công thay nóc THC 3.500.000–4.500.000đ; SUV lớn/xe điện cao hơn (tới 35tr) — ngoài khoảng thì giám định viên đối chiếu');
 INSERT INTO "price_items" VALUES(16,'Tai xe / Vè (dè)',1,'Mức 1: Xước nhẹ','Sơn dặm',400000,1000000,'cao',NULL);
 INSERT INTO "price_items" VALUES(17,'Tai xe / Vè (dè)',2,'Mức 2: Móp vừa','Gò + sơn',800000,2500000,'cao',NULL);
 INSERT INTO "price_items" VALUES(18,'Tai xe / Vè (dè)',3,'Mức 3: Vỡ/Biến dạng nặng','Thay mới + sơn',2500000,6000000,'trung bình',NULL);
@@ -92,6 +92,7 @@ INSERT INTO "price_sources" VALUES(17,'GlasWeld Âu Lạc - Hàn kính ô tô b�
 INSERT INTO "price_sources" VALUES(18,'Thanh Phong Auto - Bảng giá thay thế phụ tùng Suzuki','https://thanhphongauto.com/bang-gia-thay-the-phu-tung-xe-suzuki/','Đối chiếu phụ tùng thay mới: cụm đèn pha 2,8-6tr, đèn hậu 1,8-4tr, capo 4-7tr, cản trước 2,8-5,5tr, cánh cửa 4,5-8tr, kính chắn gió 5-9tr, gương 1,5-2,8tr');
 INSERT INTO "price_sources" VALUES(19,'Sửa Chữa Ô Tô TPHCM - Bảng giá thay đèn pha ô tô tận nơi 2026','https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/','Đối chiếu thay nguyên cụm đèn pha: phổ thông 1,5-3tr, tầm trung 2,5-4,5tr, sang/nhập 4,5-9tr');
 INSERT INTO "price_sources" VALUES(20,'Vietnam CarPro - Sơn xước xe ô tô giá bao nhiêu','https://vietnamcarpro.vn/son-xuoc-xe-o-to-gia-bao-nhieu/','Đối chiếu phụ: dặm vết nhỏ 300-500k, cản từ 800k, cửa/capo 1tr, toàn xe 14tr');
+INSERT INTO "price_sources" VALUES(21,'Mercedes Bình Dương - Giá thay nóc xe ô tô theo dòng xe','https://mercedesbinhduong.vn/bai-viet/gia-noc-xe-o-to/','Trần xe / Nóc xe mức 3 (trọn gói thay nóc theo dòng xe)');
 CREATE TABLE reference_cases (
     ref_id           TEXT PRIMARY KEY,
     insurer          TEXT NOT NULL,
@@ -134,6 +135,8 @@ INSERT INTO "reference_cases" VALUES('REF_32','Garage Quang Đức (ước tính
 INSERT INTO "reference_cases" VALUES('REF_33','Garage Quang Đức (ước tính)','Mazda2','Tai xe + Cửa xe + Đèn pha',2,'Mức 2: Móp vừa','Va chạm bên lái: cửa trước lái móp nhăn sâu, tai xe biến dạng, đèn lái nứt, góc cản rách. Chi phí gara công bố ~gần 8.000.000đ, sửa 4 ngày — ước tính gara, chưa có hóa đơn.',8000000,NULL);
 INSERT INTO "reference_cases" VALUES('REF_34','Garage Quang Đức (ước tính)','Mazda CX5 2018','Đầu xe + Đèn pha + Tai xe',3,'Mức 3: Vỡ/Biến dạng nặng','Vỡ nặng góc đầu bên lái: đèn pha vỡ nát, tai xe dập, capo cong vênh, cản trước nứt vỡ. Chi phí gara công bố ~20.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.',20000000,NULL);
 INSERT INTO "reference_cases" VALUES('REF_35','Garage Quang Đức (ước tính)','Kia Seltos 2021','Cửa xe + Hông xe',2,'Mức 2: Móp vừa','Móp hai cửa bên lái, trầy sơn sâu lộ lót, ốp hốc bánh + lazang sau hư. Chi phí gara công bố ~10.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.',10000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_36','Garage Quang Đức (ước tính)','MG ZS','Đầu xe + Nắp capo + Đèn pha',3,'Mức 3: Vỡ/Biến dạng nặng','Va chạm nặng phần đầu vỡ máy: rách cản trước, biến dạng tai xe + xương tăng cứng + sắt xi, capo + bản lề, rách giàn nóng/két nước, đèn pha hai bên, túi khí bung. Chi phí gara công bố ~gần 80.000.000đ, sửa 15 ngày (xe có bảo hiểm thân vỏ) — ước tính gara, chưa có hóa đơn.',80000000,NULL);
+INSERT INTO "reference_cases" VALUES('REF_37','Vietnam Star Hà Nội (hóa đơn hãng)','Mercedes-Benz S400 2017','Cánh cửa',3,'Mức 3: Vỡ/Biến dạng nặng','Xe máy tông gãy gập cửa trước bên lái, tapi cửa bung. Hóa đơn đại lý chính hãng Vietnam Star: thay cửa + tapi + khóa + gioăng 260.234.360đ gồm thuế — giá hãng xe sang, dùng chuẩn mức độ.',260234360,NULL);
 CREATE TABLE reference_photos (
     ref_id   TEXT PRIMARY KEY,
     case_ref TEXT NOT NULL REFERENCES reference_cases (ref_id),
@@ -234,8 +237,15 @@ INSERT INTO "reference_photos" VALUES('REF_35b','REF_35','ref-35b-seltos-mop-cua
 INSERT INTO "reference_photos" VALUES('REF_35c','REF_35','ref-35c-seltos-mop-cua.jpg',3);
 INSERT INTO "reference_photos" VALUES('REF_35d','REF_35','ref-35d-seltos-mop-cua.jpg',4);
 INSERT INTO "reference_photos" VALUES('REF_35e','REF_35','ref-35e-seltos-mop-cua.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_36','REF_36','ref-36-mg-zs-nat-dau.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_36b','REF_36','ref-36b-mg-zs-nat-dau.jpg',2);
+INSERT INTO "reference_photos" VALUES('REF_36c','REF_36','ref-36c-mg-zs-nat-dau.jpg',3);
+INSERT INTO "reference_photos" VALUES('REF_36d','REF_36','ref-36d-mg-zs-nat-dau.jpg',4);
+INSERT INTO "reference_photos" VALUES('REF_36e','REF_36','ref-36e-mg-zs-nat-dau.jpg',5);
+INSERT INTO "reference_photos" VALUES('REF_37','REF_37','ref-37-s400-gay-cua.jpg',1);
+INSERT INTO "reference_photos" VALUES('REF_37b','REF_37','ref-37b-s400-gay-cua.jpg',2);
 DELETE FROM "sqlite_sequence";
-INSERT INTO "sqlite_sequence" VALUES('price_sources',20);
+INSERT INTO "sqlite_sequence" VALUES('price_sources',21);
 INSERT INTO "sqlite_sequence" VALUES('price_items',33);
 INSERT INTO "sqlite_sequence" VALUES('case_level_anchors',4);
 COMMIT;

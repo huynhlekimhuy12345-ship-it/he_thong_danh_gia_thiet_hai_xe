@@ -92,6 +92,10 @@ CASES = [
      "Vỡ nặng góc đầu bên lái: đèn pha vỡ nát, tai xe dập, capo cong vênh, cản trước nứt vỡ. Chi phí gara công bố ~20.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.", 20_000_000, None, "ref-34-cx5-vo-dau", 5),
     ("REF_35", "Garage Quang Đức (ước tính)", "Kia Seltos 2021", "Cửa xe + Hông xe", 2, "Mức 2: Móp vừa",
      "Móp hai cửa bên lái, trầy sơn sâu lộ lót, ốp hốc bánh + lazang sau hư. Chi phí gara công bố ~10.000.000đ, sửa 5 ngày — ước tính gara, chưa có hóa đơn.", 10_000_000, None, "ref-35-seltos-mop-cua", 5),
+    ("REF_36", "Garage Quang Đức (ước tính)", "MG ZS", "Đầu xe + Nắp capo + Đèn pha", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Va chạm nặng phần đầu vỡ máy: rách cản trước, biến dạng tai xe + xương tăng cứng + sắt xi, capo + bản lề, rách giàn nóng/két nước, đèn pha hai bên, túi khí bung. Chi phí gara công bố ~gần 80.000.000đ, sửa 15 ngày (xe có bảo hiểm thân vỏ) — ước tính gara, chưa có hóa đơn.", 80_000_000, None, "ref-36-mg-zs-nat-dau", 5),
+    ("REF_37", "Vietnam Star Hà Nội (hóa đơn hãng)", "Mercedes-Benz S400 2017", "Cánh cửa", 3, "Mức 3: Vỡ/Biến dạng nặng",
+     "Xe máy tông gãy gập cửa trước bên lái, tapi cửa bung. Hóa đơn đại lý chính hãng Vietnam Star: thay cửa + tapi + khóa + gioăng 260.234.360đ gồm thuế — giá hãng xe sang, dùng chuẩn mức độ.", 260_234_360, None, "ref-37-s400-gay-cua", 2),
 ]
 
 SCHEMA = """
@@ -207,8 +211,8 @@ def main():
 
     # Kiem tra
     checks = {
-        "price_sources": 20, "price_items": 33, "case_level_anchors": 4,
-        "reference_cases": 31, "reference_photos": 94,
+        "price_sources": 21, "price_items": 33, "case_level_anchors": 4,
+        "reference_cases": 33, "reference_photos": 101,
     }
     ok = True
     for tbl, expect in checks.items():
