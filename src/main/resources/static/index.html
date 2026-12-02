@@ -1620,42 +1620,55 @@ async function fetchOverpass(query){
   }
   throw lastErr || new Error('Overpass failed');
 }
+function parseGarages(data, sp){
+  // Chi lay diem sua O TO: truy van chi hoi shop=car_repair (sua xe may la
+  // shop=motorcycle_repair, khong hoi). Loc them theo ten de chac chan khong
+  // lot tiem xe may bi gan nham nhan tren du lieu mo.
+  const motoWords = ['xe máy', 'mô tô', 'motorcycle', 'motorbike'];
+  const seen = new Set();
+  return (data.elements||[]).map(e=>{
+    const lat = e.lat != null ? e.lat : (e.center||{}).lat;
+    const lng = e.lon != null ? e.lon : (e.center||{}).lon;
+    if(lat == null || lng == null) return null;
+    const t = e.tags || {};
+    // Ten gara: uu tien name, sau do brand/operator. Khong co ten nao thi
+    // coi la diem CHUA XAC MINH duoc (khong hien trong danh sach).
+    const name = t.name || t.brand || t.operator || null;
+    if(name && motoWords.some(w => name.toLowerCase().includes(w))) return null;
+    // Dia chi day du tu cac the addr:* cua OpenStreetMap
+    const street = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
+    const addr = t['addr:full'] || [street, t['addr:suburb'] || t['addr:district'], t['addr:city']].filter(Boolean).join(', ');
+    const g = {name, lat, lng, addr,
+      phone: t['contact:phone'] || t.phone || '',
+      hours: t.opening_hours || '',
+      dist: haversineKm(sp.lat, sp.lng, lat, lng)};
+    const key = (name || '') + '@' + lat.toFixed(4) + ',' + lng.toFixed(4);
+    if(seen.has(key)) return null; // bo trung node/way cua cung 1 gara
+    seen.add(key);
+    return g;
+  }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
+}
 async function loadNearestGarages(){
   const box = $('#nearestGarages');
   // Chua dinh vi -> tim quanh trung tam Da Nang (mac dinh hien tai);
   // da dinh vi -> tim quanh vi tri that cua nguoi dung.
   const sp = userPos || HOME_AREA;
   const nearLabel = userPos ? 'bạn' : 'Đà Nẵng – Quảng Nam';
-  box.innerHTML = '<span class="muted">Đang tìm gara gần ' + nearLabel + '…</span>';
-  const query = '[out:json][timeout:25];(node["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + '););out center 150;';
+  // Tim theo tung vong ban kinh tang dan: uu tien gara THAT gan (5km -> 10km
+  // -> 20km -> 30km), du it nhat 3 gara co ten thi dung lai. Nhu vay "gan
+  // nhat" la gan that, khong phai gara xa 15km van goi la gan nhat.
+  const radii = [5000, 10000, 20000, 30000];
   try{
-    const data = await fetchOverpass(query);
-    // Chi lay diem sua O TO: truy van chi hoi shop=car_repair (sua xe may la
-    // shop=motorcycle_repair, khong hoi). Loc them theo ten de chac chan khong
-    // lot tiem xe may bi gan nham nhan tren du lieu mo.
-    const motoWords = ['xe máy', 'mô tô', 'motorcycle', 'motorbike'];
-    const seen = new Set();
-    const parsed = (data.elements||[]).map(e=>{
-      const lat = e.lat != null ? e.lat : (e.center||{}).lat;
-      const lng = e.lon != null ? e.lon : (e.center||{}).lon;
-      if(lat == null || lng == null) return null;
-      const t = e.tags || {};
-      // Ten gara: uu tien name, sau do brand/operator. Khong co ten nao thi
-      // coi la diem CHUA XAC MINH duoc (khong hien trong danh sach).
-      const name = t.name || t.brand || t.operator || null;
-      if(name && motoWords.some(w => name.toLowerCase().includes(w))) return null;
-      // Dia chi day du tu cac the addr:* cua OpenStreetMap
-      const street = [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' ');
-      const addr = t['addr:full'] || [street, t['addr:suburb'] || t['addr:district'], t['addr:city']].filter(Boolean).join(', ');
-      const g = {name, lat, lng, addr,
-        phone: t['contact:phone'] || t.phone || '',
-        hours: t.opening_hours || '',
-        dist: haversineKm(sp.lat, sp.lng, lat, lng)};
-      const key = (name || '') + '@' + lat.toFixed(4) + ',' + lng.toFixed(4);
-      if(seen.has(key)) return null; // bo trung node/way cua cung 1 gara
-      seen.add(key);
-      return g;
-    }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
+    let parsed = [], usedRadius = 30000;
+    for(const r of radii){
+      box.innerHTML = '<span class="muted">Đang tìm gara trong ' + (r/1000) + ' km gần ' + nearLabel + '…</span>';
+      const query = '[out:json][timeout:25];(node["shop"="car_repair"](around:' + r + ',' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:' + r + ',' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:' + r + ',' + sp.lat + ',' + sp.lng + '););out center 150;';
+      const data = await fetchOverpass(query);
+      parsed = parseGarages(data, sp);
+      usedRadius = r;
+      if(parsed.filter(g=>g.name).length >= 3) break;
+    }
+    const radiusKm = usedRadius / 1000;
     // Danh sach chi hien gara CO TEN (xac minh duoc tren Google Maps).
     // Diem khong ten van ghim tren ban do nhung ghi ro chua xac minh.
     const named = parsed.filter(g=>g.name);
@@ -1684,8 +1697,8 @@ async function loadNearestGarages(){
         gmap.fitBounds(bounds, {padding: [36, 36], maxZoom: 14});
       }
     }
-    if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào có tên trong bán kính 30 km trên dữ liệu bản đồ mở — bấm nút "Mở trong Google Maps" ở dưới để tìm thêm.</span>'; return; }
-    box.innerHTML = '<h3 style="font-size:15px;margin-bottom:10px">🔧 Gara gần ' + nearLabel + ' nhất</h3>' + items.map(g=>
+    if(!items.length){ box.innerHTML = '<span class="muted">Chưa thấy gara nào có tên trong bán kính ' + radiusKm + ' km trên dữ liệu bản đồ mở — bấm nút "Mở trong Google Maps" ở dưới để tìm thêm.</span>'; return; }
+    box.innerHTML = '<h3 style="font-size:15px;margin-bottom:10px">🔧 Gara gần ' + nearLabel + ' nhất — trong ' + radiusKm + ' km</h3>' + items.map(g=>
       '<div class="garage-card">'
       + '<div class="garage-head"><span class="garage-name">🔧 '+esc(g.name)+'</span><span class="garage-dist">cách ~'+g.dist.toFixed(1)+' km</span></div>'
       + (g.addr ? '<div class="garage-line">📍 '+esc(g.addr)+'</div>' : '<div class="garage-line">📍 Chưa có địa chỉ trên bản đồ mở — bấm "Kiểm tra trên Google Maps" để xác nhận gara có thật</div>')
@@ -1695,9 +1708,9 @@ async function loadNearestGarages(){
       + '<a class="garage-btn" href="https://www.google.com/maps/dir/?api=1&destination='+g.lat+','+g.lng+'" target="_blank" rel="noopener">🧭 Chỉ đường</a>'
       + '<a class="garage-btn ghost" href="'+verifyUrl(g)+'" target="_blank" rel="noopener">🔎 Kiểm tra trên Google Maps</a>'
       + '</div></div>').join('')
-      + '<p class="muted" style="font-size:12px">Tìm thấy ' + named.length + ' gara ô tô có tên trong 30 km — danh sách hiện 8 chỗ gần nhất, tất cả đã ghim trên bản đồ'
+      + '<p class="muted" style="font-size:12px">Tìm thấy ' + named.length + ' gara ô tô có tên trong ' + radiusKm + ' km — danh sách hiện 8 chỗ gần nhất, tất cả đã ghim trên bản đồ'
       + (unnamed.length ? '; còn ' + unnamed.length + ' điểm sửa xe chưa có tên trên bản đồ mở (chưa xác minh được nên không đưa vào danh sách, vẫn ghim trên bản đồ)' : '')
-      + '. Dữ liệu từ bản đồ mở OpenStreetMap — trước khi đi, bấm "Kiểm tra trên Google Maps" ở từng gara để xác nhận gara có thật và đúng địa chỉ.</p>';
+      + '. Hệ thống tìm từ vòng 5 km rồi mở rộng dần tới khi đủ gara — gara thật gần hơn có thể chưa được vẽ lên bản đồ mở, bấm "Mở trong Google Maps" để xem đầy đủ hơn. Dữ liệu từ bản đồ mở OpenStreetMap — trước khi đi, bấm "Kiểm tra trên Google Maps" ở từng gara để xác nhận gara có thật và đúng địa chỉ.</p>';
   }catch(e){
     box.innerHTML = '<span class="muted">Không tải được danh sách gara (máy chủ dữ liệu chậm) — bấm nút định vị để thử lại, hoặc bấm "Mở trong Google Maps" ở dưới.</span>';
   }
