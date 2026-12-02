@@ -162,6 +162,26 @@ public class DatabaseService {
                 st.execute("ALTER TABLE reference_damages ADD COLUMN price_qualifier TEXT NOT NULL DEFAULT ''");
             } catch (Exception ignored) {
             }
+            // Dang ky xe CHO QUET anh goc: gui dang ky -> luu tam + AI quet o nen
+            // (status SCANNING -> SCAN_OK / SCAN_FAILED); nguoi dung xem ket qua
+            // roi bam Luu moi thanh ho so xe that (customer_vehicles).
+            st.execute("CREATE TABLE IF NOT EXISTS pending_registrations ("
+                    + "id TEXT PRIMARY KEY, "
+                    + "owner_name TEXT, "
+                    + "owner_dob TEXT, "
+                    + "license_plate TEXT NOT NULL, "
+                    + "customer_phone TEXT NOT NULL, "
+                    + "vehicle_type TEXT NOT NULL, "
+                    + "brand TEXT, model TEXT, "
+                    + "year INTEGER NOT NULL DEFAULT 0, "
+                    + "color TEXT, "
+                    + "photo_paths TEXT NOT NULL DEFAULT '[]', "
+                    + "status TEXT NOT NULL DEFAULT 'SCANNING', "
+                    + "scan_error TEXT, "
+                    + "scan_note TEXT, "
+                    + "defects_json TEXT NOT NULL DEFAULT '[]', "
+                    + "created_at TEXT NOT NULL, "
+                    + "updated_at TEXT NOT NULL)");
             st.execute("CREATE TABLE IF NOT EXISTS app_config ("
                     + "id TEXT PRIMARY KEY, "
                     + "api_key TEXT, "

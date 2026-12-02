@@ -1,6 +1,7 @@
 package com.aimotor.claim.controller;
 
 import com.aimotor.claim.model.CustomerVehicle;
+import com.aimotor.claim.model.PendingRegistration;
 import com.aimotor.claim.service.VehicleService;
 import com.aimotor.claim.service.VerificationAuditService;
 import org.springframework.core.io.ByteArrayResource;
@@ -126,6 +127,94 @@ public class VehicleController {
         CustomerVehicle saved = service.register(ownerName, ownerDateOfBirth, licensePlate, customerPhone, vehicleType,
                 brand, model, year, color, baselinePhotos);
         return ResponseEntity.status(HttpStatus.CREATED).body(VehicleService.maskedCopy(saved));
+    }
+
+    // ================= Dang ky CHO QUET (quet anh goc chay nen) =================
+
+    /**
+     * Gui dang ky xe: luu tam + AI quet anh goc o nen, tra ve ngay o trang thai
+     * SCANNING. Nguoi dung thoat ra lam viec khac duoc; quet xong chuong bao.
+     */
+    @PostMapping(value = "/pending", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<PendingDto> submitPending(
+            @RequestParam("ownerName") String ownerName,
+            @RequestParam(value = "ownerDateOfBirth", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) java.time.LocalDate ownerDateOfBirth,
+            @RequestParam("licensePlate") String licensePlate,
+            @RequestParam("customerPhone") String customerPhone,
+            @RequestParam("vehicleType") String vehicleType,
+            @RequestParam(value = "brand", required = false) String brand,
+            @RequestParam(value = "model", required = false) String model,
+            @RequestParam(value = "year", required = false, defaultValue = "0") int year,
+            @RequestParam(value = "color", required = false) String color,
+            @RequestParam(value = "baselinePhotos", required = false) MultipartFile[] baselinePhotos) throws Exception {
+        PendingRegistration saved = service.submitRegistration(ownerName, ownerDateOfBirth, licensePlate,
+                customerPhone, vehicleType, brand, model, year, color, baselinePhotos);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body(PendingDto.from(saved));
+    }
+
+    /** Danh sach dang ky dang cho quet (bien so + SDT da che). */
+    @GetMapping("/pending")
+    public List<PendingDto> listPending() {
+        return service.listPending().stream().map(PendingDto::from).toList();
+    }
+
+    /** Bam Luu: dang ky cho da quet dat -> thanh ho so xe that. */
+    @PostMapping("/pending/{id}/confirm")
+    public ResponseEntity<CustomerVehicle> confirmPending(@PathVariable String id) throws Exception {
+        CustomerVehicle saved = service.confirmPending(id);
+        return ResponseEntity.status(HttpStatus.CREATED).body(VehicleService.maskedCopy(saved));
+    }
+
+    /** Xoa 1 dang ky cho + anh tam. */
+    @DeleteMapping("/pending/{id}")
+    public Map<String, Object> deletePending(@PathVariable String id) {
+        service.deletePending(id);
+        return Map.of("ok", true);
+    }
+
+    /** Anh goc tam cua dang ky cho (de xem lai truoc khi bam Luu). */
+    @GetMapping("/pending/{id}/photo/{index}")
+    public ResponseEntity<Resource> pendingPhoto(@PathVariable String id,
+                                                 @PathVariable int index) throws Exception {
+        var pendingOpt = service.findPending(id);
+        if (pendingOpt.isEmpty()) return ResponseEntity.notFound().build();
+        List<String> paths = pendingOpt.get().getPhotoPaths();
+        if (paths == null || index < 0 || index >= paths.size()) return ResponseEntity.notFound().build();
+        Path file = Paths.get(paths.get(index));
+        if (!Files.exists(file)) return ResponseEntity.notFound().build();
+        String name = file.getFileName().toString().toLowerCase();
+        MediaType type = name.endsWith(".png") ? MediaType.IMAGE_PNG
+                : name.endsWith(".webp") ? MediaType.parseMediaType("image/webp")
+                : MediaType.IMAGE_JPEG;
+        byte[] bytes = Files.readAllBytes(file);
+        return ResponseEntity.ok().contentType(type).body(new ByteArrayResource(bytes));
+    }
+
+    /** Dang ky cho tra ve giao dien: bien so + SDT da che, kem trang thai quet + ket qua. */
+    public record PendingDto(String id, String ownerName, String ownerDateOfBirth,
+                             String licensePlate, String customerPhone, String vehicleType,
+                             String brand, String model, int year, String color,
+                             List<String> photoUrls, String status, String scanError,
+                             String scanNote, List<CustomerVehicle.BaselineDefect> defects,
+                             String createdAt, String updatedAt) {
+        static PendingDto from(PendingRegistration p) {
+            List<String> urls = new ArrayList<>();
+            List<String> paths = p.getPhotoPaths() == null ? List.of() : p.getPhotoPaths();
+            for (int i = 0; i < paths.size(); i++) {
+                urls.add("/api/vehicles/pending/" + p.getId() + "/photo/" + i);
+            }
+            return new PendingDto(p.getId(), p.getOwnerName(),
+                    p.getOwnerDateOfBirth() == null ? null
+                            : p.getOwnerDateOfBirth().format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                    VehicleService.maskPlate(p.getLicensePlate()),
+                    VehicleService.maskPhone(p.getCustomerPhone()),
+                    p.getVehicleType(), p.getBrand(), p.getModel(), p.getYear(), p.getColor(),
+                    urls, p.getStatus(), p.getScanError(), p.getScanNote(),
+                    p.getDefects() == null ? List.of() : p.getDefects(),
+                    p.getCreatedAt() == null ? null : p.getCreatedAt().toString(),
+                    p.getUpdatedAt() == null ? null : p.getUpdatedAt().toString());
+        }
     }
 
     /**

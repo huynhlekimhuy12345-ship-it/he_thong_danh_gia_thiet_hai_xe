@@ -278,7 +278,7 @@
   <section class="panel active" id="panel-vehicle">
     <div class="card">
       <h2>Mua bảo hiểm — Đăng ký hồ sơ xe gốc</h2>
-      <p class="hint">Bước đầu tiên khi mua bảo hiểm: ghi đầy đủ thông tin chủ xe + xe, và chụp ảnh toàn bộ xe lúc còn nguyên vẹn (ảnh gốc). Khi bấm lưu, <b>AI sẽ quét ảnh gốc</b>: biển số trong ảnh phải khớp biển số đã nhập, các ảnh phải cùng 1 xe và khớp thông tin đã khai — sai là từ chối đăng ký. AI cũng ghi lại các lỗi nhỏ có sẵn trên xe; sau này xe hư hại, AI đối chiếu với tình trạng ban đầu này và chỉ tính tiền phần hư mới phát sinh.</p>
+      <p class="hint">Bước đầu tiên khi mua bảo hiểm: ghi đầy đủ thông tin chủ xe + xe, và chụp ảnh toàn bộ xe lúc còn nguyên vẹn (ảnh gốc). Bấm <b>Gửi đăng ký</b> thì <b>AI quét ảnh gốc ở nền</b> (thoát ra làm việc khác được, xong sẽ có chuông 🔔 báo): biển số trong ảnh phải khớp biển số đã nhập, các ảnh phải cùng 1 xe và khớp thông tin đã khai — sai là từ chối đăng ký. Quét đạt thì bấm vào thông báo xem kết quả rồi bấm <b>Lưu vào xe đã đăng ký</b> mới thành hồ sơ xe. AI cũng ghi lại các lỗi nhỏ có sẵn trên xe; sau này xe hư hại, AI đối chiếu với tình trạng ban đầu này và chỉ tính tiền phần hư mới phát sinh.</p>
       <div class="grid2">
         <div><label>Tên chủ xe *</label><input id="v-owner" placeholder="VD: Nguyễn Văn A"><div class="field-err" id="err-v-owner"></div></div>
         <div><label>Ngày sinh chủ xe *</label><input id="v-dob" type="text" inputmode="numeric" placeholder="dd/mm/yyyy — VD: 15/05/1990"><div class="field-err" id="err-v-dob"></div></div>
@@ -305,8 +305,13 @@
         <div><b>☐</b> Ảnh toàn xe ban đầu: góc trước · góc sau · sườn trái · sườn phải · <b>trần xe</b></div>
         <div><b>☐</b> Biển số / VIN · Cốp xe · (khuyến nghị) cận cảnh các vết xước cũ nếu có</div>
       </div>
-      <div style="margin-top:16px"><button class="btn" id="btnRegister">💾 Lưu hồ sơ xe</button></div>
+      <div style="margin-top:16px"><button class="btn" id="btnRegister">📤 Gửi đăng ký — AI quét ảnh gốc</button></div>
       <div id="registerResult" style="margin-top:14px"></div>
+    </div>
+    <div class="card" id="pendingCard" style="display:none">
+      <h2>Đăng ký đang chờ quét</h2>
+      <p class="hint">AI quét ảnh gốc chạy nền — xong sẽ có chuông 🔔 báo. Bấm <b>Xem kết quả</b>: quét đạt thì bấm <b>Lưu vào xe đã đăng ký</b> mới thành hồ sơ xe chính thức.</p>
+      <div id="pendingList"><span class="muted">Đang tải…</span></div>
     </div>
     <div class="card">
       <h2>Xe đã đăng ký</h2>
@@ -397,7 +402,7 @@
       <h2>Hướng dẫn nhanh</h2>
       <p class="hint" style="line-height:1.8">
         1️⃣ Vào tab <b>Cài đặt</b> nhập Gemini API key.<br>
-        2️⃣ Khi mua bảo hiểm, vào tab <b>Mua bảo hiểm</b>: ghi đầy đủ thông tin chủ xe + xe, chụp ảnh toàn bộ xe lúc còn nguyên vẹn — AI quét ảnh gốc (biển số phải khớp, cùng 1 xe) và ghi lại lỗi có sẵn.<br>
+        2️⃣ Khi mua bảo hiểm, vào tab <b>Mua bảo hiểm</b>: ghi đầy đủ thông tin chủ xe + xe, chụp ảnh toàn bộ xe lúc còn nguyên vẹn, bấm Gửi đăng ký — AI quét ảnh gốc ở nền (biển số phải khớp, cùng 1 xe), xong báo chuông 🔔; xem kết quả đạt rồi bấm Lưu mới thành hồ sơ xe, AI ghi lại lỗi có sẵn.<br>
         3️⃣ Khi xe bị hư hại, vào tab <b>Thẩm định</b>: nhập biển số + SĐT + loại xe đã đăng ký, bấm "Tìm xe của tôi", xác nhận đúng xe gốc, rồi mới chụp ảnh hư hại và gửi. AI ra báo cáo xong, giám định viên có thể <b>chỉnh sửa</b> từng vết rồi <b>in form đánh giá</b>.<br>
         4️⃣ Muốn xem tình trạng bồi thường: vào tab <b>Tra cứu bồi thường</b>, nhập biển số + loại xe + SĐT.<br>
         5️⃣ AI sẽ phản biện nếu ảnh mờ, không phải xe, thiếu góc hoặc sai xe — bổ sung ảnh theo yêu cầu rồi gửi lại.<br>
@@ -440,8 +445,8 @@ async function api(path, opts={}){
 }
 
 // ---------- Man hinh cho: hien moi lan AI chay (quet anh goc / tham dinh / goi y gia) ----------
-// Rieng tham dinh chay o nen (allowExit=true): co nut Thoat ra de nguoi dung
-// kiem tra ho so khac / thao tac khac, AI xong thi chuong bao.
+// Tham dinh + quet anh goc luc dang ky chay o nen (allowExit=true): co nut
+// Thoat ra de nguoi dung kiem tra ho so khac / thao tac khac, AI xong thi chuong bao.
 let waitingExited = false;
 function showAiWaiting(title, allowExit){
   $('#aiWaitingTitle').textContent = title || 'AI đang xử lý…';
@@ -1122,23 +1127,14 @@ $('#btnRegister').addEventListener('click', async ()=>{
   fd.append('year', String(year));
   fd.append('color', color);
   for(const f of baselineFiles) fd.append('baselinePhotos', f);
-  showAiWaiting('AI đang quét ảnh gốc…');
+  // Gui dang ky -> AI quet anh goc o NEN (co nut Thoat ra lam viec khac);
+  // quet xong chuong bao, bam vao xem ket qua roi bam Luu moi thanh ho so xe.
+  showAiWaiting('AI đang quét ảnh gốc…', true);
   try{
-    const saved = await api('/api/vehicles', {method:'POST', body:fd});
-    toast('Đã lưu hồ sơ xe.'); loadVehicles();
-    // Hien ket qua quet anh goc: bien so khop + loi co san da ghi nhan (neu co).
-    const defects = saved.baselineDefects || [];
-    let html = '<div class="banner ok"><b>✅ AI đã quét ảnh gốc: biển số khớp, cùng 1 xe, khớp thông tin đã khai.</b>';
-    if(defects.length){
-      html += '<br>Đã ghi nhận <b>'+defects.length+' lỗi có sẵn</b> (lúc thẩm định sẽ không tính tiền các lỗi này):<ul>'
-        + defects.map(d=>'<li>'+esc(d.partName)+': '+esc(d.description||'')+'</li>').join('') + '</ul>';
-    } else {
-      html += '<br>Không phát hiện lỗi có sẵn trên xe.';
-    }
-    if(saved.baselineScanNote) html += '<br><span class="muted">Nhận xét của AI: '+esc(saved.baselineScanNote)+'</span>';
-    html += '</div>';
-    $('#registerResult').innerHTML = html;
+    await api('/api/vehicles/pending', {method:'POST', body:fd});
+    $('#registerResult').innerHTML = '<div class="banner warn"><b>⏳ Đã gửi đăng ký — AI đang quét ảnh gốc ở nền.</b><br>Quét xong sẽ có chuông 🔔 báo ở góc trên. Bấm vào thông báo (hoặc mục <b>Đăng ký đang chờ quét</b> ở dưới) để xem kết quả — đạt thì bấm <b>Lưu vào xe đã đăng ký</b>.</div>';
     resetRegisterForm();
+    loadPending(); refreshBell();
   }catch(e){
     // Loi server cung gan dung o: bien so trung/sai -> o bien so, ngay sinh -> o ngay sinh...
     const m = e.message || '';
@@ -1165,6 +1161,81 @@ async function loadVehicles(){
       + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px" onclick="deleteVehicle(\''+v.id+'\', \''+esc(v.ownerName||'')+'\', \''+maskPlate(v.licensePlate)+'\')">🗑️ Xóa</button></div>').join('');
   }catch(e){ $('#vehicleList').innerHTML = '<span class="muted">Không tải được: '+e.message+'</span>'; }
 }
+
+// ---------- Dang ky cho quet: danh sach + xem ket qua + Luu / Xoa ----------
+function pendingStatusChip(p){
+  if(p.status === 'SCAN_OK') return '<span class="pill ok">✅ Quét đạt — chờ bấm Lưu</span>';
+  if(p.status === 'SCAN_FAILED') return '<span class="pill bad">⛔ Quét không đạt</span>';
+  return '<span class="pill warn">⏳ AI đang quét…</span>';
+}
+async function loadPending(){
+  try{
+    const list = await api('/api/vehicles/pending');
+    const card = $('#pendingCard');
+    if(!list.length){ card.style.display = 'none'; return; }
+    card.style.display = '';
+    $('#pendingList').innerHTML = list.map(p=>'<div class="veh" style="padding:10px 0;border-bottom:1px solid var(--card-border)"><b>'+(p.ownerName||'—')+'</b> · <b>'+maskPlate(p.licensePlate)+'</b> · '+p.vehicleType+' '+(p.brand||'')+' '+(p.model||'')+' '+(p.year||'')
+      +' · Màu: '+p.color+' · SĐT: '+maskPhone(p.customerPhone)+' · Ảnh gốc: '+(p.photoUrls||[]).length+' ảnh · '+pendingStatusChip(p)
+      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px;margin-left:8px" onclick="openPendingReview(\''+p.id+'\')">👁️ Xem kết quả</button>'
+      + ' <button class="btn ghost" style="padding:6px 11px;font-size:12px" onclick="deletePending(\''+p.id+'\', \''+esc(p.ownerName||'')+'\', \''+maskPlate(p.licensePlate)+'\')">🗑️ Xóa</button></div>').join('');
+  }catch(e){ /* chua ket noi duoc thi im lang, lan sau thu lai */ }
+}
+async function openPendingReview(id){
+  markPendingSeen(id);
+  $('#bellPanel').classList.remove('show');
+  const box = $('#pendingDetail');
+  box.innerHTML = '<span class="muted">Đang tải kết quả quét…</span>';
+  $('#pendingModal').style.display = 'flex';
+  try{
+    const list = await api('/api/vehicles/pending');
+    const p = list.find(x=>x.id === id);
+    if(!p){ box.innerHTML = '<span class="muted">Đăng ký chờ này không còn nữa (đã lưu hoặc đã xóa).</span>'; loadPending(); return; }
+    let html = '<h3 style="margin-bottom:8px">🚗 Kết quả quét ảnh gốc — '+(p.ownerName||'—')+' · '+maskPlate(p.licensePlate)+'</h3>'
+      + '<p class="muted" style="font-size:13px">'+p.vehicleType+' '+(p.brand||'')+' '+(p.model||'')+' '+(p.year||'')+' · Màu: '+p.color+' · SĐT: '+maskPhone(p.customerPhone)+' · Sinh: '+(p.ownerDateOfBirth||'—')+'</p>';
+    if((p.photoUrls||[]).length){
+      html += '<div class="thumbs" style="margin:10px 0">' + p.photoUrls.map(u=>'<div class="thumb"><img src="'+u+'" alt="Ảnh gốc"></div>').join('') + '</div>';
+    }
+    if(p.status === 'SCANNING'){
+      html += '<div class="banner warn"><b>⏳ AI vẫn đang quét ảnh gốc…</b><br>Quét xong sẽ có chuông 🔔 báo. Đóng cửa sổ này và làm việc khác cũng được.</div>';
+    } else if(p.status === 'SCAN_OK'){
+      html += '<div class="banner ok"><b>✅ AI đã quét ảnh gốc: biển số khớp, cùng 1 xe, khớp thông tin đã khai.</b>';
+      const defects = p.defects || [];
+      if(defects.length){
+        html += '<br>Đã ghi nhận <b>'+defects.length+' lỗi có sẵn</b> (lúc thẩm định sẽ không tính tiền các lỗi này):<ul>'
+          + defects.map(d=>'<li>'+esc(d.partName)+': '+esc(d.description||'')+'</li>').join('') + '</ul>';
+      } else {
+        html += '<br>Không phát hiện lỗi có sẵn trên xe.';
+      }
+      if(p.scanNote) html += '<br><span class="muted">Nhận xét của AI: '+esc(p.scanNote)+'</span>';
+      html += '</div>'
+        + '<div style="margin-top:14px"><button class="btn" onclick="confirmPending(\''+p.id+'\')">✅ Lưu vào xe đã đăng ký</button></div>';
+    } else {
+      html += '<div class="banner bad"><b>⛔ Quét ảnh gốc không đạt.</b><br>'+esc(p.scanError||'Không rõ lý do.')+'</div>'
+        + '<div style="margin-top:14px"><button class="btn danger" onclick="deletePending(\''+p.id+'\', \''+esc(p.ownerName||'')+'\', \''+maskPlate(p.licensePlate)+'\')">🗑️ Xóa đăng ký chờ</button>'
+        + ' <span class="muted" style="font-size:13px">Xóa xong đăng ký lại từ đầu với ảnh/thông tin đúng.</span></div>';
+    }
+    box.innerHTML = html;
+  }catch(e){ box.innerHTML = '<span class="muted">Không tải được: '+esc(e.message)+'</span>'; }
+}
+function closePendingReview(){ $('#pendingModal').style.display = 'none'; }
+async function confirmPending(id){
+  try{
+    await api('/api/vehicles/pending/' + id + '/confirm', {method:'POST'});
+    toast('Đã lưu vào xe đã đăng ký.');
+    closePendingReview();
+    loadVehicles(); loadPending(); refreshBell();
+  }catch(e){ toast('Lỗi: ' + e.message); }
+}
+async function deletePending(id, owner, plateMasked){
+  if(!confirm('Xóa đăng ký chờ của ' + owner + ' (' + plateMasked + ')? Ảnh gốc tạm cũng bị xóa.')) return;
+  try{
+    await api('/api/vehicles/pending/' + id, {method:'DELETE'});
+    toast('Đã xóa đăng ký chờ.');
+    closePendingReview();
+    loadPending(); refreshBell();
+  }catch(e){ toast('Lỗi: ' + e.message); }
+}
+setInterval(loadPending, 10000);
 
 // ---------- Chinh sua / xoa ho so xe da dang ky ----------
 // Sua thong tin khai sai (ten chu xe, ngay sinh, SDT, loai xe, hang/dong/nam,
@@ -1363,6 +1434,7 @@ $('#btnSaveRef').addEventListener('click', async ()=>{
 // bam vao 1 thong bao thi mo chi tiet ho so do. Lan dau mo trang danh dau
 // tat ca ho so cu la da xem de khong bao don.
 const SEEN_KEY = 'aimotor_seen_claims';
+const SEEN_PENDING_KEY = 'aimotor_seen_pending';
 function seenClaimIds(){
   try{ return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); }catch(e){ return new Set(); }
 }
@@ -1371,25 +1443,46 @@ function markClaimSeen(id){
   try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
   refreshBell();
 }
+function seenPendingIds(){
+  try{ return new Set(JSON.parse(localStorage.getItem(SEEN_PENDING_KEY) || '[]')); }catch(e){ return new Set(); }
+}
+function markPendingSeen(id){
+  const s = seenPendingIds(); s.add(id);
+  try{ localStorage.setItem(SEEN_PENDING_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
+  refreshBell();
+}
 let bellInitDone = false;
 async function refreshBell(){
   try{
     const list = await api('/api/assessments');
     const finished = list.filter(r=>r.validationStatus && r.validationStatus !== 'PROCESSING');
+    // Dang ky cho da quet xong (dat / khong dat) cung bao chuong nhu ho so tham dinh.
+    let pendings = [];
+    try{ pendings = await api('/api/vehicles/pending'); }catch(e){}
+    const pendingDone = pendings.filter(p=>p.status && p.status !== 'SCANNING');
     if(!bellInitDone){
       const s = seenClaimIds();
       finished.forEach(r=>s.add(r.id));
       try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
+      const sp = seenPendingIds();
+      pendingDone.forEach(p=>sp.add(p.id));
+      try{ localStorage.setItem(SEEN_PENDING_KEY, JSON.stringify([...sp].slice(-200))); }catch(e){}
       bellInitDone = true;
     }
     const seen = seenClaimIds();
     const fresh = finished.filter(r=>!seen.has(r.id));
+    const seenP = seenPendingIds();
+    const freshP = pendingDone.filter(p=>!seenP.has(p.id));
     const badge = $('#bellCount');
-    badge.textContent = fresh.length;
-    badge.classList.toggle('show', fresh.length > 0);
+    badge.textContent = fresh.length + freshP.length;
+    badge.classList.toggle('show', fresh.length + freshP.length > 0);
     const box = $('#bellList');
-    if(!fresh.length){ box.innerHTML = '<div class="bell-empty">Chưa có thông báo mới.</div>'; return; }
-    box.innerHTML = fresh.slice(0,10).map(r=>'<div class="bell-item" onclick="openBellClaim(\''+r.id+'\',\''+r.claimId+'\')">'
+    if(!fresh.length && !freshP.length){ box.innerHTML = '<div class="bell-empty">Chưa có thông báo mới.</div>'; return; }
+    box.innerHTML = freshP.slice(0,10).map(p=>'<div class="bell-item" onclick="openPendingReview(\''+p.id+'\')">'
+      + '🚗 <b>Quét ảnh gốc</b> · '+(p.ownerName||'—')+' · '+maskPlate(p.licensePlate)+'<br>'
+      + (p.status==='SCAN_OK' ? '✅ Quét đạt — bấm để xem và lưu vào xe đã đăng ký' : '⛔ Quét không đạt — bấm để xem lý do')
+      + '<br><span class="muted">'+(p.updatedAt?new Date(p.updatedAt).toLocaleString('vi-VN'):'')+' · Bấm để xem kết quả</span></div>').join('')
+      + fresh.slice(0,10).map(r=>'<div class="bell-item" onclick="openBellClaim(\''+r.id+'\',\''+r.claimId+'\')">'
       + '<b>'+r.claimId+'</b> · '+(r.ownerName||'—')+' · '+maskPlate(r.licensePlate)+'<br>'
       + (r.validationStatus==='OK'
           ? '✅ Đã thẩm định xong — bồi thường thực nhận <b>'+fmt(r.netCompensationVnd||0)+'</b>'
@@ -1583,8 +1676,16 @@ document.querySelectorAll('#garageChips .chip').forEach(chip=>{
   });
 });
 
-loadConfig(); loadHistory(); loadVehicles(); loadRefs(); refreshBell();
+loadConfig(); loadHistory(); loadVehicles(); loadPending(); loadRefs(); refreshBell();
 </script>
+<!-- Ket qua quet anh goc cua dang ky cho: xem xong bam Luu moi thanh ho so xe -->
+<div id="pendingModal" class="overlay" style="display:none" onclick="if(event.target===this)closePendingReview()">
+  <div class="card modal-card">
+    <div style="text-align:right"><button class="btn ghost" onclick="closePendingReview()">✕ Đóng</button></div>
+    <div id="pendingDetail"></div>
+  </div>
+</div>
+
 <div id="claimModal" class="overlay" style="display:none" onclick="if(event.target===this)closeClaimDetail()">
   <div class="card modal-card">
     <div style="text-align:right"><button class="btn ghost" onclick="closeClaimDetail()">✕ Đóng</button></div>

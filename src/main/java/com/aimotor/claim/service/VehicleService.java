@@ -1,9 +1,12 @@
 package com.aimotor.claim.service;
 
 import com.aimotor.claim.model.CustomerVehicle;
+import com.aimotor.claim.model.PendingRegistration;
 import com.aimotor.claim.model.VehicleConditionLog;
 import com.aimotor.claim.repository.CustomerVehicleRepository;
+import com.aimotor.claim.repository.PendingRegistrationRepository;
 import com.aimotor.claim.repository.VehicleConditionLogRepository;
+import jakarta.annotation.PreDestroy;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -11,10 +14,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /** Ho so xe goc + xac minh danh tinh xe (bien so + SDT + loai xe). */
 @Service
@@ -26,18 +35,33 @@ public class VehicleService {
     private final ImagePreprocessingService imageService;
     private final GeminiService geminiService;
     private final VehicleConditionLogRepository conditionLogRepository;
+    private final PendingRegistrationRepository pendingRepository;
 
     @Value("${app.storage.vehicle-dir:./storage/vehicles}")
     private String vehicleDir;
 
+    @Value("${app.storage.pending-dir:./storage/pending}")
+    private String pendingDir;
+
+    /** Luong quet anh goc o nen: gui dang ky xong tra ve ngay, AI quet o day,
+     *  xong thi cap nhat trang thai — giao dien hien chuong bao. */
+    private final ExecutorService scanExecutor = Executors.newFixedThreadPool(2);
+
+    @PreDestroy
+    void shutdownScanExecutor() {
+        scanExecutor.shutdownNow();
+    }
+
     public VehicleService(CustomerVehicleRepository repository,
                           ImagePreprocessingService imageService,
                           GeminiService geminiService,
-                          VehicleConditionLogRepository conditionLogRepository) {
+                          VehicleConditionLogRepository conditionLogRepository,
+                          PendingRegistrationRepository pendingRepository) {
         this.repository = repository;
         this.imageService = imageService;
         this.geminiService = geminiService;
         this.conditionLogRepository = conditionLogRepository;
+        this.pendingRepository = pendingRepository;
     }
 
     /** Chuan hoa bien so: viet hoa, bo khoang trang / gach ngang / cham. */
@@ -237,6 +261,235 @@ public class VehicleService {
             log.warn("Khong ghi duoc moc tinh trang ban dau cho xe {}: {}", plate, e.getMessage());
         }
         return saved;
+    }
+
+    // ================= Dang ky CHO QUET (quet anh goc chay nen) =================
+
+    /**
+     * Gui dang ky xe: kiem tra thong tin co ban, luu tam anh + ho so o trang
+     * thai SCANNING roi tra ve ngay; AI quet anh goc o nen. Quet xong giao dien
+     * bao chuong, nguoi dung xem ket qua va bam Luu (confirmPending) moi thanh
+     * ho so xe that.
+     */
+    public PendingRegistration submitRegistration(String ownerName, java.time.LocalDate ownerDateOfBirth,
+                                                  String licensePlate, String customerPhone, String vehicleType,
+                                                  String brand, String model, int year, String color,
+                                                  MultipartFile[] baselinePhotos) throws IOException {
+        String plate = normalizePlate(licensePlate);
+        String phone = normalizePhone(customerPhone);
+        if (ownerName == null || ownerName.isBlank() || ownerDateOfBirth == null
+                || plate.isBlank() || phone.isBlank()
+                || vehicleType == null || vehicleType.isBlank()) {
+            throw new IllegalArgumentException("Thiếu tên chủ xe, ngày sinh, biển số, SĐT hoặc loại xe.");
+        }
+        if (ownerDateOfBirth.isAfter(java.time.LocalDate.now())) {
+            throw new IllegalArgumentException("Ngày sinh không được lớn hơn ngày hiện tại.");
+        }
+        if (repository.existsByLicensePlate(plate)) {
+            throw new IllegalArgumentException("Biển số " + plate + " đã có hồ sơ xe. Dùng chức năng cập nhật hoặc dùng biển số khác.");
+        }
+        if (pendingRepository.existsByLicensePlate(plate)) {
+            throw new IllegalArgumentException("Biển số " + plate + " đang có 1 đăng ký chờ quét. Xem kết quả quét ở mục Đăng ký đang chờ (hoặc xóa đăng ký chờ đó) rồi đăng ký lại.");
+        }
+        List<MultipartFile> photos = new ArrayList<>();
+        if (baselinePhotos != null) {
+            for (MultipartFile photo : baselinePhotos) {
+                if (photo != null && !photo.isEmpty()) {
+                    imageService.validateImage(photo);
+                    photos.add(photo);
+                }
+            }
+        }
+        if (photos.isEmpty()) {
+            throw new IllegalArgumentException("Hãy chụp ảnh gốc của xe lúc mua bảo hiểm (4 góc ngoại thất + biển số + cốp) để AI quét đối chiếu.");
+        }
+        PendingRegistration pending = new PendingRegistration();
+        pending.setId(UUID.randomUUID().toString());
+        pending.setOwnerName(ownerName.trim());
+        pending.setOwnerDateOfBirth(ownerDateOfBirth);
+        pending.setLicensePlate(plate);
+        pending.setCustomerPhone(phone);
+        pending.setVehicleType(vehicleType.trim());
+        pending.setBrand(brand);
+        pending.setModel(model);
+        pending.setYear(year);
+        pending.setColor(color);
+        pending.setStatus(PendingRegistration.STATUS_SCANNING);
+        // Luu anh xuong dia ngay (AI quet o nen doc tu dia, khong giu MultipartFile).
+        List<String> photoPaths = new ArrayList<>();
+        for (MultipartFile photo : photos) {
+            photoPaths.add(imageService.storeFile(photo, Paths.get(pendingDir, pending.getId())));
+        }
+        pending.setPhotoPaths(photoPaths);
+        PendingRegistration saved = pendingRepository.save(pending);
+        scanExecutor.submit(() -> runScanAsync(saved));
+        return saved;
+    }
+
+    /** AI quet anh goc o nen cho 1 dang ky cho; xong thi ghi trang thai + ket qua. */
+    private void runScanAsync(PendingRegistration pending) {
+        try {
+            List<String> baselineBase64 = new ArrayList<>();
+            for (String path : pending.getPhotoPaths()) {
+                baselineBase64.add(imageService.fileToBase64(Paths.get(path)));
+            }
+            GeminiService.BaselineScanResult scan = geminiService.scanBaseline(
+                    pending.getVehicleType(), pending.getColor(), pending.getBrand(),
+                    pending.getModel(), pending.getYear(), baselineBase64);
+            String error = checkScanResult(scan, pending.getLicensePlate(), pending.getBrand());
+            if (error != null) {
+                pending.setStatus(PendingRegistration.STATUS_SCAN_FAILED);
+                pending.setScanError(error);
+                pending.setScanNote(scan.note());
+            } else {
+                List<CustomerVehicle.BaselineDefect> defects = new ArrayList<>();
+                if (scan.defects() != null) {
+                    for (GeminiService.BaselineDefectItem d : scan.defects()) {
+                        if (d != null && d.partName() != null && !d.partName().isBlank()) {
+                            defects.add(new CustomerVehicle.BaselineDefect(d.partName(), d.description()));
+                        }
+                    }
+                }
+                pending.setStatus(PendingRegistration.STATUS_SCAN_OK);
+                pending.setScanError(null);
+                pending.setScanNote(scan.note());
+                pending.setDefects(defects);
+            }
+        } catch (Exception e) {
+            log.warn("AI loi khi quet anh goc cho dang ky cho {}: {}", pending.getId(), e.getMessage());
+            pending.setStatus(PendingRegistration.STATUS_SCAN_FAILED);
+            pending.setScanError("AI gặp lỗi khi quét ảnh gốc: " + e.getMessage() + ". Hãy xóa đăng ký chờ này rồi đăng ký lại.");
+        }
+        pendingRepository.save(pending);
+    }
+
+    /** Kiem tra ket qua quet anh goc (cung quy tac voi register). Tra ve loi tieng Viet, hoac null neu dat. */
+    private String checkScanResult(GeminiService.BaselineScanResult scan, String plate, String brand) {
+        if (!scan.plateReadable() || scan.plateDetected() == null || scan.plateDetected().isBlank()) {
+            return "AI không đọc được biển số trong ảnh gốc. Hãy chụp rõ biển số (thẳng, đủ sáng) rồi đăng ký lại.";
+        }
+        if (!normalizePlate(scan.plateDetected()).equals(plate)) {
+            return "Biển số trong ảnh không khớp biển số đã nhập. Kiểm tra lại ảnh biển số và biển số đã gõ, rồi đăng ký lại.";
+        }
+        if (brand != null && !brand.isBlank()
+                && scan.brandDetected() != null && !scan.brandDetected().isBlank()
+                && !normalizeBrand(scan.brandDetected()).equals(normalizeBrand(brand))) {
+            return "Xe trong ảnh là hãng " + scan.brandDetected().trim()
+                    + " nhưng bạn khai hãng " + brand.trim() + ". Kiểm tra lại hãng xe và ảnh rồi đăng ký lại.";
+        }
+        if (!scan.sameCar()) {
+            return "Các ảnh gốc không phải cùng 1 xe. Hãy chụp lại toàn bộ ảnh của đúng 1 chiếc xe rồi đăng ký lại.";
+        }
+        if (!scan.carMatchesInfo()) {
+            return "Xe trong ảnh không khớp thông tin đã khai (loại xe / màu / hãng). Kiểm tra lại thông tin và ảnh rồi đăng ký lại.";
+        }
+        return null;
+    }
+
+    /**
+     * Luu dang ky cho (da quet dat) thanh ho so xe that: chuyen anh tu thu muc
+     * tam sang thu muc xe, ghi moc tinh trang ban dau, xoa dang ky cho.
+     */
+    public CustomerVehicle confirmPending(String pendingId) throws IOException {
+        PendingRegistration pending = pendingRepository.findById(pendingId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đăng ký chờ."));
+        if (!PendingRegistration.STATUS_SCAN_OK.equals(pending.getStatus())) {
+            throw new IllegalArgumentException(PendingRegistration.STATUS_SCANNING.equals(pending.getStatus())
+                    ? "AI vẫn đang quét ảnh gốc. Chờ quét xong rồi bấm Lưu."
+                    : "Đăng ký này quét không đạt nên chưa lưu được. Xem lý do rồi xóa đăng ký chờ và đăng ký lại.");
+        }
+        if (repository.existsByLicensePlate(pending.getLicensePlate())) {
+            throw new IllegalArgumentException("Biển số " + pending.getLicensePlate() + " đã có hồ sơ xe.");
+        }
+        // Chuyen anh goc tu thu muc tam sang thu muc xe that.
+        Path targetDir = Paths.get(vehicleDir, pending.getLicensePlate());
+        Files.createDirectories(targetDir);
+        List<String> photoPaths = new ArrayList<>();
+        for (String path : pending.getPhotoPaths()) {
+            Path src = Paths.get(path);
+            Path dst = targetDir.resolve(src.getFileName());
+            if (Files.exists(src)) {
+                Files.move(src, dst, StandardCopyOption.REPLACE_EXISTING);
+            }
+            photoPaths.add(dst.toString());
+        }
+        CustomerVehicle vehicle = new CustomerVehicle();
+        vehicle.setOwnerName(pending.getOwnerName());
+        vehicle.setOwnerDateOfBirth(pending.getOwnerDateOfBirth());
+        vehicle.setLicensePlate(pending.getLicensePlate());
+        vehicle.setCustomerPhone(pending.getCustomerPhone());
+        vehicle.setVehicleType(pending.getVehicleType());
+        vehicle.setBrand(pending.getBrand());
+        vehicle.setModel(pending.getModel());
+        vehicle.setYear(pending.getYear());
+        vehicle.setColor(pending.getColor());
+        vehicle.setBaselinePhotoPaths(photoPaths);
+        vehicle.setBaselineDefects(pending.getDefects() == null ? List.of() : pending.getDefects());
+        vehicle.setBaselineScanNote(pending.getScanNote());
+        CustomerVehicle saved = repository.save(vehicle);
+        try {
+            VehicleConditionLog entry = new VehicleConditionLog();
+            entry.setVehicleId(saved.getId());
+            entry.setLicensePlate(pending.getLicensePlate());
+            entry.setSource("REGISTRATION");
+            List<CustomerVehicle.BaselineDefect> defects = vehicle.getBaselineDefects();
+            entry.setSummary("Đăng ký mua bảo hiểm — AI đã quét ảnh gốc: biển số khớp, cùng 1 xe, khớp thông tin đã khai."
+                    + (defects.isEmpty() ? " Không phát hiện lỗi có sẵn." : " Ghi nhận " + defects.size() + " lỗi có sẵn."));
+            List<String> details = new ArrayList<>();
+            if (defects.isEmpty()) {
+                details.add("Không phát hiện lỗi có sẵn trên xe.");
+            } else {
+                for (CustomerVehicle.BaselineDefect d : defects) {
+                    details.add(d.getPartName() + ": " + d.getDescription());
+                }
+            }
+            if (pending.getScanNote() != null && !pending.getScanNote().isBlank()) {
+                details.add("Nhận xét của AI: " + pending.getScanNote());
+            }
+            entry.setDetails(details);
+            conditionLogRepository.save(entry);
+        } catch (Exception e) {
+            log.warn("Khong ghi duoc moc tinh trang ban dau cho xe {}: {}", pending.getLicensePlate(), e.getMessage());
+        }
+        deletePendingFiles(pending);
+        pendingRepository.deleteById(pending.getId());
+        return saved;
+    }
+
+    /** Xoa 1 dang ky cho + anh tam cua no. */
+    public void deletePending(String pendingId) {
+        PendingRegistration pending = pendingRepository.findById(pendingId)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy đăng ký chờ."));
+        pendingRepository.deleteById(pending.getId());
+        deletePendingFiles(pending);
+    }
+
+    private void deletePendingFiles(PendingRegistration pending) {
+        try {
+            Path dir = Paths.get(pendingDir, pending.getId());
+            if (Files.isDirectory(dir)) {
+                try (var stream = Files.walk(dir)) {
+                    stream.sorted(java.util.Comparator.reverseOrder())
+                            .forEach(p -> {
+                                try {
+                                    Files.deleteIfExists(p);
+                                } catch (IOException ignored) {
+                                    // bo qua tung file loi
+                                }
+                            });
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không xóa được thư mục ảnh tạm của đăng ký chờ {}: {}", pending.getId(), e.getMessage());
+        }
+    }
+
+    public List<PendingRegistration> listPending() {
+        return pendingRepository.findAll();
+    }
+
+    public Optional<PendingRegistration> findPending(String id) {
+        return pendingRepository.findById(id);
     }
 
     /** Lich su tinh trang cua 1 xe theo bien so (moi nhat truoc). */
