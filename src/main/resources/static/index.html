@@ -1648,27 +1648,32 @@ function parseGarages(data, sp){
     return g;
   }).filter(Boolean).sort((a,b)=>a.dist-b.dist);
 }
+// Danh sach gara o to Da Nang da kiem chung (ten/dia chi/SDT/toa do that, nguon du lieu dia diem 02/12/2026)
+const BUILTIN_GARAGES = [{"name":"3A AUTO WORKSHOP | Âm Thanh Ô Tô - Sửa Chữa Bảo Dưỡng & Chăm Sóc Nâng Cấp Xe Đà Nẵng","lat":16.00818,"lng":108.222272,"addr":"261 - 263 Bùi Trang Chước, Quận Cẩm Lệ, Đà Nẵng","phone":"+84988283459","hours":"T2: 7:30 AM - 5:30 PM"},{"name":"GARA THANH XUÂN AUTO - Bảo dưỡng - Sửa chữa - Thay thế phụ tùng Ô Tô","lat":16.090648,"lng":108.238905,"addr":"74 Chu Huy Mân, Quận Sơn Trà, Đà Nẵng","phone":"+84374293695","hours":"T2: 7:30 AM - 6:00 PM"},{"name":"Gara Ô Tô Cuộc Sống","lat":16.040324,"lng":108.216025,"addr":"176 Đ. 30/4, Quận Hải Châu, Đà Nẵng","phone":"+84905399399","hours":"T2: 7:30 AM - 5:30 PM"},{"name":"Gara Ô Tô Gô","lat":16.050489,"lng":108.169303,"addr":"122 Đào Sư Tích, Quận Liên Chiểu, Đà Nẵng","phone":"+84906445332","hours":"T2: 6:30 AM - 5:30 PM"},{"name":"Gara ô tô Hạnh Phúc","lat":16.050541,"lng":108.241361,"addr":"Đỗ Bá/164 Mai Thúc Lân, Quận Ngũ Hành Sơn, Đà Nẵng","phone":"+84968434343","hours":"T2: 7:30 AM - 5:00 PM"},{"name":"Gara Ô Tô Lộc Phát Đà Nẵng","lat":16.04353,"lng":108.169639,"addr":"216-218 Bùi Tấn Diên, Quận Cẩm Lệ, Đà Nẵng","phone":"+84987225054","hours":"T2: 7:00 AM - 5:00 PM"},{"name":"Gara Ô Tô New Sky","lat":16.017044,"lng":108.232102,"addr":"318 320 322 Nguyễn Phước Lan, Quận Cẩm Lệ, Đà Nẵng","phone":"+84794000009","hours":"T2: 7:00 AM - 6:00 PM"},{"name":"Gara ô tô Ngọc Lê","lat":16.0718,"lng":108.110804,"addr":"Đường Bàu Nghè 5, Huyện Hòa Vang, Đà Nẵng","phone":"+84965056856","hours":"T2: 7:30 AM - 5:30 PM"},{"name":"Gara Ô Tô PG 207 Phạm Hùng","lat":15.990611,"lng":108.207772,"addr":"207 Phạm Hùng, Huyện Hòa Vang, Đà Nẵng","phone":"+84918038802","hours":"T2: 7:30 AM - 5:30 PM"},{"name":"Gara ô tô Quảng Đà","lat":16.080026,"lng":108.168384,"addr":"1879 Nguyễn Tất Thành, Quận Thanh Khê, Đà Nẵng","phone":"+84982021684","hours":"T2: 7:00 AM - 6:30 PM"},{"name":"Gara ô tô Thành Huy Peugeot","lat":16.070283,"lng":108.159726,"addr":"159 Hoà Phú 30, Quận Liên Chiểu, Đà Nẵng","phone":"+84905254473","hours":""},{"name":"Gara Ô TÔ TiỆN Nghi","lat":16.100925,"lng":108.116995,"addr":"Nguyễn Tất Thành, Quận Liên Chiểu, Đà Nẵng","phone":"+84869966967","hours":""},{"name":"Gara ô tô Tín Bình","lat":16.023915,"lng":108.209966,"addr":"807/2 Nguyễn Hữu Thọ, Quận Cẩm Lệ, Đà Nẵng","phone":"+84914805379","hours":"T2: 7:30 AM - 11:30 AM"},{"name":"Gara ô tô tải Tín Bình","lat":15.997687,"lng":108.223061,"addr":"gần sân vận động, Mai Chí Thọ, Quận Cẩm Lệ, Đà Nẵng","phone":"+84914805379","hours":"T2: 7:30 AM - 11:30 AM"},{"name":"Gara ô tô VĨNH TƯ","lat":16.095339,"lng":108.232875,"addr":"27 Hồ Hán Thương, Quận Sơn Trà, Đà Nẵng","phone":"+84364114580","hours":""},{"name":"Gara ô tô xuân Quang Auto","lat":16.09333,"lng":108.139971,"addr":"587 Nguyễn Lương Bằng, Quận Liên Chiểu, Đà Nẵng","phone":"+84968062385","hours":""},{"name":"Gara Ô Tô Đại Dương","lat":16.075874,"lng":108.162188,"addr":"05 Nguyễn Sinh Sắc, Quận Liên Chiểu, Đà Nẵng","phone":"+84898666279","hours":"T2: 7:30 AM - 5:00 PM"},{"name":"Gara Ô Tô Đồng Nò","lat":16.007586,"lng":108.243803,"addr":"01 Đ. Đặng Hồi Xuân, Quận Ngũ Hành Sơn, Đà Nẵng","phone":"+84984730533","hours":""},{"name":"Gara điện lạnh ô tô tuấn tú","lat":16.013983,"lng":108.197667,"addr":"474 Cách Mạng Tháng 8, Quận Cẩm Lệ, Đà Nẵng","phone":"+84935926977","hours":""},{"name":"Garage Ô Tô Huan Thanh","lat":16.02975,"lng":108.241805,"addr":"88 Bùi Tá Hán, Quận Ngũ Hành Sơn, Đà Nẵng","phone":"+84977114468","hours":"T2: 7:30 AM - 11:30 AM"},{"name":"Garage Ô Tô Minh Tiến","lat":16.034964,"lng":108.220978,"addr":"3 Đường Tiên Sơn 9, Quận Hải Châu, Đà Nẵng","phone":"+84913430253","hours":""},{"name":"Garage Ô Tô Tiến Trung","lat":16.006883,"lng":108.25915,"addr":"401 Đ. Lê Văn Hiến, Quận Ngũ Hành Sơn, Đà Nẵng","phone":"+84901973777","hours":""},{"name":"Sửa Chữa Ô Tô Hòa Jeep","lat":16.019862,"lng":108.227553,"addr":"151 Nguyễn Mậu Tài, Quận Cẩm Lệ, Đà Nẵng","phone":"","hours":""},{"name":"Sửa chữa ô tô đà nẵng","lat":16.041257,"lng":108.210256,"addr":"228 Đường Nguyễn Hữu Thọ, Quận Hải Châu, Đà Nẵng","phone":"+84931005005","hours":"T2: 7:30 AM - 5:00 PM"},{"name":"Sửa Chữa Điện Lạnh Ô Tô Thanh Tùng cơ sở 2","lat":16.041124,"lng":108.211289,"addr":"93 Vũ Hữu, Quận Hải Châu, Đà Nẵng","phone":"+84914089636","hours":"T2: 7:30 AM - 5:00 PM"},{"name":"sữa chữa điện lạnh ô tô Thanh Tùng","lat":16.05978,"lng":108.216937,"addr":"250 Hoàng Diệu, Quận Hải Châu, Đà Nẵng","phone":"+84914089636","hours":"T2: 8:00 AM - 5:00 PM"},{"name":"Trung Tâm Sửa Chữa Ô Tô 487","lat":16.063809,"lng":108.15701,"addr":"487 Tôn Đức Thắng, Quận Liên Chiểu, Đà Nẵng","phone":"+84939888487","hours":"T2: 7:30 AM - 5:00 PM"},{"name":"Trung Tâm Sửa Chữa Ô Tô Kinh Doanh Phụ Tùng Ô Tô","lat":16.039827,"lng":108.210187,"addr":"11 Dương Văn An, Quận Hải Châu, Đà Nẵng","phone":"","hours":"T2: 9:00 AM - 5:00 PM"},{"name":"Xưởng sửa chữa gương đèn ô tô","lat":16.014108,"lng":108.197342,"addr":"490 Cách Mạng Tháng 8, Quận Cẩm Lệ, Đà Nẵng","phone":"+84961818292","hours":""}];
 async function loadNearestGarages(){
   const box = $('#nearestGarages');
   // Chua dinh vi -> tim quanh trung tam Da Nang (mac dinh hien tai);
   // da dinh vi -> tim quanh vi tri that cua nguoi dung.
   const sp = userPos || HOME_AREA;
   const nearLabel = userPos ? 'bạn' : 'Đà Nẵng – Quảng Nam';
-  // Tim theo tung vong ban kinh tang dan: uu tien gara THAT gan (5km -> 10km
-  // -> 20km -> 30km), du it nhat 3 gara co ten thi dung lai. Nhu vay "gan
-  // nhat" la gan that, khong phai gara xa 15km van goi la gan nhat.
-  const radii = [5000, 10000, 20000, 30000];
+  box.innerHTML = '<span class="muted">Đang tìm gara gần ' + nearLabel + '…</span>';
   try{
-    let parsed = [], usedRadius = 30000;
-    for(const r of radii){
-      box.innerHTML = '<span class="muted">Đang tìm gara trong ' + (r/1000) + ' km gần ' + nearLabel + '…</span>';
-      const query = '[out:json][timeout:25];(node["shop"="car_repair"](around:' + r + ',' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:' + r + ',' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:' + r + ',' + sp.lat + ',' + sp.lng + '););out center 150;';
-      const data = await fetchOverpass(query);
-      parsed = parseGarages(data, sp);
-      usedRadius = r;
-      if(parsed.filter(g=>g.name).length >= 3) break;
-    }
-    const radiusKm = usedRadius / 1000;
+    // Nguon 1: danh sach gara Da Nang da kiem chung san (du lieu dia diem that)
+    const builtin = BUILTIN_GARAGES.map(g=>Object.assign({}, g, {dist: haversineKm(sp.lat, sp.lng, g.lat, g.lng)}));
+    // Nguon 2: ban do mo OpenStreetMap (bo sung diem ngoai danh sach tren).
+    // Neu may chu ban do mo loi thi van hien danh sach da kiem chung.
+    let osm = [];
+    try{
+      const query = '[out:json][timeout:25];(node["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');way["shop"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + ');node["amenity"="car_repair"](around:30000,' + sp.lat + ',' + sp.lng + '););out center 150;';
+      osm = parseGarages(await fetchOverpass(query), sp);
+    }catch(e){ osm = []; }
+    // Gop 2 nguon, khu trung lap (uu tien ban da kiem chung), sap xep theo khoang cach
+    const seenB = new Set(builtin.map(g=>g.name.toLowerCase() + '@' + g.lat.toFixed(3) + ',' + g.lng.toFixed(3)));
+    const parsed = builtin.concat(osm.filter(g=>!seenB.has((g.name || '').toLowerCase() + '@' + g.lat.toFixed(3) + ',' + g.lng.toFixed(3))))
+                          .sort((a,b)=>a.dist-b.dist);
+    // Vong ban kinh nho nhat chua du 3 gara co ten -> "gan nhat" la gan that
+    let radiusKm = 30;
+    for(const r of [5, 10, 20, 30]){ if(parsed.filter(g=>g.name && g.dist <= r).length >= 3){ radiusKm = r; break; } }
     // Danh sach chi hien gara CO TEN (xac minh duoc tren Google Maps).
     // Diem khong ten van ghim tren ban do nhung ghi ro chua xac minh.
     const named = parsed.filter(g=>g.name);
@@ -1710,7 +1715,7 @@ async function loadNearestGarages(){
       + '</div></div>').join('')
       + '<p class="muted" style="font-size:12px">Tìm thấy ' + named.length + ' gara ô tô có tên trong ' + radiusKm + ' km — danh sách hiện 8 chỗ gần nhất, tất cả đã ghim trên bản đồ'
       + (unnamed.length ? '; còn ' + unnamed.length + ' điểm sửa xe chưa có tên trên bản đồ mở (chưa xác minh được nên không đưa vào danh sách, vẫn ghim trên bản đồ)' : '')
-      + '. Hệ thống tìm từ vòng 5 km rồi mở rộng dần tới khi đủ gara — gara thật gần hơn có thể chưa được vẽ lên bản đồ mở, bấm "Mở trong Google Maps" để xem đầy đủ hơn. Dữ liệu từ bản đồ mở OpenStreetMap — trước khi đi, bấm "Kiểm tra trên Google Maps" ở từng gara để xác nhận gara có thật và đúng địa chỉ.</p>';
+      + '. Danh sách gồm gara Đà Nẵng đã kiểm chứng sẵn + dữ liệu bản đồ mở OpenStreetMap — gara thật gần hơn có thể chưa có trong cả hai nguồn, bấm "Mở trong Google Maps" để xem đầy đủ hơn. Dữ liệu bản đồ mở — trước khi đi, bấm "Kiểm tra trên Google Maps" ở từng gara để xác nhận gara có thật và đúng địa chỉ.</p>';
   }catch(e){
     box.innerHTML = '<span class="muted">Không tải được danh sách gara (máy chủ dữ liệu chậm) — bấm nút định vị để thử lại, hoặc bấm "Mở trong Google Maps" ở dưới.</span>';
   }
