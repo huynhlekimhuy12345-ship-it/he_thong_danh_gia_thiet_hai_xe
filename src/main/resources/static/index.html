@@ -90,6 +90,9 @@
   @keyframes spin{to{transform:rotate(360deg)}}
   #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#101b31;border:1px solid var(--card-border);padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
   #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #notifyBanner{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(16px);background:#0c2b21;border:1px solid var(--accent);padding:12px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+  #notifyBanner.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+  #notifyBanner .btn{padding:7px 14px;font-size:13px;white-space:nowrap}
   .muted{color:var(--muted);font-size:13px}
   .disclaimer{color:var(--muted);font-size:12.5px;font-style:italic;margin:8px 0 2px}
   /* Man hinh cho moi lan AI chay (quet anh goc / tham dinh / goi y gia) */
@@ -430,6 +433,7 @@
 </div>
 
 <div id="toast"></div>
+<div id="notifyBanner"><span id="notifyText"></span><button id="notifyView" class="btn">Xem kết quả</button><button id="notifyClose" class="btn ghost">✕</button></div>
 
 <!-- Man hinh cho: hien moi lan AI chay (quet anh goc / tham dinh / goi y gia) -->
 <div class="ai-waiting" id="aiWaiting">
@@ -658,8 +662,13 @@ $('#btnAssess').addEventListener('click', async ()=>{
       hideAiWaiting();
       if(done){
         renderResult(done); loadHistory();
-        markClaimSeen(done.id);
-        if(waitingExited) toast('🔔 Hồ sơ ' + done.claimId + ' đã thẩm định xong.');
+        if(waitingExited){
+          // Nguoi dung da thoat ra lam viec khac: KHONG danh dau da xem —
+          // de chuong do + banner thong bao bao ngay (refreshBell tu hien banner).
+          refreshBell();
+        }else{
+          markClaimSeen(done.id);
+        }
       }else{
         $('#result').innerHTML = '<div class="banner warn"><b>AI vẫn đang xử lý hồ sơ ' + r.claimId + '.</b><br>Bạn cứ làm việc khác, xong sẽ có chuông 🔔 báo ở góc trên.</div>';
       }
@@ -1490,6 +1499,21 @@ function markPendingSeen(id){
   refreshBell();
 }
 let bellInitDone = false;
+// Banner thong bao noi o tren cung: hien khi co ho so vua xong (tham dinh hoac
+// quet anh goc) ma chua xem, o BAT KY tab nao. Bam "Xem ket qua" mo chi tiet +
+// danh dau da xem; bam X chi an banner, chuong do van con. Moi muc chi hien
+// banner 1 lan trong phien trang nay.
+const notifiedIds = new Set();
+let notifyAction = null;
+function showNotifyBanner(text, action){
+  if($('#notifyBanner').classList.contains('show')) return;
+  $('#notifyText').textContent = text;
+  notifyAction = action;
+  $('#notifyBanner').classList.add('show');
+}
+function hideNotifyBanner(){ $('#notifyBanner').classList.remove('show'); notifyAction = null; }
+$('#notifyView').addEventListener('click', ()=>{ const a = notifyAction; hideNotifyBanner(); if(a) a(); });
+$('#notifyClose').addEventListener('click', hideNotifyBanner);
 async function refreshBell(){
   try{
     const list = await api('/api/assessments');
@@ -1524,6 +1548,22 @@ async function refreshBell(){
     const badge = $('#bellCount');
     badge.textContent = fresh.length + freshP.length;
     badge.classList.toggle('show', fresh.length + freshP.length > 0);
+    // Ho so vua xong ma chua xem -> banner noi ngay, khong chi doi chuong.
+    const newClaim = fresh.find(r=>!notifiedIds.has('c:'+r.id));
+    if(newClaim){
+      notifiedIds.add('c:'+newClaim.id);
+      showNotifyBanner('🔔 Hồ sơ ' + newClaim.claimId + ' đã thẩm định xong'
+        + (newClaim.validationStatus==='OK' ? ' — bồi thường thực nhận ' + fmt(newClaim.netCompensationVnd||0) : '')
+        + '.', ()=>openBellClaim(newClaim.id, newClaim.claimId));
+    }else{
+      const newPending = freshP.find(p=>!notifiedIds.has('p:'+p.id));
+      if(newPending){
+        notifiedIds.add('p:'+newPending.id);
+        showNotifyBanner('🔔 Quét ảnh gốc ' + maskPlate(newPending.licensePlate) + ' đã xong — '
+          + (newPending.status==='SCAN_OK' ? 'đạt, bấm Xem kết quả để lưu vào xe đã đăng ký.' : 'không đạt, bấm Xem kết quả để xem lý do.'),
+          ()=>openPendingReview(newPending.id));
+      }
+    }
     const box = $('#bellList');
     if(!fresh.length && !freshP.length){ box.innerHTML = '<div class="bell-empty">Chưa có thông báo mới.</div>'; return; }
     box.innerHTML = freshP.slice(0,10).map(p=>'<div class="bell-item" onclick="openPendingReview(\''+p.id+'\')">'
