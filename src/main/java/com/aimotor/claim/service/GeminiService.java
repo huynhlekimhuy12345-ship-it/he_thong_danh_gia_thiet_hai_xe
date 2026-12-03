@@ -234,8 +234,11 @@ public class GeminiService {
             pcts.sort(Integer::compareTo);
             int rawPct = pcts.isEmpty() ? 0 : pcts.get((pcts.size() - 1) / 2);
             // Hu nang toi muc khong con thay tinh trang bo phan (>= 90%): tinh luon
-            // tien THAY MOI — ep Muc 3 (gia lay nac max o duoi).
-            boolean destroyed = rawPct >= 90;
+            // tien THAY MOI — ep Muc 3 (gia lay nac max o duoi). SIET CHAT (03/12):
+            // chi tinh destroyed khi vet du da so (confident) VA da so lan thay
+            // deu >= 90% — 1 lan thay o 95% khong duoc ep gia len nac max.
+            long destroyedVotes = pcts.stream().filter(p -> p >= 90).count();
+            boolean destroyed = confident && destroyedVotes >= need;
             if (destroyed) votedSev = 3;
             int votedPct = clampPercentToBand(pcts.isEmpty() ? bandMidPercent(votedSev) : rawPct, votedSev);
             // Gia trung vi cua vet: gom gia tung lan chay (co chi tiet thi tong chi
@@ -293,7 +296,11 @@ public class GeminiService {
             for (GeminiAssessmentResult.Component c : mergedComps) {
                 compSum += c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
             }
-            if (compSum > 0) {
+            // SIET CHAT (03/12): vet thieu so (khong du da so) GIU NGUYEN nac min
+            // da chot o tren — khong de tong chi tiet ghi de, khong bao gio len nac
+            // max. Chi vet du da so moi lay gia theo tong chi tiet (destroyed thi
+            // khong thap hon nac max thay moi).
+            if (confident && compSum > 0) {
                 price = destroyed && anchors != null ? Math.max(compSum, anchors[2]) : compSum;
             }
             List<Integer> days = new ArrayList<>();
