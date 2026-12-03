@@ -21,15 +21,17 @@ public class PriceController {
 
     @GetMapping("/suggest")
     public PriceSuggestion suggest(@RequestParam("partName") String partName,
-                                   @RequestParam("severityLevel") int severityLevel) {
-        long[] anchors = priceTableService.anchorsFor(partName, severityLevel);
+                                   @RequestParam("severityLevel") int severityLevel,
+                                   @RequestParam(value = "segment", required = false) String segment) {
+        boolean luxury = com.aimotor.claim.service.VehicleSegment.isLuxuryLabel(segment);
+        long[] anchors = priceTableService.anchorsFor(partName, severityLevel, luxury);
         if (anchors == null) {
             return new PriceSuggestion(false, partName, severityLevel, null, null, null, null);
         }
         String canon = priceTableService.canonicalPart(partName);
         return new PriceSuggestion(true, canon != null ? canon : partName, severityLevel,
                 anchors[0], anchors[1], anchors[2],
-                priceTableService.actionFor(partName, severityLevel));
+                priceTableService.actionFor(partName, severityLevel, luxury));
     }
 
     /** Gia goi y theo bang: 3 nac min / giua / max + cach sua de xuat cua (bo phan x muc do). */

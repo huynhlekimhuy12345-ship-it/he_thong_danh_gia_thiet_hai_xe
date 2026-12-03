@@ -118,6 +118,7 @@ public class GeminiService {
                                          List<String> customerBase64,
                                          List<String> blurryHints,
                                          String customerNote) {
+        boolean luxury = VehicleSegment.isLuxury(vehicle);
         // Cac lan chay kiem chung chay SONG SONG (truoc day chay noi tiep):
         // moi lan la 1 request doc lap, nhan cung du lieu vao, khong nhin thay
         // nhau -> bo phieu + trung vi on dinh hon, thoi gian cho ~1 lan chay.
@@ -126,7 +127,7 @@ public class GeminiService {
             final int runNo = i + 1;
             futures.add(CompletableFuture.supplyAsync(() -> {
                 try {
-                    return assessOnce(vehicle, references, baselineBase64, customerBase64, blurryHints, customerNote);
+                    return assessOnce(vehicle, references, baselineBase64, customerBase64, blurryHints, customerNote, luxury);
                 } catch (GeminiException e) {
                     log.warn("Lan chay kiem chung {} that bai: {}", runNo, e.getMessage());
                     throw e;
@@ -152,7 +153,7 @@ public class GeminiService {
         if (runs.isEmpty()) {
             throw lastError != null ? lastError : new GeminiException("Gemini không trả về kết quả.");
         }
-        return mergeConsensus(runs);
+        return mergeConsensus(runs, luxury);
     }
 
     /**
@@ -163,7 +164,7 @@ public class GeminiService {
      * giam dinh vien xac nhan. Khong co lan OK nao -> lay trang thai nghiem
      * ngat nhat (REJECTED > NEEDS_MORE_INFO) kem cac van de da gom.
      */
-    private GeminiAssessmentResult mergeConsensus(List<GeminiAssessmentResult> runs) {
+    private GeminiAssessmentResult mergeConsensus(List<GeminiAssessmentResult> runs, boolean luxury) {
         List<GeminiAssessmentResult> okRuns = new ArrayList<>();
         for (GeminiAssessmentResult r : runs) {
             if ("OK".equals(statusOf(r))) okRuns.add(r);
@@ -262,13 +263,13 @@ public class GeminiService {
             }
             long price;
             String anchorNote = "";
-            long[] anchors = priceTableService.anchorsFor(rep.getPartName(), votedSev);
+            long[] anchors = priceTableService.anchorsFor(rep.getPartName(), votedSev, luxury);
             if (confident) {
                 if (destroyed && anchors != null) {
                     price = anchors[2];
                     anchorNote = " — Hư nặng không còn thấy tình trạng bộ phận (" + votedPct + "%), tính luôn tiền thay mới (nấc max).";
                 } else if (anchors != null && medianPrice > 0) {
-                    int idx = nearestAnchorIndex(rep.getPartName(), votedSev, medianPrice);
+                    int idx = nearestAnchorIndex(rep.getPartName(), votedSev, medianPrice, luxury);
                     price = anchors[idx];
                     anchorNote = " — Chốt nấc " + anchorName(idx) + " theo giá trung vị " + String.format("%,d", medianPrice) + " đ của " + g.size() + "/" + n + " lần chạy.";
                 } else {
@@ -287,7 +288,7 @@ public class GeminiService {
             // Bo phieu tung CHI TIET trong vet (gop theo ten qua cac lan chay, chot nac
             // tung khoan phu tung/cong/son). Co chi tiet -> gia vet = tong chi tiet;
             // hu nang >=90% thi gia vet khong thap hon nac max thay moi cua bo phan.
-            List<GeminiAssessmentResult.Component> mergedComps = mergeComponents(g, rep.getPartName(), confident);
+            List<GeminiAssessmentResult.Component> mergedComps = mergeComponents(g, rep.getPartName(), confident, luxury);
             long compSum = 0;
             for (GeminiAssessmentResult.Component c : mergedComps) {
                 compSum += c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
@@ -355,7 +356,7 @@ public class GeminiService {
      * da bo phieu; vet thieu da so -> chot voi gia 0 de roi ve nac min.
      */
     private List<GeminiAssessmentResult.Component> mergeComponents(
-            List<GeminiAssessmentResult.Damage> group, String partName, boolean confident) {
+            List<GeminiAssessmentResult.Damage> group, String partName, boolean confident, boolean luxury) {
         String canon = priceTableService.canonicalPart(partName);
         Map<String, List<GeminiAssessmentResult.Component>> byName = new LinkedHashMap<>();
         for (GeminiAssessmentResult.Damage d : group) {
@@ -379,7 +380,7 @@ public class GeminiService {
             long part = confident ? median(parts) : 0;
             long labor = confident ? median(labors) : 0;
             long paint = confident ? median(paints) : 0;
-            long[] snapped = componentTableService.snapComponent(canon, cs.get(0).getName(), action, part, labor, paint);
+            long[] snapped = componentTableService.snapComponent(canon, cs.get(0).getName(), action, part, labor, paint, luxury);
             GeminiAssessmentResult.Component merged = new GeminiAssessmentResult.Component();
             merged.setName(cs.get(0).getName());
             merged.setAction(action);
@@ -403,8 +404,8 @@ public class GeminiService {
     }
 
     /** Chi so nac gan nhat (0=min, 1=giua, 2=max) cua gia theo o (bo phan x muc do); khong co o -> -1. */
-    private int nearestAnchorIndex(String partName, int severityLevel, long price) {
-        long[] anchors = priceTableService.anchorsFor(partName, severityLevel);
+    private int nearestAnchorIndex(String partName, int severityLevel, long price, boolean luxury) {
+        long[] anchors = priceTableService.anchorsFor(partName, severityLevel, luxury);
         if (anchors == null || price <= 0) return -1;
         int best = 0;
         long bestDist = Math.abs(price - anchors[0]);
@@ -456,7 +457,8 @@ public class GeminiService {
                                          List<String> baselineBase64,
                                          List<String> customerBase64,
                                          List<String> blurryHints,
-                                         String customerNote) {
+                                         String customerNote,
+                                         boolean luxury) {
         String apiKey = resolveApiKey();
         if (apiKey == null || apiKey.isBlank()) {
             throw new IllegalStateException("Chưa cấu hình Gemini API key. "
@@ -466,7 +468,7 @@ public class GeminiService {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("system_instruction", Map.of("parts", List.of(
-                Map.of("text", buildSystemPrompt(vehicle, blurryHints)))));
+                Map.of("text", buildSystemPrompt(vehicle, blurryHints, luxury)))));
         body.put("contents", List.of(Map.of("parts", buildParts(references, baselineBase64, customerBase64, customerNote))));
         Map<String, Object> generationConfig = new LinkedHashMap<>();
         generationConfig.put("temperature", 0);
@@ -822,7 +824,7 @@ public class GeminiService {
         return parts;
     }
 
-    private String buildSystemPrompt(CustomerVehicle vehicle, List<String> blurryHints) {
+    private String buildSystemPrompt(CustomerVehicle vehicle, List<String> blurryHints, boolean luxury) {
         StringBuilder sb = new StringBuilder();
         sb.append("Bạn là chuyên gia giám định thiệt hại xe cơ giới cho công ty bảo hiểm. ");
         sb.append("Nhiệm vụ: đánh giá thiệt hại của 1 chiếc xe từ ảnh khách gửi, đối chiếu với Kho ảnh mẫu dự trữ, ");
@@ -835,7 +837,10 @@ public class GeminiService {
         if (vehicle.getBrand() != null) sb.append(", hãng ").append(vehicle.getBrand());
         if (vehicle.getModel() != null) sb.append(" ").append(vehicle.getModel());
         if (vehicle.getYear() > 0) sb.append(", năm ").append(vehicle.getYear());
-        sb.append(", màu gốc ").append(vehicle.getColor()).append(".\n\n");
+        sb.append(", màu gốc ").append(vehicle.getColor()).append(".\n");
+        sb.append(luxury
+                ? "PHÂN KHÚC XE: XE SANG — định giá theo BẢNG GIÁ XE SANG ở dưới (giá gara ngoài cho xe sang). Chi tiết nào chưa có giá xe sang thật thì dùng tạm khoảng giá phổ thông trong bảng và ghi note 'chưa có giá xe sang thật, cần báo giá hãng'. Đèn LED/laser, vỏ cửa, tapi xe sang tại hãng đắt hơn nhiều lần — các vết đó đặt requiresHumanReview = true.\n\n"
+                : "PHÂN KHÚC XE: xe phổ thông — định giá theo bảng giá phổ thông ở dưới.\n\n");
 
         // Moc tinh trang ban dau: cac loi nho AI da ghi nhan khi quet anh goc luc mua
         // bao hiem. Luc tham dinh chi tinh tien phan hu MOI phat sinh so voi moc nay.
@@ -887,8 +892,8 @@ public class GeminiService {
         sb.append("4) confidenceScore: 0.0-1.0 theo độ rõ ràng của vết trên ảnh. Vết mờ hoặc chỉ thấy lờ mờ thì hạ điểm mạnh tay.\n");
         sb.append("5) totalCompensationVnd = tổng estimatedCostVnd của các vết (sau khi đã gộp trùng lặp).\n");
         sb.append("6) ĐỊNH GIÁ THEO CHI TIẾT CẤU THÀNH (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");
-        sb.append(componentTableService.formatForPrompt());
-        sb.append(priceTableService.formatForPrompt());
+        sb.append(componentTableService.formatForPrompt(luxury));
+        sb.append(priceTableService.formatForPrompt(luxury));
         sb.append("   a) Ảnh mẫu REF_xx chỉ dùng để NHẬN DIỆN bộ phận + mức độ (so sánh hình ảnh). Nhãn ảnh mẫu KHÔNG kèm giá — "
                 + "giá của case mẫu (thường là TỔNG TIỀN CẢ VỤ) không được dùng làm estimatedCostVnd của 1 vết.\n");
         sb.append("   b) Với mỗi vết: xác định bộ phận + mức độ (severityLevel) -> LIỆT KÊ TỪNG CHI TIẾT CẤU THÀNH bị hư trong bộ phận đó (trường components, dùng đúng tên chi tiết trong BẢNG GIÁ THEO CHI TIẾT) -> "

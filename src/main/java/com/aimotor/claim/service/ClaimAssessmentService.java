@@ -87,11 +87,11 @@ public class ClaimAssessmentService {
         this.componentTableService = componentTableService;
     }
 
-    /** Dien cach sua de xuat + khoang chi phi dao dong cho 1 vet theo bang gia (bo phan x muc do). */
-    private void fillRepairInfo(ClaimAssessment.DamageItem item) {
+    /** Dien cach sua de xuat + khoang chi phi dao dong cho 1 vet theo bang gia (bo phan x muc do, theo phan khuc xe). */
+    private void fillRepairInfo(ClaimAssessment.DamageItem item, boolean luxury) {
         try {
-            item.setRepairMethod(priceTableService.actionFor(item.getPartName(), item.getSeverityLevel()));
-            long[] anchors = priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel());
+            item.setRepairMethod(priceTableService.actionFor(item.getPartName(), item.getSeverityLevel(), luxury));
+            long[] anchors = priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel(), luxury);
             if (anchors != null) {
                 item.setPriceMinVnd(anchors[0]);
                 item.setPriceMaxVnd(anchors[2]);
@@ -292,7 +292,7 @@ public class ClaimAssessmentService {
                 item.setRepairDays(Math.max(0, d.getRepairDays()));
                 item.setEstimatedCostVnd(d.getEstimatedCostVnd());
                 item.setConfidenceScore(d.getConfidenceScore());
-                fillRepairInfo(item);
+                fillRepairInfo(item, VehicleSegment.isLuxury(vehicle));
                 damages.add(item);
                 total += d.getEstimatedCostVnd();
             }
@@ -343,6 +343,15 @@ public class ClaimAssessmentService {
         }
         assessment.setDepreciationPercent(depPct);
         assessment.setDepreciationAmountVnd(Math.max(0, totalBeforeDep - total));
+        boolean luxury = VehicleSegment.isLuxury(vehicle);
+        assessment.setVehicleSegment(VehicleSegment.label(luxury));
+        if ("OK".equals(status)) {
+            String segNote = luxury
+                    ? "Phân khúc xe: XE SANG — đã áp bảng giá xe sang (giá gara ngoài); chi tiết chưa có giá xe sang thật đang dùng tạm giá phổ thông và được gắn cờ cần báo giá hãng."
+                    : "Phân khúc xe: xe phổ thông — áp bảng giá phổ thông.";
+            String cn2 = assessment.getConsensusNote();
+            assessment.setConsensusNote(cn2 == null || cn2.isBlank() ? segNote : cn2 + " " + segNote);
+        }
         // Tong tien = tong cac vet sau khi gop trung lap (tin tong tu Gemini chi khi khop).
         // Tru muc mien thuong (mac dinh 500.000d/vu, tham chieu MoMo): so thuc nhan = max(0, tong - mien thuong).
         long deductible = "OK".equals(status) ? appConfigService.getDeductibleVnd() : 0;
@@ -381,13 +390,20 @@ public class ClaimAssessmentService {
         if ("OK".equals(status) && assessment.getDamages() != null) {
             try {
                 List<String> ruleFlags = new ArrayList<>();
+                boolean luxurySeg = VehicleSegment.isLuxuryLabel(assessment.getVehicleSegment());
+                List<String> luxFallback = new ArrayList<>();
                 for (ClaimAssessment.DamageItem item : assessment.getDamages()) {
                     String canon = priceTableService.canonicalPart(item.getPartName());
                     if (item.getComponents() != null) {
                         for (ClaimAssessment.ComponentItem c : item.getComponents()) {
                             long compTotal = c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
                             ComponentTableService.ComponentRow row =
-                                    componentTableService.findComponent(canon, c.getName());
+                                    componentTableService.findComponent(canon, c.getName(), luxurySeg);
+                            if (luxurySeg && compTotal > 0 && row != null
+                                    && !componentTableService.hasLuxuryPrice(canon, c.getName())
+                                    && !luxFallback.contains(c.getName())) {
+                                luxFallback.add(c.getName());
+                            }
                             boolean thay = "THAY".equalsIgnoreCase(c.getAction() == null ? "" : c.getAction().trim());
                             if (row == null) {
                                 if (compTotal > 0) {
@@ -405,9 +421,13 @@ public class ClaimAssessmentService {
                     }
                     if ((item.getComponents() == null || item.getComponents().isEmpty())
                             && item.getEstimatedCostVnd() > 0
-                            && priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel()) == null) {
+                            && priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel(), luxurySeg) == null) {
                         ruleFlags.add("Vết '" + item.getPartName() + "' không có trong bảng giá bộ phận và không có chi tiết cấu thành — cần đối chiếu giá.");
                     }
+                }
+                if (!luxFallback.isEmpty()) {
+                    ruleFlags.add("Xe sang: các chi tiết " + String.join(", ", luxFallback)
+                            + " chưa có giá xe sang thật trong bảng (đang dùng tạm giá phổ thông) — cần báo giá hãng trước khi chốt tiền.");
                 }
                 if (!ruleFlags.isEmpty()) {
                     assessment.setRequiresHumanReview(true);
@@ -457,7 +477,7 @@ public class ClaimAssessmentService {
                 if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
                 if (d.getDamagePercent() < 0) d.setDamagePercent(0);
                 if (d.getDamagePercent() > 100) d.setDamagePercent(100);
-                fillRepairInfo(d);
+                fillRepairInfo(d, VehicleSegment.isLuxuryLabel(a.getVehicleSegment()));
                 cleaned.add(d);
                 total += d.getEstimatedCostVnd();
             }

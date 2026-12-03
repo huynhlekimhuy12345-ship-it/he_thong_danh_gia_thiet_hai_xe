@@ -719,6 +719,11 @@ function renderResult(r, target){
   if(r.assessmentSummary) html += '<p style="font-size:14.5px;line-height:1.7;margin:12px 0">'+r.assessmentSummary+'</p>';
   html += '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   if(r.consensusNote) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#34d399">🔁 '+esc(r.consensusNote)+'</p>';
+  if(r.vehicleSegment) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#93c5fd">🏷️ Phân khúc xe: '
+    + (r.vehicleSegment==='XE_SANG'
+        ? '<b>Xe sang</b> — đã áp bảng giá xe sang (giá gara ngoài); chi tiết chưa có giá xe sang thật được gắn cờ cần báo giá hãng.'
+        : 'Xe phổ thông — áp bảng giá phổ thông.')
+    + '</p>';
   if(r.vehicleYear>0){
     const depAge = Math.max(0, new Date().getFullYear() - r.vehicleYear);
     html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#fbbf24">🚗 Khấu hao theo đời xe: xe năm '+r.vehicleYear+' (tuổi '+depAge+' năm) — '
@@ -788,6 +793,7 @@ function startEditClaim(id, btn){
   const box = card ? card.parentElement : $('#result');
   window._editBox = box;
   window._editDeductible = r.deductibleVnd||0;
+  window._editSegment = r.vehicleSegment||'';
   const sevOpts = sel => [1,2,3].map(n=>'<option value="'+n+'"'+(n===sel?' selected':'')+'>Mức '+n+'</option>').join('');
   const rows = (r.damages||[]).map(d=>'<tr>'
     + '<td><input class="ed-part" value="'+esc(d.partName||'')+'"></td>'
@@ -867,7 +873,7 @@ async function suggestTablePrice(tr){
   const hint = tr.querySelector('.ed-hint');
   if(!part){ if(hint) hint.textContent = ''; return; }
   try{
-    const s = await api('/api/prices/suggest?partName=' + encodeURIComponent(part) + '&severityLevel=' + encodeURIComponent(sev));
+    const s = await api('/api/prices/suggest?partName=' + encodeURIComponent(part) + '&severityLevel=' + encodeURIComponent(sev) + '&segment=' + encodeURIComponent(window._editSegment||''));
     if(s.found){
       priceInput.value = s.midVnd;
       if(hint) hint.textContent = 'Bảng giá: ' + fmt(s.minVnd) + ' – ' + fmt(s.maxVnd) + (s.action ? ' · cách sửa: ' + s.action : '') + ' (đang lấy nấc giữa, sửa tay được)';
@@ -936,6 +942,9 @@ async function printClaimForm(id){
     + (r.manuallyEdited?'<br><i>Hồ sơ đã được giám định viên chỉnh sửa thủ công sau khi AI đánh giá.</i>':'')
     + '</div>'
     + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Cách sửa đề xuất</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
+    + (r.vehicleSegment ? '<p style="font-size:13px">Phân khúc xe: '
+        + (r.vehicleSegment==='XE_SANG' ? 'Xe sang — áp bảng giá xe sang (giá gara ngoài).' : 'Xe phổ thông — áp bảng giá phổ thông.')
+        + '</p>' : '')
     + (r.vehicleYear>0 ? '<p style="font-size:13px">Khấu hao theo đời xe: xe năm '+r.vehicleYear+' (tuổi '+Math.max(0, new Date().getFullYear() - r.vehicleYear)+' năm) — '
         + (r.depreciationPercent>0
             ? 'đã trừ '+r.depreciationPercent+'% phụ tùng thay mới = −'+fmt(r.depreciationAmountVnd||0)+' (bảng Bảo Việt 0/15/25/35/50%; kính chắn gió/gương được miễn; công và sơn không khấu hao).'

@@ -34,7 +34,9 @@ public class PriceTableService {
 
     private final ObjectMapper objectMapper;
     private volatile String promptBlock;
+    private volatile String promptBlockLuxury;
     private volatile List<PriceRow> priceRows;
+    private volatile List<PriceRow> luxuryPriceRows;
 
     /** 1 dong gia: bo phan x muc do x khoang gia (doc tu price-table.json). */
     public record PriceRow(String part, int severity, long minVnd, long maxVnd, String action) {
@@ -46,20 +48,37 @@ public class PriceTableService {
 
     /** Khoi van ban bang gia de chen vao System Prompt cho Gemini. */
     public String formatForPrompt() {
-        String block = promptBlock;
+        return formatForPrompt(false);
+    }
+
+    public String formatForPrompt(boolean luxury) {
+        if (!luxury) {
+            String block = promptBlock;
+            if (block == null) {
+                synchronized (this) {
+                    block = promptBlock;
+                    if (block == null) {
+                        block = load(false);
+                        promptBlock = block;
+                    }
+                }
+            }
+            return block;
+        }
+        String block = promptBlockLuxury;
         if (block == null) {
             synchronized (this) {
-                block = promptBlock;
+                block = promptBlockLuxury;
                 if (block == null) {
-                    block = load();
-                    promptBlock = block;
+                    block = load(true);
+                    promptBlockLuxury = block;
                 }
             }
         }
         return block;
     }
 
-    private String load() {
+    private String load(boolean luxury) {
         try (InputStream in = getClass().getResourceAsStream("/price-table.json")) {
             if (in == null) {
                 log.warn("Khong tim thay price-table.json tren classpath, dung bang gia rut gon.");
@@ -68,17 +87,27 @@ public class PriceTableService {
             JsonNode root = objectMapper.readTree(in);
             String updated = root.path("updated").asText("");
             StringBuilder sb = new StringBuilder();
-            sb.append("BẢNG GIÁ THAM CHIẾU SỬA CHỮA / THAY THẾ (xe phổ thông, VND, chưa VAT");
+            sb.append(luxury
+                    ? "BẢNG GIÁ THAM CHIẾU SỬA CHỮA / THAY THẾ (XE SANG, VND, chưa VAT, giá gara ngoài"
+                    : "BẢNG GIÁ THAM CHIẾU SỬA CHỮA / THAY THẾ (xe phổ thông, VND, chưa VAT");
             if (!updated.isBlank()) sb.append(", cập nhật ").append(updated);
-            sb.append(", tổng hợp từ 12 nguồn uy tín):\n");
+            sb.append(luxury
+                    ? "): các ô có giá xe sang thật đã được thay bằng giá xe sang; ô còn lại vẫn là giá phổ thông (chưa có giá xe sang thật — cần báo giá hãng khi vượt khoảng). Giá tại đại lý chính hãng xe sang cao hơn nhiều lần.\n"
+                    : ", tổng hợp từ 12 nguồn uy tín):\n");
+            Map<String, PriceRow> luxOverride = new LinkedHashMap<>();
+            if (luxury) {
+                for (PriceRow lr : luxuryRows()) luxOverride.put(lr.part() + "|" + lr.severity(), lr);
+            }
             Map<String, StringBuilder> byPart = new LinkedHashMap<>();
             for (JsonNode item : root.path("items")) {
                 String part = item.path("part").asText();
+                int sev = item.path("severity").asInt();
+                PriceRow ov = luxOverride.get(part + "|" + sev);
                 String line = String.format("Mức %d (%s) %s-%s",
-                        item.path("severity").asInt(),
-                        item.path("action").asText(),
-                        VND.format(item.path("minVnd").asLong()),
-                        VND.format(item.path("maxVnd").asLong()));
+                        sev,
+                        ov != null && ov.action() != null && !ov.action().isBlank() ? ov.action() : item.path("action").asText(),
+                        VND.format(ov != null ? ov.minVnd() : item.path("minVnd").asLong()),
+                        VND.format(ov != null ? ov.maxVnd() : item.path("maxVnd").asLong()));
                 byPart.computeIfAbsent(part, k -> new StringBuilder()).append(line).append("; ");
             }
             for (Map.Entry<String, StringBuilder> e : byPart.entrySet()) {
@@ -116,6 +145,43 @@ public class PriceTableService {
                 if (rows == null) {
                     rows = loadRows();
                     priceRows = rows;
+                }
+            }
+        }
+        return rows;
+    }
+
+    /** Cac dong gia theo phan khuc: xe sang = bang pho thong ghi de boi cac o co gia xe sang that. */
+    private List<PriceRow> rows(boolean luxury) {
+        if (!luxury) return rows();
+        List<PriceRow> merged = new ArrayList<>(rows());
+        for (PriceRow lr : luxuryRows()) {
+            merged.removeIf(r -> r.part().equals(lr.part()) && r.severity() == lr.severity());
+            merged.add(lr);
+        }
+        return merged;
+    }
+
+    private List<PriceRow> luxuryRows() {
+        List<PriceRow> rows = luxuryPriceRows;
+        if (rows == null) {
+            synchronized (this) {
+                rows = luxuryPriceRows;
+                if (rows == null) {
+                    rows = new ArrayList<>();
+                    try (InputStream in = getClass().getResourceAsStream("/price-table-luxury.json")) {
+                        if (in != null) {
+                            JsonNode root = objectMapper.readTree(in);
+                            for (JsonNode item : root.path("items")) {
+                                rows.add(new PriceRow(item.path("part").asText(), item.path("severity").asInt(),
+                                        item.path("minVnd").asLong(), item.path("maxVnd").asLong(),
+                                        item.path("action").asText("")));
+                            }
+                        }
+                    } catch (Exception e) {
+                        log.warn("Khong doc duoc price-table-luxury.json: {}", e.getMessage());
+                    }
+                    luxuryPriceRows = rows;
                 }
             }
         }
@@ -193,9 +259,13 @@ public class PriceTableService {
 
     /** 3 nac gia {min, giua, max} cua o (bo phan x muc do); khong co o tuong ung -> null. */
     public long[] anchorsFor(String partName, int severityLevel) {
+        return anchorsFor(partName, severityLevel, false);
+    }
+
+    public long[] anchorsFor(String partName, int severityLevel, boolean luxury) {
         if (partName == null || partName.isBlank()) return null;
         String canon = canonicalPart(partName);
-        for (PriceRow row : rows()) {
+        for (PriceRow row : rows(luxury)) {
             if (row.severity() != severityLevel) continue;
             if (canon != null ? row.part().equals(canon) : matchesPart(normalize(partName), row.part())) {
                 long mid = (row.minVnd() + row.maxVnd()) / 2;
@@ -207,9 +277,13 @@ public class PriceTableService {
 
     /** Cach sua de xuat cua o (bo phan x muc do): VD "Son dam", "Go + son", "Thay moi + son"; khong co o -> null. */
     public String actionFor(String partName, int severityLevel) {
+        return actionFor(partName, severityLevel, false);
+    }
+
+    public String actionFor(String partName, int severityLevel, boolean luxury) {
         if (partName == null || partName.isBlank()) return null;
         String canon = canonicalPart(partName);
-        for (PriceRow row : rows()) {
+        for (PriceRow row : rows(luxury)) {
             if (row.severity() != severityLevel) continue;
             if (canon != null ? row.part().equals(canon) : matchesPart(normalize(partName), row.part())) {
                 return row.action() == null || row.action().isBlank() ? null : row.action();
@@ -233,8 +307,12 @@ public class PriceTableService {
      * do khong co trong bang) -> tra nguyen gia AI.
      */
     public long snapToAnchor(String partName, int severityLevel, long price) {
+        return snapToAnchor(partName, severityLevel, price, false);
+    }
+
+    public long snapToAnchor(String partName, int severityLevel, long price, boolean luxury) {
         if (partName == null || partName.isBlank() || price <= 0) return price;
-        long[] anchors = anchorsFor(partName, severityLevel);
+        long[] anchors = anchorsFor(partName, severityLevel, luxury);
         if (anchors == null) return price;
         long best = anchors[0];
         long bestDist = Math.abs(price - best);

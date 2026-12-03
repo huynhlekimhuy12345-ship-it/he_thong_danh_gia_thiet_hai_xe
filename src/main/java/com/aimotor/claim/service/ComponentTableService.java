@@ -41,7 +41,10 @@ public class ComponentTableService {
 
     private final ObjectMapper objectMapper;
     private volatile List<ComponentRow> rows;
+    private volatile List<ComponentRow> luxuryOverrides;
+    private volatile List<ComponentRow> luxuryMergedRows;
     private volatile String promptBlock;
+    private volatile String promptBlockLuxury;
     private volatile double replacePanelFactor = 2.5;
     private volatile double blendFactor = 0.5;
     private volatile double triCoatBlendFactor = 0.7;
@@ -64,15 +67,76 @@ public class ComponentTableService {
         return r;
     }
 
+    /** Bang chi tiet theo phan khuc: xe sang dung ban gop (chi tiet co gia xe sang that ghi de, con lai giu gia pho thong). */
+    private List<ComponentRow> rows(boolean luxury) {
+        if (!luxury) return rows();
+        List<ComponentRow> merged = luxuryMergedRows;
+        if (merged == null) {
+            synchronized (this) {
+                merged = luxuryMergedRows;
+                if (merged == null) {
+                    merged = new ArrayList<>(rows());
+                    for (ComponentRow lr : luxuryOverrides()) {
+                        int idx = -1;
+                        for (int i = 0; i < merged.size(); i++) {
+                            ComponentRow r = merged.get(i);
+                            if (r.part().equals(lr.part()) && r.name().equals(lr.name())) { idx = i; break; }
+                        }
+                        if (idx >= 0) merged.set(idx, lr); else merged.add(lr);
+                    }
+                    luxuryMergedRows = merged;
+                }
+            }
+        }
+        return merged;
+    }
+
+    private List<ComponentRow> luxuryOverrides() {
+        List<ComponentRow> r = luxuryOverrides;
+        if (r == null) {
+            synchronized (this) {
+                r = luxuryOverrides;
+                if (r == null) {
+                    r = loadRowsFrom("/component-table-luxury.json", false);
+                    luxuryOverrides = r;
+                }
+            }
+        }
+        return r;
+    }
+
+    /** Chi tiet co gia xe sang THAT trong bang xe sang khong (de gan co khi phai dung tam gia pho thong). */
+    public boolean hasLuxuryPrice(String canonicalPart, String aiComponentName) {
+        if (aiComponentName == null || aiComponentName.isBlank()) return false;
+        String norm = normalize(aiComponentName);
+        for (ComponentRow r : luxuryOverrides()) {
+            if (canonicalPart != null && !r.part().equals(canonicalPart)) continue;
+            String rn = normalize(r.name());
+            if (norm.contains(rn) || rn.contains(norm)) return true;
+            int score = 0;
+            for (String tok : rn.split(" ")) {
+                if (tok.length() >= 3 && norm.contains(tok)) score++;
+            }
+            if (score >= 2) return true;
+        }
+        return false;
+    }
+
     private List<ComponentRow> loadRows() {
+        return loadRowsFrom("/component-table.json", true);
+    }
+
+    private List<ComponentRow> loadRowsFrom(String resource, boolean applyPaintRules) {
         List<ComponentRow> out = new ArrayList<>();
-        try (InputStream in = getClass().getResourceAsStream("/component-table.json")) {
+        try (InputStream in = getClass().getResourceAsStream(resource)) {
             if (in == null) return out;
             JsonNode root = objectMapper.readTree(in);
-            JsonNode pr = root.path("paintRules");
-            if (pr.has("replacePanelFactor")) replacePanelFactor = pr.path("replacePanelFactor").asDouble(2.5);
-            if (pr.has("blendFactor")) blendFactor = pr.path("blendFactor").asDouble(0.5);
-            if (pr.has("triCoatBlendFactor")) triCoatBlendFactor = pr.path("triCoatBlendFactor").asDouble(0.7);
+            if (applyPaintRules) {
+                JsonNode pr = root.path("paintRules");
+                if (pr.has("replacePanelFactor")) replacePanelFactor = pr.path("replacePanelFactor").asDouble(2.5);
+                if (pr.has("blendFactor")) blendFactor = pr.path("blendFactor").asDouble(0.5);
+                if (pr.has("triCoatBlendFactor")) triCoatBlendFactor = pr.path("triCoatBlendFactor").asDouble(0.7);
+            }
             for (JsonNode p : root.path("parts")) {
                 String part = p.path("part").asText();
                 for (JsonNode c : p.path("components")) {
@@ -83,33 +147,52 @@ public class ComponentTableService {
                             c.path("paintMinVnd").asLong(), c.path("paintMaxVnd").asLong()));
                 }
             }
-            log.info("Da nap bang gia chi tiet: {} chi tiet", out.size());
+            log.info("Da nap bang gia chi tiet {}: {} chi tiet", resource, out.size());
         } catch (Exception e) {
-            log.warn("Khong doc duoc component-table.json: {}", e.getMessage());
+            log.warn("Khong doc duoc {}: {}", resource, e.getMessage());
         }
         return out;
     }
 
     /** Khoi van ban bang gia chi tiet de chen vao System Prompt. */
     public String formatForPrompt() {
-        String block = promptBlock;
+        return formatForPrompt(false);
+    }
+
+    public String formatForPrompt(boolean luxury) {
+        if (!luxury) {
+            String block = promptBlock;
+            if (block == null) {
+                synchronized (this) {
+                    block = promptBlock;
+                    if (block == null) {
+                        block = buildPromptBlock(false);
+                        promptBlock = block;
+                    }
+                }
+            }
+            return block;
+        }
+        String block = promptBlockLuxury;
         if (block == null) {
             synchronized (this) {
-                block = promptBlock;
+                block = promptBlockLuxury;
                 if (block == null) {
-                    block = buildPromptBlock();
-                    promptBlock = block;
+                    block = buildPromptBlock(true);
+                    promptBlockLuxury = block;
                 }
             }
         }
         return block;
     }
 
-    private String buildPromptBlock() {
-        List<ComponentRow> all = rows();
+    private String buildPromptBlock(boolean luxury) {
+        List<ComponentRow> all = rows(luxury);
         if (all.isEmpty()) return "";
         StringBuilder sb = new StringBuilder();
-        sb.append("BẢNG GIÁ THEO CHI TIẾT CẤU THÀNH (xe phổ thông, VND, chưa VAT). ")
+        sb.append(luxury
+                ? "BẢNG GIÁ THEO CHI TIẾT CẤU THÀNH (XE SANG, VND, chưa VAT, giá gara ngoài). Chi tiết nào chưa có giá xe sang thật thì bảng đang để giá phổ thông — vẫn định giá theo khoảng đó và ghi note 'chưa có giá xe sang thật, cần báo giá hãng'. Giá tại đại lý chính hãng xe sang cao hơn nhiều lần (VD hóa đơn Mercedes S400 260 triệu) — nếu hư hại thuộc nhóm đèn LED/laser, vỏ cửa, tapi xe sang thì đặt requiresHumanReview = true. "
+                : "BẢNG GIÁ THEO CHI TIẾT CẤU THÀNH (xe phổ thông, VND, chưa VAT). ")
                 .append("Mỗi vết hư phải liệt kê các CHI TIẾT bị hư trong bộ phận đó, mỗi chi tiết quyết SỬA hoặc THAY và định giá 3 khoản: phụ tùng + công + sơn:\n");
         String currentPart = null;
         for (ComponentRow r : all) {
@@ -142,11 +225,15 @@ public class ComponentTableService {
 
     /** Tim chi tiet trong bang theo bo phan chuan + ten AI goi (so token da bo dau). */
     public ComponentRow findComponent(String canonicalPart, String aiComponentName) {
+        return findComponent(canonicalPart, aiComponentName, false);
+    }
+
+    public ComponentRow findComponent(String canonicalPart, String aiComponentName, boolean luxury) {
         if (aiComponentName == null || aiComponentName.isBlank()) return null;
         String norm = normalize(aiComponentName);
         ComponentRow best = null;
         int bestScore = 0;
-        for (ComponentRow r : rows()) {
+        for (ComponentRow r : rows(luxury)) {
             if (canonicalPart != null && !r.part().equals(canonicalPart)) continue;
             String rn = normalize(r.name());
             int score = 0;
@@ -166,7 +253,12 @@ public class ComponentTableService {
      */
     public long[] snapComponent(String canonicalPart, String aiComponentName, String action,
                                 long part, long labor, long paint) {
-        ComponentRow r = findComponent(canonicalPart, aiComponentName);
+        return snapComponent(canonicalPart, aiComponentName, action, part, labor, paint, false);
+    }
+
+    public long[] snapComponent(String canonicalPart, String aiComponentName, String action,
+                                long part, long labor, long paint, boolean luxury) {
+        ComponentRow r = findComponent(canonicalPart, aiComponentName, luxury);
         if (r == null) return new long[]{part, labor, paint};
         boolean replace = "THAY".equalsIgnoreCase(action == null ? "" : action.trim());
         long p = replace ? snap(part, r.partMin(), r.partMax()) : 0;
@@ -182,7 +274,11 @@ public class ComponentTableService {
 
     /** Khoang tong (min, max) cua 1 chi tiet theo action - dung cho nac min cua vet thieu so. */
     public long[] totalRange(String canonicalPart, String aiComponentName, String action) {
-        ComponentRow r = findComponent(canonicalPart, aiComponentName);
+        return totalRange(canonicalPart, aiComponentName, action, false);
+    }
+
+    public long[] totalRange(String canonicalPart, String aiComponentName, String action, boolean luxury) {
+        ComponentRow r = findComponent(canonicalPart, aiComponentName, luxury);
         if (r == null) return null;
         boolean replace = "THAY".equalsIgnoreCase(action == null ? "" : action.trim());
         long paintMin = r.paintMin(), paintMax = r.paintMax();
