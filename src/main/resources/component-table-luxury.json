@@ -1,1 +1,381 @@
-{"paintRules":{"blendFactor":0.5,"replacePanelFactor":2.5,"triCoatBlendFactor":0.7},"parts":[{"components":[{"confidence":"trung bình (1 điểm giá thật BMW 320i 2020 tại THC; công theo bảng phổ thông)","group":"Thân vỏ","laborMaxVnd":300000,"laborMinVnd":150000,"name":"Vỏ cản nhựa","paintMaxVnd":1300000,"paintMinVnd":700000,"partMaxVnd":7500000,"partMinVnd":7500000,"repairable":true,"source":"THC Ô tô Mỹ Đình - báo giá BMW 320i tai nạn: ba đờ sốc trước 7.500.000đ, sơn ba đờ sốc trước 700.000đ; Hà Thành Garage sơn ba đờ xốc xe cao cấp 1.300.000đ"}],"part":"Cản trước / Cản sau"},{"components":[{"confidence":"sơn: cao (Hà Thành); phụ tùng/công: chưa có giá xe sang thật (vỏ cửa C/E/GLC/BMW3-5 toàn 'Liên hệ') - giữ giá phổ thông, cần báo giá hãng","group":"Thân vỏ","laborMaxVnd":600000,"laborMinVnd":300000,"name":"Tôn vỏ ngoài","paintMaxVnd":1200000,"paintMinVnd":1200000,"partMaxVnd":8500000,"partMinVnd":3000000,"repairable":true,"source":"Hà Thành Garage - sơn cánh cửa xe cao cấp 1.200.000đ. Hóa đơn hãng tham khảo: cửa trước trái Mercedes S400 59.396.000đ (Vietnam Star 2022, REF_37) - vượt xa khoảng này, bắt buộc báo giá hãng khi thay vỏ cửa xe sang"}],"part":"Cánh cửa"},{"components":[{"confidence":"sơn: cao (THC sơn capo BMW 320i 1.200.000đ; Hà Thành sơn nắp capo xe cao cấp 2.000.000đ); phụ tùng/công: chưa có giá xe sang thật (capo Mercedes toàn 'Liên hệ') - giữ giá phổ thông","group":"Thân vỏ","laborMaxVnd":600000,"laborMinVnd":300000,"name":"Tôn capo","paintMaxVnd":2000000,"paintMinVnd":1200000,"partMaxVnd":7000000,"partMinVnd":2500000,"repairable":true,"source":"THC Ô tô Mỹ Đình - sơn capo BMW 320i 1.200.000đ; Hà Thành Garage - sơn nắp capo xe cao cấp 2.000.000đ"}],"part":"Nắp capo"},{"components":[{"confidence":"sơn: cao (Hà Thành); phụ tùng vỏ cốp xe sang: không có giá công khai - giữ 0đ + cờ báo giá hãng như bảng phổ thông","group":"Thân vỏ","laborMaxVnd":600000,"laborMinVnd":300000,"name":"Vỏ cốp","paintMaxVnd":1800000,"paintMinVnd":1800000,"partMaxVnd":0,"partMinVnd":0,"repairable":true,"source":"Hà Thành Garage - sơn cốp/cửa hậu xe cao cấp 1.800.000đ"}],"part":"Nắp cốp / Đuôi xe"},{"components":[{"confidence":"sơn: cao (Hà Thành); phụ tùng/công: chưa có giá xe sang thật - giữ giá phổ thông","group":"Thân vỏ","laborMaxVnd":600000,"laborMinVnd":200000,"name":"Tai trước (bắt vít)","paintMaxVnd":1100000,"paintMinVnd":1100000,"partMaxVnd":2500000,"partMinVnd":1300000,"repairable":true,"source":"Hà Thành Garage - sơn tai xe cao cấp 1.100.000đ"}],"part":"Tai xe / Vè (dè)"},{"components":[{"confidence":"trung bình (giá gara ngoài/hàng thay thế + hàng tháo xe; giá hãng cao hơn nhiều lần)","group":"Điện - đèn","laborMaxVnd":200000,"laborMinVnd":60000,"name":"Nguyên cụm đèn pha","paintMaxVnd":0,"paintMinVnd":0,"partMaxVnd":10000000,"partMinVnd":4500000,"repairable":false,"source":"suachuaototphcm.com - thay nguyên cụm đèn pha xe sang/nhập khẩu (Mercedes, BMW, Audi) 4.500.000-9.000.000đ/1 bên, chưa gồm công; THC Ô tô Mỹ Đình - đèn pha bên lái hàng tháo xe BMW 320i 10.000.000đ. Giá hãng tham khảo (không dùng trong khoảng): Mercedes GLC 200 cụm đèn 70.666.000đ (báo giá đại lý An Du 2026 qua VietnamNet), Audi A8 đèn pha trái 364.920.000đ (báo giá in) - đèn LED/laser đời mới bắt buộc báo giá hãng"}],"part":"Đèn pha"},{"components":[{"confidence":"cao cho kính OEM gara ngoài (1CAR); kính chính hãng 20.000.000-60.000.000đ vượt khoảng này - cần báo giá hãng","group":"Kính","laborMaxVnd":500000,"laborMinVnd":300000,"name":"Kính chắn gió thay mới","paintMaxVnd":0,"paintMinVnd":0,"partMaxVnd":15000000,"partMinVnd":8000000,"repairable":false,"source":"1CAR Gara - bảng giá 2026: xe hạng sang (Mercedes, BMW, Audi, Lexus) kính OEM 8.000.000-15.000.000đ, kính chính hãng 20.000.000-60.000.000đ (giá gồm phôi kính + công + keo; kính HUD/ADAS cao hơn 30-50%). Công trong bảng này giữ theo bảng phổ thông"}],"part":"Kính chắn gió"},{"components":[{"confidence":"trung bình (khoảng rộng do tích hợp camera 360/cảm biến điểm mù/sấy kính)","group":"Điện - đèn","laborMaxVnd":150000,"laborMinVnd":60000,"name":"Nguyên cụm gương","paintMaxVnd":0,"paintMinVnd":0,"partMaxVnd":30000000,"partMinVnd":8000000,"repairable":false,"source":"TILIMIT (TP.HCM) - cụm gương xe hạng sang (Mercedes, BMW, Lexus) 8.000.000-30.000.000+ VNĐ/cụm; mặt gương lẻ 200.000-800.000đ. Giá hãng tham khảo: khung gương Mercedes GLC 200 25.203.000đ (báo giá An Du 2026)"},{"confidence":"sơn: cao (Hà Thành sơn gương xe cao cấp 300.000đ); phụ tùng/công: giữ giá phổ thông (chưa có giá vỏ gương xe sang riêng)","group":"Thân vỏ","laborMaxVnd":200000,"laborMinVnd":100000,"name":"Vỏ / gáo gương","paintMaxVnd":300000,"paintMinVnd":300000,"partMaxVnd":669000,"partMinVnd":250000,"repairable":true,"source":"Hà Thành Garage - sơn gương xe cao cấp 300.000đ"}],"part":"Gương chiếu hậu"},{"components":[{"confidence":"sơn: cao (Hà Thành); phụ tùng tôn nóc: không có giá công khai - giữ 0đ + cờ báo giá hãng; công giữ theo bảng phổ thông (THC công thay nóc)","group":"Thân vỏ","laborMaxVnd":4500000,"laborMinVnd":3500000,"name":"Tôn nóc","paintMaxVnd":2000000,"paintMinVnd":2000000,"partMaxVnd":0,"partMinVnd":0,"repairable":true,"source":"Hà Thành Garage - sơn nóc xe cao cấp 2.000.000đ"}],"part":"Trần xe / Nóc xe"}],"scope":"Bảng giá chi tiết cấu thành cho XE SANG (Mercedes-Benz, BMW, Audi, Lexus, Porsche, Land Rover, Jaguar, Volvo, Maserati, Bentley, Rolls-Royce, Ferrari, Lamborghini, Cadillac, Genesis, Tesla, Mini, Aston Martin, McLaren). Chỉ chứa các chi tiết ĐÃ CÓ GIÁ THẬT công khai tại VN (gara ngoài, chưa VAT). Chi tiết không có trong file này = chưa có giá xe sang thật -> hệ thống dùng tạm giá phổ thông và gắn cờ cần báo giá hãng. Giá tại đại lý chính hãng cao hơn nhiều (VD hóa đơn Mercedes S400 Vietnam Star 260.234.360đ trong kho mẫu REF_37) - bảng này là giá gara ngoài, nhất quán với bảng phổ thông.","sources":[{"name":"THC Ô tô Mỹ Đình - Báo giá BMW 320i tai nạn + nổ túi khí (2 phương án 41,2tr / 65,1tr)","url":"https://otomydinhthc.com/chi-phi-sua-chua-xe-bmw-320i/","usedFor":"Vỏ cản trước 7.500.000đ, đèn pha tháo xe 10.000.000đ, sơn capo 1.200.000đ, sơn cản 700.000đ (kiểm chứng trực tiếp 03/12/2026)"},{"name":"1CAR Gara - Bảng giá thay kính chắn gió 2026","url":"https://1cargara.vn/thay-kinh-chan-gio-o-to-gia-bao-nhieu.html","usedFor":"Kính chắn gió xe hạng sang: OEM 8-15tr, chính hãng 20-60tr (kiểm chứng trực tiếp 03/12/2026)"},{"name":"Hà Thành Garage - Bảng giá sơn ô tô 2025 (dòng xe cao cấp)","url":"https://otohathanh.com/bang-gia-son-o-to-2025-cap-nhat-chi-tiet-tung-hang-muc-moi-nhat.aspx","usedFor":"Sơn panel xe cao cấp: gương 300k, tai 1,1tr, cửa 1,2tr, cản 1,3tr, cốp 1,8tr, capo 2tr, nóc 2tr (kiểm chứng trực tiếp 03/12/2026)"},{"name":"THC Ô tô Mỹ Đình - Chuyên sơn xe sang Mercedes/BMW/Audi/Lexus","url":"https://otomydinhthc.com/chuyen-son-cac-dong-xe-sang-mercedes-bmw-audi-lexus/","usedFor":"Sơn quây xe sang 7-8tr, sơn cả xe 8-10tr (kiểm chứng trực tiếp 03/12/2026) - mốc kiểm tra tổng"},{"name":"suachuaototphcm.com - Bảng giá thay đèn pha tận nơi 2026","url":"https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/","usedFor":"Nguyên cụm đèn pha xe sang/nhập khẩu 4,5-9tr/1 bên (kiểm chứng trực tiếp 03/12/2026)"},{"name":"TILIMIT - Thay gương chiếu hậu ô tô tại TP.HCM","url":"https://tilimit.com/thay-guong-chieu-hau-o-to-tai-tphcm","usedFor":"Cụm gương xe hạng sang 8-30tr+/cụm, mặt gương lẻ 200-800k (kiểm chứng trực tiếp 03/12/2026)"},{"name":"VietnamNet - Báo giá đại lý Mercedes-Benz An Du cho GLC 200 (2026)","url":"https://vietnamnet.vn/dieu-kho-hieu-nhat-o-ban-dinh-gia-sua-xe-mercedes-benz-glc-200-bi-cao-xuoc-2491164.html","usedFor":"Mốc giá hãng tham khảo: cụm đèn pha GLC 200 70.666.000đ, khung gương 25.203.000đ (qua báo cáo tra cứu 03/12/2026)"},{"name":"Hóa đơn Vietnam Star Hà Nội - Mercedes S400 2017 (REF_37 trong kho mẫu)","url":"https://thanhnienviet.vn/vu-mercedes-benz-s400-gay-cua-sau-va-cham-voi-xe-may-tai-thai-nguyen-tien-thay-cua-len-den-260-trieu-dong-209240718174070322.htm","usedFor":"Mốc giá hãng tham khảo: cửa trước trái 59.396.000đ, khung tapi 71.342.000đ, tổng 260.234.360đ gồm thuế"}],"updated":"2026-12-03","version":"luxury-1.0"}
+{
+ "paintRules": {
+  "blendFactor": 0.5,
+  "replacePanelFactor": 2.5,
+  "triCoatBlendFactor": 0.7
+ },
+ "parts": [
+  {
+   "components": [
+    {
+     "confidence": "trung bình (nhiều nguồn gara/nhà nhập khẩu; khoảng rộng theo hãng/dòng xe)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 1100000,
+     "laborMinVnd": 300000,
+     "name": "Vỏ cản nhựa",
+     "paintMaxVnd": 1300000,
+     "paintMinVnd": 700000,
+     "partMaxVnd": 25000000,
+     "partMinVnd": 5000000,
+     "repairable": true,
+     "source": "THC BMW 320i: cản trước 7.500.000đ; Thanh Phong Auto: Audi 5.000.000–15.000.000đ, BMW trước 8.000.000–25.000.000đ / sau 7.000.000–22.000.000đ, Lexus 12.000.000–25.000.000đ; Dautoparts 2021 Mercedes C 8.136.000–9.510.000đ, E 14.260.000–16.390.000đ; công tháo lắp cản THC BMW X5 1.100.000đ; sơn THC 700.000đ – Hà Thành 1.300.000đ"
+    }
+   ],
+   "part": "Cản trước / Cản sau"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (bảng bán lẻ phụ tùng chính hãng Dautoparts 2021, đời W204/W212; đời mới hơn có thể cao hơn — vượt khoảng phải báo giá hãng)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 950000,
+     "laborMinVnd": 600000,
+     "name": "Tôn vỏ ngoài",
+     "paintMaxVnd": 1200000,
+     "paintMinVnd": 800000,
+     "partMaxVnd": 31563000,
+     "partMinVnd": 11081000,
+     "repairable": true,
+     "source": "Dautoparts 2021: cánh cửa trước/sau chưa sơn Mercedes C 15.993.000/11.081.000đ, E 30.739.000/31.563.000đ; mốc hãng: cửa S400 Vietnam Star ~59,4tr (REF_37); công THC BMW X5: gò cửa 600.000đ, tháo lắp đồ sơn cánh cửa 950.000đ; sơn THC X5 cửa sau 800.000đ – Hà Thành cửa xe cao cấp 1.200.000đ"
+    },
+    {
+     "confidence": "trung bình (bảng Dautoparts 2021; công theo bảng phổ thông)",
+     "group": "Kính & gioăng",
+     "laborMaxVnd": 400000,
+     "laborMinVnd": 200000,
+     "name": "Kính lên xuống",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 3542000,
+     "partMinVnd": 1871000,
+     "repairable": false,
+     "source": "Dautoparts 2021: kính cửa trước Mercedes C 3.264.000đ / E 3.452.000đ, kính cửa sau 1.871.000–3.542.000đ"
+    },
+    {
+     "confidence": "trung bình (1 nguồn gara độ loa; loa zin theo xe có thể cao hơn)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 200000,
+     "laborMinVnd": 100000,
+     "name": "Loa cửa",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 1500000,
+     "partMinVnd": 650000,
+     "repairable": false,
+     "source": "BENZ VN: loa Burmester cánh cửa Mercedes 650.000–1.500.000đ (loa tháo xe 1.200.000đ; bộ 13 loa 48.000.000đ là giá cả bộ, không dùng cho 1 loa)"
+    }
+   ],
+   "part": "Cánh cửa"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (bảng Dautoparts 2021 W204/W212; công theo bảng phổ thông)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 600000,
+     "laborMinVnd": 300000,
+     "name": "Tôn capo",
+     "paintMaxVnd": 2000000,
+     "paintMinVnd": 1200000,
+     "partMaxVnd": 20958000,
+     "partMinVnd": 11907000,
+     "repairable": true,
+     "source": "Dautoparts 2021: nắp ca pô trước Mercedes C 11.907.000đ, E 20.958.000đ; sơn THC BMW 320i capo 1.200.000đ – Hà Thành capo xe cao cấp 2.000.000đ"
+    },
+    {
+     "confidence": "cao (bảng giá OEM 2026; công theo bảng phổ thông)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 100000,
+     "laborMinVnd": 0,
+     "name": "Ty chống capo",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 620000,
+     "partMinVnd": 380000,
+     "repairable": false,
+     "source": "Phụ Tùng Đức Anh 2026: khí đỡ nắp capo Stabilus BMW 3/5 Series 380.000–620.000đ"
+    }
+   ],
+   "part": "Nắp capo"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (bảng Dautoparts 2021 W204/W212; công theo bảng phổ thông)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 600000,
+     "laborMinVnd": 300000,
+     "name": "Vỏ cốp",
+     "paintMaxVnd": 1800000,
+     "paintMinVnd": 1800000,
+     "partMaxVnd": 32251000,
+     "partMinVnd": 23467000,
+     "repairable": true,
+     "source": "Dautoparts 2021: cốp sau chưa sơn Mercedes C 23.467.000đ, E 32.251.000đ; sơn Hà Thành cốp xe cao cấp 1.800.000đ"
+    },
+    {
+     "confidence": "cao (bảng giá OEM 2026; ty cốp điện zin chưa có giá công khai)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 100000,
+     "laborMinVnd": 0,
+     "name": "Ty nâng cốp",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 680000,
+     "partMinVnd": 420000,
+     "repairable": false,
+     "source": "Phụ Tùng Đức Anh 2026: khí đỡ cốp sau Stabilus BMW 5/7 Series 420.000–680.000đ (bộ cốp điện nâng cấp 8.500.000–9.800.000đ là kit độ, không phải phụ tùng zin)"
+    },
+    {
+     "confidence": "trung bình (bảng Dautoparts 2021; công theo bảng phổ thông)",
+     "group": "Kính & gioăng",
+     "laborMaxVnd": 300000,
+     "laborMinVnd": 300000,
+     "name": "Kính hậu (hatchback/SUV)",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 19406000,
+     "partMinVnd": 14416000,
+     "repairable": false,
+     "source": "Dautoparts 2021: kính chắn gió sau Mercedes C 14.416.000đ, E 19.406.000đ"
+    }
+   ],
+   "part": "Nắp cốp / Đuôi xe"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (bảng Dautoparts 2021 W204/W212; công theo bảng phổ thông)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 600000,
+     "laborMinVnd": 200000,
+     "name": "Tai trước (bắt vít)",
+     "paintMaxVnd": 1100000,
+     "paintMinVnd": 750000,
+     "partMaxVnd": 5940000,
+     "partMinVnd": 3660000,
+     "repairable": true,
+     "source": "Dautoparts 2021: tai xe trước mộc Mercedes C 3.660.000đ, E 5.940.000đ; sơn THC BMW X5 hông sau 750.000đ – Hà Thành tai xe cao cấp 1.100.000đ"
+    }
+   ],
+   "part": "Tai xe / Vè (dè)"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (chỉ bóng xenon chân D1S–D4S; đèn LED/matrix/laser thay nguyên cụm)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 1000000,
+     "laborMinVnd": 500000,
+     "name": "Bóng đèn pha",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 5500000,
+     "partMinVnd": 1200000,
+     "repairable": false,
+     "source": "Xe Máy An Thành Phát 2026: bóng xenon D1S–D4S hàng cao cấp 1.200.000–2.500.000đ, chính hãng Osram/Philips 2.500.000–5.500.000đ; công thay bóng xe sang 500.000–1.000.000đ"
+    },
+    {
+     "confidence": "trung bình (ballast xenon OEM; công theo bảng phổ thông)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 300000,
+     "laborMinVnd": 150000,
+     "name": "Ballast / driver LED",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 7000000,
+     "partMinVnd": 3000000,
+     "repairable": false,
+     "source": "Xe Máy An Thành Phát 2026: ballast chính hãng OEM 3.000.000–7.000.000đ"
+    },
+    {
+     "confidence": "trung bình (phụ tùng chính hãng tại gara ngoài; giá hãng/Lexus cao hơn — vượt khoảng phải báo giá hãng)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 200000,
+     "laborMinVnd": 60000,
+     "name": "Nguyên cụm đèn pha",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 55000000,
+     "partMinVnd": 9000000,
+     "repairable": false,
+     "source": "Thanh Phong Auto: Audi 9.000.000–28.000.000đ/bên, BMW Adaptive LED 18.000.000–55.000.000đ/bên; Dautoparts 2021 Mercedes C/E 25.742.000–27.128.000đ; tham khảo: Lexus Full LED 35.000.000–90.000.000đ, hãng GLC 200 70.666.000đ (An Du), hàng tháo xe/OEM 4.500.000–10.000.000đ (suachuaototphcm/THC)"
+    }
+   ],
+   "part": "Đèn pha"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (gara ngoài; cụm LED 3D phức tạp có thể tới hơn 40tr — vượt khoảng phải báo giá hãng)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 300000,
+     "laborMinVnd": 100000,
+     "name": "Nguyên cụm đèn hậu",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 16000000,
+     "partMinVnd": 5500000,
+     "repairable": false,
+     "source": "Thanh Phong Auto: đèn hậu Audi 5.500.000–16.000.000đ/bên; Dautoparts 2021 Mercedes C 6.573.000đ, E 9.966.000đ; TILIMIT: cụm đèn hậu chính hãng xe sang 8.000.000–hơn 40.000.000đ/cụm; công theo bảng phổ thông"
+    }
+   ],
+   "part": "Đèn hậu"
+  },
+  {
+   "components": [
+    {
+     "confidence": "cao (kính OEM xe hạng sang; kính chính hãng 20-60tr — vượt khoảng phải báo giá hãng)",
+     "group": "Kính & gioăng",
+     "laborMaxVnd": 500000,
+     "laborMinVnd": 300000,
+     "name": "Kính chắn gió thay mới",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 15000000,
+     "partMinVnd": 8000000,
+     "repairable": false,
+     "source": "1CAR 2026: kính chắn gió xe hạng sang (Mercedes, BMW, Audi, Lexus) OEM 8.000.000–15.000.000đ trọn gói, chính hãng 20.000.000–60.000.000đ; suachuaototphcm trọn gói 5.500.000–9.000.000đ (hàng thay thế)"
+    }
+   ],
+   "part": "Kính chắn gió"
+  },
+  {
+   "components": [
+    {
+     "confidence": "trung bình (bảng gara + Dautoparts 2021; công theo bảng phổ thông)",
+     "group": "Kính & gioăng",
+     "laborMaxVnd": 150000,
+     "laborMinVnd": 60000,
+     "name": "Mặt gương",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 3244000,
+     "partMinVnd": 800000,
+     "repairable": false,
+     "source": "Thanh Phong Auto: mặt gương Audi 800.000–2.500.000đ; Dautoparts 2021: mặt gương Mercedes C 2.252.000–3.244.000đ, E 1.811.000–2.686.000đ"
+    },
+    {
+     "confidence": "thấp (phụ tùng theo bảng phổ thông vì vỏ gương rời xe sang chưa có giá công khai; sơn theo Hà Thành)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 200000,
+     "laborMinVnd": 100000,
+     "name": "Vỏ / gáo gương",
+     "paintMaxVnd": 300000,
+     "paintMinVnd": 300000,
+     "partMaxVnd": 669000,
+     "partMinVnd": 250000,
+     "repairable": true,
+     "source": "Hà Thành Garage: sơn gương xe cao cấp 300.000đ; giá vỏ/gáo dùng tạm bảng phổ thông — cần báo giá hãng khi chốt"
+    },
+    {
+     "confidence": "trung bình (cụm gương chính hãng tại gara ngoài; hàng OES rẻ hơn nhiều, giá hãng cao hơn)",
+     "group": "Cơ khí & điện tử",
+     "laborMaxVnd": 150000,
+     "laborMinVnd": 60000,
+     "name": "Nguyên cụm gương",
+     "paintMaxVnd": 0,
+     "paintMinVnd": 0,
+     "partMaxVnd": 35000000,
+     "partMinVnd": 5000000,
+     "repairable": false,
+     "source": "Thanh Phong Auto: BMW 5.000.000–18.000.000đ, Audi 3.500.000–12.000.000đ, Lexus tổng thành 15.000.000–35.000.000đ; Dautoparts 2021 Mercedes 11.183.000–14.900.000đ; TILIMIT 8.000.000–30.000.000+đ; tham khảo: OES gồm công 2.000.000–3.800.000đ (suachuaototphcm), hãng GLC khung gương 25.203.000đ (An Du)"
+    }
+   ],
+   "part": "Gương chiếu hậu"
+  },
+  {
+   "components": [
+    {
+     "confidence": "thấp (tôn nóc xe sang chưa có giá phụ tùng công khai — 0đ + cờ báo giá hãng; công/sơn có nguồn)",
+     "group": "Khung vỏ",
+     "laborMaxVnd": 4500000,
+     "laborMinVnd": 3500000,
+     "name": "Tôn nóc",
+     "paintMaxVnd": 2000000,
+     "paintMinVnd": 2000000,
+     "partMaxVnd": 0,
+     "partMinVnd": 0,
+     "repairable": true,
+     "source": "THC bảng giá gò hàn 2026: công thay nóc 3.500.000–4.500.000đ; Hà Thành sơn nóc xe cao cấp 2.000.000đ; phụ tùng tôn nóc: chưa có giá công khai"
+    }
+   ],
+   "part": "Trần xe / Nóc xe"
+  }
+ ],
+ "scope": "Bảng giá chi tiết cấu thành cho XE SANG (Mercedes-Benz, BMW, Audi, Lexus, Porsche, Land Rover, Jaguar, Volvo, Maserati, Bentley, Rolls-Royce, Ferrari, Lamborghini, Cadillac, Genesis, Tesla, Mini, Aston Martin, McLaren). Chỉ chứa các chi tiết ĐÃ CÓ GIÁ THẬT công khai tại VN (phụ tùng chính hãng/OEM tại gara ngoài và nhà nhập khẩu phụ tùng, chưa VAT; công/sơn theo báo giá gara). Chi tiết không có trong bảng này dùng tạm giá phổ thông và bị gắn cờ cần báo giá hãng. Giá đại lý chính hãng cao hơn nhiều (hóa đơn S400 260tr, báo giá An Du GLC 200 đèn 70,666tr) — vết vượt khoảng giá phải gắn cờ giám định viên. Bảng Mercedes Dautoparts là đời W204/W212 (2021) — đời mới hơn có thể cao hơn. Cập nhật v2.0 ngày 03/12/2026: mở rộng 10 → 19 chi tiết.",
+ "sources": [
+  {
+   "name": "Dautoparts - Bảng giá phụ tùng Mercedes chính hãng 2021 (C-Class W204 / E-Class W212)",
+   "url": "https://dvn.com.vn/phu-kien-chinh-hang-mercedes-1646084989",
+   "usedFor": "Cửa/capo/cốp/tai/cản/đèn/kính/gương Mercedes theo mã phụ tùng (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Bảng giá phụ tùng Mercedes chính hãng 2018 (mức đại lý An Du, qua Muasamxe)",
+   "url": "https://dvn.com.vn/bang-gia-phu-tung-xe-mercedes-c200-1653617807/",
+   "usedFor": "Mốc hiệu chuẩn giá hãng (cao hơn bảng 2021 khoảng 1,5-3 lần) (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Thanh Phong Auto - Bảng giá phụ tùng BMW chính hãng (T4/2026)",
+   "url": "https://thanhphongauto.com/bao-gia-phu-tung-xe-oto-bmw/",
+   "usedFor": "Đèn pha Adaptive LED 18-55tr, gương 5-18tr, cản trước 8-25tr/sau 7-22tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Thanh Phong Auto - Bảng giá phụ tùng Audi chính hãng 2026",
+   "url": "https://thanhphongauto.com/bang-gia-phu-tung-xe-oto-audi-chinh-hang/",
+   "usedFor": "Đèn pha 9-28tr, đèn hậu 5,5-16tr, gương 3,5-12tr, mặt gương 800k-2,5tr, cản 5-15tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Thanh Phong Auto - Bảng giá phụ tùng Lexus chính hãng 2026",
+   "url": "https://thanhphongauto.com/bang-gia-phu-tung-xe-o-to-lexus/",
+   "usedFor": "Đèn pha Full LED 35-90tr, gương tổng thành 15-35tr, cản 12-25tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "THC Ô tô Mỹ Đình - Báo giá BMW 320i tai nạn + Bảng giá gò sơn BMW X5",
+   "url": "https://otomydinhthc.com/go-son-xe-bmw-x5/",
+   "usedFor": "Công tháo lắp cản 1.100.000đ, cánh cửa 950.000đ, gò cửa 600.000đ; sơn cửa 800.000đ, hông 750.000đ, quây 12.000.000đ (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Hà Thành Garage - Bảng giá sơn ô tô 2025 (dòng cao cấp)",
+   "url": "https://otohathanh.com/bang-gia-son-o-to-2025-cap-nhat-chi-tiet-tung-hang-muc-moi-nhat.aspx",
+   "usedFor": "Sơn gương 300k, tai 1,1tr, cửa 1,2tr, cản 1,3tr, cốp 1,8tr, capo 2tr, nóc 2tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "1CAR - Thay kính chắn gió ô tô giá bao nhiêu (2026)",
+   "url": "https://1cargara.vn/thay-kinh-chan-gio-o-to-gia-bao-nhieu.html",
+   "usedFor": "Kính xe hạng sang OEM 8-15tr, chính hãng 20-60tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "TILIMIT - Thay gương chiếu hậu / mặt đèn hậu tại TP.HCM",
+   "url": "https://tilimit.com/thay-guong-chieu-hau-o-to-tai-tphcm",
+   "usedFor": "Cụm gương xe sang 8-30tr+; cụm đèn hậu chính hãng xe sang 8-hơn 40tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Ô Tô Vui (suachuaototphcm) - Bảng giá thay gương + đèn pha + kính",
+   "url": "https://suachuaototphcm.com/bang-gia-thay-guong-chieu-hau-o-to/",
+   "usedFor": "Gương OES gồm công 2-3,8tr/bên (zin +20-50%); đèn pha xe sang 4,5-9tr; kính trọn gói 5,5-9tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Phụ Tùng Đức Anh - Bảng giá phụ tùng BMW OEM 2026",
+   "url": "https://phutungducanh.com/phu-tung-bmw/",
+   "usedFor": "Khí đỡ capo Stabilus 380-620k, khí đỡ cốp 420-680k (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Xe Máy An Thành Phát - Xe ô tô xenon giá bao nhiêu (2026)",
+   "url": "https://xemayanthanhphat.com/xe-o-to-xenon-gia-bao-nhieu.html",
+   "usedFor": "Bóng xenon D1S-D4S 1,2-5,5tr, ballast OEM 3-7tr, công thay bóng xe sang 500k-1tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "BENZ VN - Kinh nghiệm cùng chi phí khi độ loa xe Mercedes-Benz",
+   "url": "https://benzvn.com/kinh-nghiem-cung-chi-phi-khi-do-loa-xe-mercedes-benz",
+   "usedFor": "Loa Burmester cánh cửa 650k-1,5tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "VietnamNet - Báo giá Mercedes-Benz An Du cho GLC 200 (vụ cào xước)",
+   "url": "https://vietnamnet.vn/khong-the-sua-xe-mercedes-benz-glc-200-bi-cao-xuoc-17-vet-kieu-son-va-2490970.html",
+   "usedFor": "Mốc hãng: đèn pha 70,666tr, khung gương 25,203tr, sơn tấm 1,3-1,6tr (kiểm chứng trực tiếp 03/12/2026)"
+  }
+ ],
+ "updated": "2026-12-03",
+ "version": "luxury-2.0"
+}

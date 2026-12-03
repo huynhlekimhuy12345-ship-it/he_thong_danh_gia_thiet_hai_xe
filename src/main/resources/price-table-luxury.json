@@ -1,1 +1,115 @@
-{"items":[{"action":"Thay mới + sơn","confidence":"trung bình (vỏ cản BMW 320i 7.500.000đ tại THC + sơn 700.000-1.300.000đ)","maxVnd":10000000,"minVnd":7500000,"part":"Cản trước / Cản sau","severity":3,"severityLabel":"Mức 3: Vỡ nặng, thay mới"},{"action":"Thay mới cụm đèn","confidence":"trung bình (gara ngoài 4,5-9tr suachuaototphcm; tháo xe 10tr THC; giá hãng 70-80tr trở lên - vượt khoảng phải báo giá hãng)","maxVnd":10000000,"minVnd":4500000,"part":"Đèn pha","severity":3,"severityLabel":"Mức 3: Vỡ cụm, thay mới"},{"action":"Thay mới kính","confidence":"cao (kính OEM xe hạng sang 1CAR 2026; kính chính hãng 20-60tr - vượt khoảng phải báo giá hãng)","maxVnd":15000000,"minVnd":8000000,"part":"Kính chắn gió","severity":3,"severityLabel":"Mức 3: Nứt vỡ, thay mới"},{"action":"Thay mới cụm gương","confidence":"trung bình (cụm gương xe hạng sang 8-30tr+ TILIMIT; khung gương hãng GLC 25,203tr)","maxVnd":30000000,"minVnd":8000000,"part":"Gương chiếu hậu","severity":3,"severityLabel":"Mức 3: Vỡ cụm, thay mới"}],"scope":"Bảng giá bộ phận x mức độ cho XE SANG - chỉ ghi đè các ô ĐÃ CÓ GIÁ THẬT công khai tại VN (gara ngoài, chưa VAT). Ô không có trong file này dùng tạm bảng phổ thông và gắn cờ cần báo giá hãng. Giá tại đại lý chính hãng cao hơn nhiều (xem hóa đơn S400 REF_37).","sources":[{"name":"THC Ô tô Mỹ Đình - Báo giá BMW 320i tai nạn","url":"https://otomydinhthc.com/chi-phi-sua-chua-xe-bmw-320i/","usedFor":"Cản trước 7.500.000đ, đèn pha tháo xe 10.000.000đ (kiểm chứng trực tiếp 03/12/2026)"},{"name":"1CAR Gara - Bảng giá thay kính chắn gió 2026","url":"https://1cargara.vn/thay-kinh-chan-gio-o-to-gia-bao-nhieu.html","usedFor":"Kính chắn gió xe hạng sang OEM 8-15tr (kiểm chứng trực tiếp 03/12/2026)"},{"name":"suachuaototphcm.com - Bảng giá thay đèn pha tận nơi 2026","url":"https://suachuaototphcm.com/bang-gia-thay-den-pha-o-to-tan-noi-moi-nhat-2026/","usedFor":"Nguyên cụm đèn pha xe sang 4,5-9tr/1 bên (kiểm chứng trực tiếp 03/12/2026)"},{"name":"TILIMIT - Thay gương chiếu hậu ô tô tại TP.HCM","url":"https://tilimit.com/thay-guong-chieu-hau-o-to-tai-tphcm","usedFor":"Cụm gương xe hạng sang 8-30tr+/cụm (kiểm chứng trực tiếp 03/12/2026)"}],"updated":"2026-12-03","version":"luxury-1.0"}
+{
+ "items": [
+  {
+   "action": "Thay mới + sơn",
+   "confidence": "trung bình (vỏ cản chính hãng gara ngoài 5-25tr theo hãng: Audi 5-15tr, BMW 8-25tr, Lexus 12-25tr, Mercedes C/E 8,1-16,4tr Dautoparts 2021 + công/sơn)",
+   "maxVnd": 25000000,
+   "minVnd": 6000000,
+   "part": "Cản trước / Cản sau",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ nặng, thay mới"
+  },
+  {
+   "action": "Thay mới + sơn",
+   "confidence": "trung bình (cánh cửa chưa sơn Mercedes C/E 11,1-31,6tr Dautoparts 2021 + công + sơn trong ngoài; hãng S400 ~59,4tr — vượt khoảng phải báo giá hãng)",
+   "maxVnd": 35000000,
+   "minVnd": 14000000,
+   "part": "Cánh cửa",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ nặng, thay mới"
+  },
+  {
+   "action": "Thay mới + sơn",
+   "confidence": "trung bình (nắp capo Mercedes C/E 11,9-21tr Dautoparts 2021 + công + sơn trong ngoài)",
+   "maxVnd": 27000000,
+   "minVnd": 15000000,
+   "part": "Nắp capo",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ nặng, thay mới"
+  },
+  {
+   "action": "Thay mới + sơn",
+   "confidence": "trung bình (cốp sau chưa sơn Mercedes C/E 23,5-32,3tr Dautoparts 2021 + công + sơn trong ngoài)",
+   "maxVnd": 37000000,
+   "minVnd": 28000000,
+   "part": "Nắp cốp / Đuôi xe",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ nặng, thay mới"
+  },
+  {
+   "action": "Thay mới + sơn",
+   "confidence": "trung bình (tai trước mộc Mercedes C/E 3,7-5,9tr Dautoparts 2021 + công + sơn trong ngoài)",
+   "maxVnd": 9000000,
+   "minVnd": 6000000,
+   "part": "Tai xe / Vè (dè)",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ nặng, thay mới"
+  },
+  {
+   "action": "Thay mới cụm đèn",
+   "confidence": "trung bình (cụm đèn chính hãng gara ngoài: Audi 9-28tr, BMW Adaptive LED 18-55tr, Mercedes 25,7-27,1tr; Lexus 35-90tr và giá hãng 70tr+ — vượt khoảng phải báo giá hãng; hàng tháo xe/OEM 4,5-10tr rẻ hơn)",
+   "maxVnd": 55000000,
+   "minVnd": 9000000,
+   "part": "Đèn pha",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ cụm, thay mới"
+  },
+  {
+   "action": "Thay mới cụm đèn",
+   "confidence": "trung bình (đèn hậu Audi 5,5-16tr Thanh Phong; Mercedes 6,6-10tr Dautoparts; cụm LED 3D tới hơn 40tr TILIMIT — vượt khoảng phải báo giá hãng)",
+   "maxVnd": 16000000,
+   "minVnd": 5500000,
+   "part": "Đèn hậu",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ cụm, thay mới"
+  },
+  {
+   "action": "Thay mới kính",
+   "confidence": "cao (kính OEM xe hạng sang 1CAR 2026; kính chính hãng 20-60tr — vượt khoảng phải báo giá hãng)",
+   "maxVnd": 15000000,
+   "minVnd": 8000000,
+   "part": "Kính chắn gió",
+   "severity": 3,
+   "severityLabel": "Mức 3: Nứt vỡ, thay mới"
+  },
+  {
+   "action": "Thay mới cụm gương",
+   "confidence": "trung bình (cụm gương chính hãng gara ngoài: BMW 5-18tr, Audi 3,5-12tr, Lexus 15-35tr, Mercedes 11,2-14,9tr; OES gồm công 2-3,8tr rẻ hơn, hãng GLC 25,2tr)",
+   "maxVnd": 35000000,
+   "minVnd": 5000000,
+   "part": "Gương chiếu hậu",
+   "severity": 3,
+   "severityLabel": "Mức 3: Vỡ cụm, thay mới"
+  }
+ ],
+ "scope": "Ô giá bộ phận x mức độ ghi đè cho XE SANG (chỉ Mức 3 — thay mới; Mức 1/2 dùng bảng phổ thông vì công gò/sơn tương đương). Giá gara ngoài, phụ tùng chính hãng/OEM, chưa VAT. Vết vượt khoảng phải gắn cờ báo giá hãng. Cập nhật v2.0 ngày 03/12/2026: 4 → 9 ô.",
+ "sources": [
+  {
+   "name": "Dautoparts - Bảng giá phụ tùng Mercedes chính hãng 2021",
+   "url": "https://dvn.com.vn/phu-kien-chinh-hang-mercedes-1646084989",
+   "usedFor": "Cửa 11,1-31,6tr, capo 11,9-21tr, cốp 23,5-32,3tr, tai 3,7-5,9tr, cản 8,1-16,4tr, đèn pha 25,7-27,1tr, đèn hậu 6,6-10tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "Thanh Phong Auto - Bảng giá BMW/Audi/Lexus chính hãng 2026",
+   "url": "https://thanhphongauto.com/bao-gia-phu-tung-xe-oto-bmw/",
+   "usedFor": "Đèn pha Audi 9-28tr / BMW 18-55tr / Lexus 35-90tr; đèn hậu 5,5-16tr; cản 5-25tr; gương 3,5-35tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "1CAR - Thay kính chắn gió ô tô giá bao nhiêu (2026)",
+   "url": "https://1cargara.vn/thay-kinh-chan-gio-o-to-gia-bao-nhieu.html",
+   "usedFor": "Kính xe hạng sang OEM 8-15tr, chính hãng 20-60tr (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "THC Ô tô Mỹ Đình - Báo giá BMW 320i + gò sơn BMW X5",
+   "url": "https://otomydinhthc.com/go-son-xe-bmw-x5/",
+   "usedFor": "Cản BMW 320i 7,5tr; công tháo lắp cản 1,1tr/cửa 950k; sơn cửa 800k (kiểm chứng trực tiếp 03/12/2026)"
+  },
+  {
+   "name": "TILIMIT - Thay gương / đèn hậu tại TP.HCM",
+   "url": "https://tilimit.com/thay-guong-chieu-hau-o-to-tai-tphcm",
+   "usedFor": "Cụm gương xe sang 8-30tr+; cụm đèn hậu xe sang 8-hơn 40tr (kiểm chứng trực tiếp 03/12/2026)"
+  }
+ ],
+ "updated": "2026-12-03",
+ "version": "luxury-2.0"
+}
