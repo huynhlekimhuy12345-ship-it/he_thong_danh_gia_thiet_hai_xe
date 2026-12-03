@@ -815,6 +815,30 @@ Nguồn: code: `ReferenceLibraryService.java` (`saveClaimToLibrary`);
 
 ---
 
+## 8b. Phân khúc xe + bảng giá xe sang (thêm 03/12/2026, commit `1b32a06`)
+
+- Hệ thống tự nhận diện phân khúc theo **hãng xe đã đăng ký** (`VehicleSegment`):
+  Mercedes-Benz, BMW, Audi, Lexus, Porsche, Land Rover/Range Rover, Jaguar,
+  Volvo, Maserati, Bentley, Rolls-Royce, Ferrari, Lamborghini, Cadillac,
+  Genesis, Tesla, Mini, Aston Martin, McLaren = **XE_SANG**; còn lại = xe phổ thông.
+- Xe sang dùng bảng giá riêng: `component-table-luxury.json` (10 chi tiết có
+  giá thật công khai tại VN — vỏ cản BMW 320i 7.500.000đ tại THC; cụm đèn pha
+  4.500.000–10.000.000đ; kính chắn gió OEM 8.000.000–15.000.000đ tại 1CAR; cụm
+  gương 8.000.000–30.000.000đ tại TILIMIT; sơn panel xe cao cấp Hà Thành) +
+  `price-table-luxury.json` (4 ô Mức 3: cản, đèn pha, kính chắn gió, gương).
+  Đây là giá **gara ngoài**; giá đại lý chính hãng cao hơn nhiều (hóa đơn
+  Mercedes S400 Vietnam Star 260.234.360đ — REF_37; báo giá An Du cho GLC 200:
+  cụm đèn 70.666.000đ, khung gương 25.203.000đ).
+- Chi tiết xe sang chưa có giá thật công khai (vỏ cửa, capo, tai, cốp, tappi —
+  các trang phụ tùng đều để "Liên hệ") dùng tạm giá phổ thông và bị **gắn cờ
+  cần báo giá hãng** ở bước kiểm tra chéo; không bịa giá.
+- Hồ sơ lưu `vehicleSegment`; kết quả + form in hiện dòng phân khúc; gợi ý giá
+  khi chỉnh sửa báo cáo đi theo phân khúc của hồ sơ. Nguồn đầy đủ: NGUON.md mục H.
+- Cùng đợt (commit `cef1781`): sửa chuông thông báo (trước đây mỗi lần tải
+  trang đều đánh dấu hồ sơ đã xong là "đã xem" nên chuông không hiện — nay chỉ
+  đánh dấu ở lần đầu tiên mở trang) và hiện rõ khấu hao theo đời xe (luôn hiện
+  dòng khấu hao kể cả 0%, kèm số tiền đã trừ `depreciationAmountVnd`).
+
 ## 9. Những gì CHƯA được kiểm chứng / giới hạn đã biết
 
 1. **Chưa biên dịch, chưa chạy lần nào** (mục 0). Lần chạy đầu tiên trên máy
