@@ -87,6 +87,12 @@ public class AssessmentController {
         return Map.of("saved", saved.size(), "references", saved);
     }
 
+    /** Xoa 1 ho so tham dinh + anh thiet hai cua ho so (ho so dang xu ly thi chan). */
+    @DeleteMapping("/{id}")
+    public Map<String, Object> deleteClaim(@PathVariable String id) {
+        return Map.of("deleted", service.deleteClaim(id));
+    }
+
     @GetMapping("/plate/{plate}")
     public List<ClaimAssessment> historyByPlate(@PathVariable String plate) {
         return service.historyByPlate(plate);

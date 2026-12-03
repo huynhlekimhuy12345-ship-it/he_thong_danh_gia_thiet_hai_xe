@@ -784,7 +784,8 @@ function renderResult(r, target){
     html += '<div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">'
       + '<button class="btn" onclick="startEditClaim(\''+r.id+'\', this)">✏️ Chỉnh sửa báo cáo</button>'
       + '<button class="btn ghost" onclick="printClaimForm(\''+r.id+'\')">🖨️ In form đánh giá</button>'
-      + '<button class="btn ghost" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button></div>'
+      + '<button class="btn ghost" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button>'
+      + '<button class="btn ghost" onclick="deleteClaim(\''+r.id+'\', \''+r.claimId+'\')">🗑️ Xóa hồ sơ</button></div>'
       + '<p class="muted" style="margin-top:8px">Giám định viên kiểm tra lại từng vết, chỉnh sửa nếu cần, rồi in form đánh giá. Lưu vào kho mẫu để AI đối chiếu vụ sau.</p>';
   }
   html += '</div>';
@@ -982,6 +983,16 @@ async function showClaimDetail(key){
 function closeClaimDetail(){ $('#claimModal').style.display = 'none'; }
 
 // ---------- Lich su ----------
+async function deleteClaim(id, claimId){
+  if(!confirm('Xóa hồ sơ thẩm định ' + claimId + '?\nẢnh thiệt hại của hồ sơ cũng bị xóa. Không khôi phục được.')) return;
+  try{
+    await api('/api/assessments/' + encodeURIComponent(id), {method:'DELETE'});
+    toast('Đã xóa hồ sơ ' + claimId + '.');
+    closeClaimDetail();
+    if(window._claims) delete window._claims[id];
+    loadHistory(); refreshBell();
+  }catch(e){ toast('Không xóa được: ' + e.message); }
+}
 async function loadHistory(){
   try{
     const list = await api('/api/assessments');
@@ -993,6 +1004,7 @@ async function loadHistory(){
         + '</td><td class="money">'+fmt((r.netCompensationVnd!=null&&r.netCompensationVnd!==undefined)?r.netCompensationVnd:(r.totalCompensationVnd||0))+'</td><td>'
         + (r.requiresHumanReview?'<span class="pill warn">Cần kiểm tra</span>':'<span class="muted">Không cần</span>')+'</td><td>'
         + ((r.damages||[]).length ? '<button class="btn ghost" style="padding:7px 12px;font-size:12px" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button>' : '<span class="muted">—</span>')
+        + ' <button class="btn ghost" style="padding:7px 12px;font-size:12px" onclick="deleteClaim(\''+r.id+'\', \''+r.claimId+'\')">🗑️ Xóa</button>'
         + '</td></tr>').join('')
       + '</tbody></table>';
   }catch(e){ $('#history').innerHTML = '<span class="muted">Không tải được lịch sử: '+e.message+'</span>'; }

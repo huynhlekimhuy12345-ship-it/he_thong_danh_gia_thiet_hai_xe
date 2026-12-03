@@ -51,7 +51,7 @@ Hệ thống thẩm định thiệt hại xe cơ giới tự động bằng AI �
    - Chống trùng lặp: 1 vết ở nhiều góc chỉ tính tiền 1 lần
    - Mỗi vết kèm % HƯ HẠI của bộ phận (VD cửa hư hại ~55%) nhất quán với mức
      độ: Mức 1 = 1–35%, Mức 2 = 36–65%, Mức 3 = 66–100% — kết quả hiện cột
-     "Mức độ hư hại" kèm thanh %; % bỏ phiếu trung vị 5 lần chạy và được kẹp
+     "Mức độ hư hại" kèm thanh %; % bỏ phiếu trung vị 9 lần chạy và được kẹp
      vào dải của mức độ đã chốt (giá vẫn theo mức độ × bảng giá như cũ)
    - Vết hư ≥ 90% (không còn thấy tình trạng bộ phận) → ép Mức 3 + tính luôn
      tiền thay mới nấc max; vết nhỏ còn thấy rõ → Mức 1 sơn dặm từng chi tiết

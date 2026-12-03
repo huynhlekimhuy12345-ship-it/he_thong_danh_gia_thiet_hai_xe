@@ -14,6 +14,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -573,5 +575,34 @@ public class ClaimAssessmentService {
 
     public List<ClaimAssessment> historyByPlate(String plate) {
         return repository.findByLicensePlateOrderByCreatedAtDesc(VehicleService.normalizePlate(plate));
+    }
+
+    /** Xoa 1 ho so tham dinh + thu muc anh thiet hai cua ho so. Ho so dang
+     *  PROCESSING (AI chay nen) thi chan — cho xong roi xoa. Lich su tinh
+     *  trang xe (condition log) giu nguyen. */
+    public String deleteClaim(String key) {
+        ClaimAssessment claim = getClaim(key);
+        if ("PROCESSING".equals(claim.getValidationStatus())) {
+            throw new IllegalArgumentException("Hồ sơ đang được AI xử lý, chờ thẩm định xong rồi xóa.");
+        }
+        repository.deleteById(claim.getId());
+        try {
+            Path dir = Paths.get(claimDir, claim.getClaimId());
+            if (Files.isDirectory(dir)) {
+                try (var stream = Files.walk(dir)) {
+                    stream.sorted(java.util.Comparator.reverseOrder())
+                            .forEach(p -> {
+                                try {
+                                    Files.deleteIfExists(p);
+                                } catch (IOException ignored) {
+                                    // bo qua tung file loi
+                                }
+                            });
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không xóa được thư mục ảnh của hồ sơ {}: {}", claim.getClaimId(), e.getMessage());
+        }
+        return claim.getClaimId();
     }
 }

@@ -41,14 +41,16 @@ public class GeminiService {
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
 
-    // So lan chay kiem chung moi ho so (02/12/2026: tang 3 -> 5 de giam chenh
-    // lech tong tien giua cac lan tham dinh; chay song song nen thoi gian cho
-    // gan nhu khong doi, chi phi API tang ~2/3 so voi 3 lan).
-    private static final int ASSESS_RUNS = 5;
+    // So lan chay kiem chung moi ho so (02/12/2026: tang 3 -> 5; 03/12/2026:
+    // tang 5 -> 9 theo yeu cau chay nhieu lan de kiem vet hu hai chuan hon —
+    // da so can 5/9, trung vi gia on dinh hon; chay song song nen thoi gian
+    // cho gan nhu khong doi, chi phi API tang ~80% so voi 5 lan).
+    private static final int ASSESS_RUNS = 9;
 
     // Pool rieng cho cac lan chay kiem chung chay SONG SONG (01/12/2026):
     // moi lan chay la 1 request Gemini doc lap voi cung du lieu vao. Toi da 10
-    // request dong thoi (2 ho so tham dinh cung luc x 5 lan chay).
+    // request dong thoi (1 ho so x 9 lan chay; ho so thu 2 chay cung luc se
+    // xep hang cho luot).
     private final ExecutorService assessRunPool = Executors.newFixedThreadPool(10, r -> {
         Thread t = new Thread(r, "gemini-assess-run");
         t.setDaemon(true);

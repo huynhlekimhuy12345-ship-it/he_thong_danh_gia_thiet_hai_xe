@@ -26,6 +26,17 @@ public class ClaimAssessmentRepository {
         this.om = om;
     }
 
+    public boolean deleteById(String id) {
+        try (var conn = db.newConnection();
+             PreparedStatement ps = conn.prepareStatement(
+                     "DELETE FROM claim_assessments WHERE id = ?")) {
+            ps.setString(1, id);
+            return ps.executeUpdate() > 0;
+        } catch (Exception e) {
+            throw new IllegalStateException("Không xóa được hồ sơ thẩm định trong SQLite.", e);
+        }
+    }
+
     public Optional<ClaimAssessment> findById(String id) {
         if (id == null) return Optional.empty();
         try (var conn = db.newConnection();

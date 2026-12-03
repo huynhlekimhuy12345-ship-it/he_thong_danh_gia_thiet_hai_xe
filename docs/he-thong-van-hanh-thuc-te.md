@@ -242,7 +242,7 @@ không trộn với nội dung đã xác minh.
   phí sửa >50% giá thay → thay theo PVI Điều 15.1.6; thanh gia cường cong →
   thay), định giá 3 khoản phụ tùng + công + sơn; thay panel sơn trong+ngoài
   ×2; màu khó cộng sơn lan 50% (chuẩn Mitchell). Backend bỏ phiếu chi tiết qua
-  5 lần chạy + chốt nấc từng khoản; tổng vết = tổng chi tiết. Thiệt hại gián
+  9 lần chạy + chốt nấc từng khoản; tổng vết = tổng chi tiết. Thiệt hại gián
   tiếp (mất zin, hư ẩn, nằm xưởng) tách dòng tham khảo — bảo hiểm VN loại trừ
   (PVI Điều 13.2). Chi tiết chưa có giá công khai (cảm biến túi khí hông, dây
   điện, công tắc, tôn nóc thay mới...) để 0đ + cờ "cần báo giá hãng".
