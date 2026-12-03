@@ -60,6 +60,8 @@ public class ClaimAssessment {
     private int vehicleYear;
     /** % khau hao phu tung thay moi da tru vao cac vet Muc 3 (0 = khong tru). */
     private int depreciationPercent;
+    /** Tong so tien khau hao da tru (VND) de hien ro so lieu tren bao cao. */
+    private long depreciationAmountVnd;
 
     private Instant createdAt = Instant.now();
 
@@ -213,6 +215,8 @@ public class ClaimAssessment {
     public void setVehicleYear(int vehicleYear) { this.vehicleYear = vehicleYear; }
     public int getDepreciationPercent() { return depreciationPercent; }
     public void setDepreciationPercent(int depreciationPercent) { this.depreciationPercent = depreciationPercent; }
+    public long getDepreciationAmountVnd() { return depreciationAmountVnd; }
+    public void setDepreciationAmountVnd(long depreciationAmountVnd) { this.depreciationAmountVnd = depreciationAmountVnd; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

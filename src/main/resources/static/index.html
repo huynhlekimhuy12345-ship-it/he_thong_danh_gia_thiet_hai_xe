@@ -719,7 +719,14 @@ function renderResult(r, target){
   if(r.assessmentSummary) html += '<p style="font-size:14.5px;line-height:1.7;margin:12px 0">'+r.assessmentSummary+'</p>';
   html += '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   if(r.consensusNote) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#34d399">🔁 '+esc(r.consensusNote)+'</p>';
-  if(r.depreciationPercent>0) html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#fbbf24">🚗 Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu). Công và sơn không khấu hao.</p>';
+  if(r.vehicleYear>0){
+    const depAge = Math.max(0, new Date().getFullYear() - r.vehicleYear);
+    html += '<p style="font-size:13.5px;line-height:1.6;margin:12px 0;color:#fbbf24">🚗 Khấu hao theo đời xe: xe năm '+r.vehicleYear+' (tuổi '+depAge+' năm) — '
+      + (r.depreciationPercent>0
+          ? 'đã trừ '+r.depreciationPercent+'% phụ tùng thay mới = <b>−'+fmt(r.depreciationAmountVnd||0)+'</b> (bảng Bảo Việt 0/15/25/35/50%; kính chắn gió/gương được miễn; công và sơn không khấu hao).'
+          : '0% — xe dưới 3 năm tuổi nên không khấu hao.')
+      + '</p>';
+  }
   if(r.customerNote) html += '<p style="font-size:14px;line-height:1.7;margin:12px 0">📝 <b>Mô tả của khách:</b> '+esc(r.customerNote)+'</p>';
 
   if(r.damages && r.damages.length){
@@ -929,7 +936,11 @@ async function printClaimForm(id){
     + (r.manuallyEdited?'<br><i>Hồ sơ đã được giám định viên chỉnh sửa thủ công sau khi AI đánh giá.</i>':'')
     + '</div>'
     + '<table><thead><tr><th>STT</th><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Cách sửa đề xuất</th><th>Chi phí ước tính</th></tr></thead><tbody>'+rows+'</tbody></table>'
-    + (r.depreciationPercent>0 ? '<p style="font-size:13px">Khấu hao theo đời xe: xe năm '+(r.vehicleYear||'—')+' — đã trừ '+r.depreciationPercent+'% cho phụ tùng thay mới (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu; công và sơn không khấu hao).</p>' : '')
+    + (r.vehicleYear>0 ? '<p style="font-size:13px">Khấu hao theo đời xe: xe năm '+r.vehicleYear+' (tuổi '+Math.max(0, new Date().getFullYear() - r.vehicleYear)+' năm) — '
+        + (r.depreciationPercent>0
+            ? 'đã trừ '+r.depreciationPercent+'% phụ tùng thay mới = −'+fmt(r.depreciationAmountVnd||0)+' (bảng Bảo Việt 0/15/25/35/50%; kính chắn gió/gương được miễn; công và sơn không khấu hao).'
+            : '0% — xe dưới 3 năm tuổi nên không khấu hao.')
+        + '</p>' : '')
     + '<div class="pf-total">Tổng thiệt hại ước tính: <b>'+fmt(r.totalCompensationVnd)+'</b><br>Trừ mức miễn thường: <b>− '+fmt(r.deductibleVnd||0)+'</b><br>BỒI THƯỜNG THỰC NHẬN (ĐỀ XUẤT): <b>'+fmt(r.netCompensationVnd||0)+'</b></div>'
     + '<p class="pf-note">Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao. Kết quả do AI đề xuất, giám định viên chốt cuối cùng.</p>'
     + '<div class="pf-sign"><div>Khách hàng<div class="line">(Ký, ghi rõ họ tên)</div></div><div>Giám định viên<div class="line">(Ký, ghi rõ họ tên)</div></div></div>';
@@ -1479,12 +1490,22 @@ async function refreshBell(){
     try{ pendings = await api('/api/vehicles/pending'); }catch(e){}
     const pendingDone = pendings.filter(p=>p.status && p.status !== 'SCANNING');
     if(!bellInitDone){
-      const s = seenClaimIds();
-      finished.forEach(r=>s.add(r.id));
-      try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
-      const sp = seenPendingIds();
-      pendingDone.forEach(p=>sp.add(p.id));
-      try{ localStorage.setItem(SEEN_PENDING_KEY, JSON.stringify([...sp].slice(-200))); }catch(e){}
+      // Chi o lan dau tien mo trang (chua co khoa trong localStorage) moi danh
+      // dau lich su cu la da xem de chuong khong bi bao dong. Cac lan tai trang
+      // sau, ho so xong trong luc dong trang van phai bao chuong.
+      let firstClaims = false, firstPending = false;
+      try{ firstClaims = localStorage.getItem(SEEN_KEY) === null; }catch(e){}
+      try{ firstPending = localStorage.getItem(SEEN_PENDING_KEY) === null; }catch(e){}
+      if(firstClaims){
+        const s = seenClaimIds();
+        finished.forEach(r=>s.add(r.id));
+        try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
+      }
+      if(firstPending){
+        const sp = seenPendingIds();
+        pendingDone.forEach(p=>sp.add(p.id));
+        try{ localStorage.setItem(SEEN_PENDING_KEY, JSON.stringify([...sp].slice(-200))); }catch(e){}
+      }
       bellInitDone = true;
     }
     const seen = seenClaimIds();

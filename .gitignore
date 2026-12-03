@@ -16,3 +16,4 @@ storage/aimotor.db-wal
 storage/aimotor.db-shm
 # Key that lo vao file .env thi khong commit
 .env
+label-work/

@@ -301,6 +301,7 @@ public class ClaimAssessmentService {
         // ---- Khau hao theo doi xe: chi tru vao vet thay moi (Muc 3), tru kinh/guong ----
         // Gia goc van theo bo phan x muc do (khong theo hang xe); xe cang cu thi phu tung
         // thay moi cang bi tru khau hao, dung thuc te bao hiem than vo.
+        long totalBeforeDep = total;
         int vehicleYear = vehicle != null ? vehicle.getYear() : 0;
         assessment.setVehicleYear(vehicleYear);
         int depPct = 0;
@@ -334,12 +335,14 @@ public class ClaimAssessmentService {
                     total += item.getEstimatedCostVnd() - before;
                 }
                 String note = "Đã trừ khấu hao theo đời xe: xe năm " + vehicleYear + " khấu hao " + depPct
-                        + "% cho phụ tùng thay mới (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu; công và sơn không khấu hao).";
+                        + "% cho phụ tùng thay mới = trừ " + String.format("%,d", Math.max(0, totalBeforeDep - total))
+                        + " đ (theo bảng Bảo Việt 0/15/25/35/50%; trừ kính chắn gió/gương chiếu hậu; công và sơn không khấu hao).";
                 String cn = assessment.getConsensusNote();
                 assessment.setConsensusNote(cn == null || cn.isBlank() ? note : cn + " " + note);
             }
         }
         assessment.setDepreciationPercent(depPct);
+        assessment.setDepreciationAmountVnd(Math.max(0, totalBeforeDep - total));
         // Tong tien = tong cac vet sau khi gop trung lap (tin tong tu Gemini chi khi khop).
         // Tru muc mien thuong (mac dinh 500.000d/vu, tham chieu MoMo): so thuc nhan = max(0, tong - mien thuong).
         long deductible = "OK".equals(status) ? appConfigService.getDeductibleVnd() : 0;
