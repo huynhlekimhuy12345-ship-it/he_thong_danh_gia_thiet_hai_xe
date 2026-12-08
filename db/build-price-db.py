@@ -7,8 +7,9 @@ Ra:    db/price-data.sql  (schema + INSERT, de xem/sua bang tay)
        db/price-data.db   (file SQLite dung ngay, mo bang DB Browser for SQLite)
 
 Nguon du lieu:
-  - src/main/resources/price-table.json : bang gia 33 muc + 20 nguon + 4 moc tong
-  - Bang CASES ben duoi               : 14 case thuc te MoMo (42 anh, 3 anh/case)
+  - src/main/resources/price-table.json       : bang gia 33 muc + 20 nguon + 4 moc tong
+  - src/main/resources/model-price-table.json : bang gia that theo tung dong xe, 49 model, 132 gia + 285 o trong bao gia theo VIN
+  - Bang CASES ben duoi                     : 14 case thuc te MoMo (42 anh, 3 anh/case)
 """
 import json
 import os
@@ -112,6 +113,54 @@ CREATE TABLE IF NOT EXISTS price_sources (
     used_for TEXT
 );
 
+-- 49 dong xe co trong bang gia that theo model (model-price-table.json v1.3)
+CREATE TABLE IF NOT EXISTS vehicle_models (
+    model_key TEXT PRIMARY KEY,
+    label     TEXT NOT NULL
+);
+
+-- 132 o co gia cong khai: gia thay moi that cua bo phan tren dung dong xe.
+-- Gia hang thuong CHUA gom VAT 10% va cong lap (xem cot includes/note).
+CREATE TABLE IF NOT EXISTS model_part_prices (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    model_key   TEXT NOT NULL REFERENCES vehicle_models (model_key),
+    model_label TEXT NOT NULL,
+    part        TEXT NOT NULL,
+    min_vnd     INTEGER NOT NULL CHECK (min_vnd > 0),
+    max_vnd     INTEGER NOT NULL CHECK (max_vnd >= min_vnd),
+    kind        TEXT NOT NULL,
+    includes    TEXT,
+    source      TEXT NOT NULL,
+    note        TEXT,
+    variant     TEXT
+);
+
+-- 285 o CHUA co gia cong khai: backend tra cuu thay o nay thi co bao gia theo VIN,
+-- tuyet doi khong nhan gia xe khac sang.
+CREATE TABLE IF NOT EXISTS model_part_prices_missing (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    model_key   TEXT NOT NULL REFERENCES vehicle_models (model_key),
+    model_label TEXT NOT NULL,
+    part        TEXT NOT NULL,
+    reason      TEXT NOT NULL
+);
+
+-- 62 nguon cua bang gia theo model (truy vet tung con so ve nguon + ngay)
+CREATE TABLE IF NOT EXISTS model_price_sources (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    name     TEXT NOT NULL,
+    url      TEXT NOT NULL,
+    used_for TEXT
+);
+
+-- Cong/son thuc te theo bang gia (moi khoa trong paintLabor = 1 dong; nhom co phan khuc tach theo <key>.<segment>)
+CREATE TABLE IF NOT EXISTS model_paint_labor (
+    item_key TEXT PRIMARY KEY,
+    min_vnd  INTEGER NOT NULL CHECK (min_vnd > 0),
+    max_vnd  INTEGER NOT NULL CHECK (max_vnd >= min_vnd),
+    source   TEXT NOT NULL
+);
+
 -- 33 muc gia: 12 bo phan x 3 muc do (son dam / go son / thay moi)
 -- Gia xe pho thong, KHONG phan biet hang/model xe. Chua gom VAT.
 CREATE TABLE IF NOT EXISTS price_items (
@@ -186,6 +235,51 @@ def main():
     for a in table["caseLevelAnchors"]:
         cur.execute("INSERT INTO case_level_anchors (label, min_vnd, max_vnd, source) VALUES (?, ?, ?, ?)",
                     (a["label"], a["minVnd"], a["maxVnd"], a["source"]))
+
+    with open(os.path.join(ROOT, "src/main/resources/model-price-table.json"), encoding="utf-8") as fh:
+        model_table = json.load(fh)
+
+    cur.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                ("model_price_table_version", model_table["version"]))
+    cur.execute("INSERT INTO meta (key, value) VALUES (?, ?)",
+                ("model_price_table_updated", model_table["updated"]))
+
+    model_labels = {}
+    for m in model_table["models"]:
+        model_labels[m["key"]] = m["label"]
+        cur.execute("INSERT INTO vehicle_models (model_key, label) VALUES (?, ?)",
+                    (m["key"], m["label"]))
+    for p in model_table["prices"]:
+        cur.execute(
+            "INSERT INTO model_part_prices (model_key, model_label, part, min_vnd, max_vnd,"
+            " kind, includes, source, note, variant) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (p["model"], model_labels[p["model"]], p["part"], p["minVnd"], p["maxVnd"],
+             p["kind"], p.get("includes"), p["source"], p.get("note"), p.get("variant")))
+    for cell in model_table["missingPrices"]:
+        model_key, part = cell.split(":", 1)
+        cur.execute(
+            "INSERT INTO model_part_prices_missing (model_key, model_label, part, reason)"
+            " VALUES (?, ?, ?, ?)",
+            (model_key, model_labels[model_key], part,
+             "không có giá công khai — báo giá theo VIN"))
+    for s in model_table["sources"]:
+        cur.execute("INSERT INTO model_price_sources (name, url, used_for) VALUES (?, ?, ?)",
+                    (s["name"], s["url"], s["usedFor"]))
+    paint_labor_rows = []
+    for item_key, v in model_table["paintLabor"].items():
+        if v is None:
+            continue
+        if "minVnd" in v:
+            paint_labor_rows.append((item_key, v["minVnd"], v["maxVnd"], v["source"]))
+        else:
+            for seg, sv in v.items():
+                if sv is not None:
+                    paint_labor_rows.append((f"{item_key}.{seg}", sv["minVnd"], sv["maxVnd"], sv["source"]))
+    for item_key, min_vnd, max_vnd, source in paint_labor_rows:
+        cur.execute("INSERT INTO model_paint_labor (item_key, min_vnd, max_vnd, source)"
+                    " VALUES (?, ?, ?, ?)",
+                    (item_key, min_vnd, max_vnd, source))
+
     for c in CASES:
         ref, insurer, vehicle, part, sev, sev_label, desc, comp, prem, slug = c[:10]
         n_photos = c[10] if len(c) > 10 else 3  # mac dinh 3 anh/case (MoMo)
@@ -204,7 +298,7 @@ def main():
     # Xuat file .sql (schema + INSERT) de xem/sua bang tay
     with open(SQL_PATH, "w", encoding="utf-8") as out:
         out.write("-- SQLite luu thong tin gia - AI Motor Claim Assessor\n")
-        out.write("-- Sinh tu: python3 db/build-price-db.py (nguon: price-table.json + 14 case MoMo)\n")
+        out.write("-- Sinh tu: python3 db/build-price-db.py (nguon: price-table.json + model-price-table.json v1.3 + 33 case)\n")
         out.write("-- Dung: sqlite3 price-data.db < price-data.sql\n\n")
         for line in con.iterdump():
             out.write(line + "\n")
@@ -213,6 +307,11 @@ def main():
     checks = {
         "price_sources": 21, "price_items": 33, "case_level_anchors": 4,
         "reference_cases": 33, "reference_photos": 101,
+        "vehicle_models": 49,
+        "model_part_prices": 132,
+        "model_part_prices_missing": 285,
+        "model_price_sources": 62,
+        "model_paint_labor": len(paint_labor_rows),
     }
     ok = True
     for tbl, expect in checks.items():
