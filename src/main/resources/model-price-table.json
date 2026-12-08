@@ -1,0 +1,2342 @@
+{
+ "currency": "VND",
+ "damageLevels": [
+  {
+   "description": "Trầy xước, móp nhẹ: đánh bóng, gò nhẹ, sơn dặm.",
+   "label": "Mức 1: Xước nhẹ",
+   "level": 1,
+   "percent": 0.2
+  },
+  {
+   "description": "Móp sâu, nứt: gò/nắn lớn + sơn toàn bộ chi tiết, thay linh kiện nhỏ.",
+   "label": "Mức 2: Móp vừa",
+   "level": 2,
+   "percent": 0.5
+  },
+  {
+   "description": "Vỡ nát, biến dạng: thay mới hoàn toàn.",
+   "label": "Mức 3: Vỡ/Biến dạng nặng",
+   "level": 3,
+   "percent": 1.0
+  }
+ ],
+ "missingPrices": [
+  "vios:rearDoor",
+  "vios:rearFender",
+  "corollaCross:taillight",
+  "corollaCross:rearDoor",
+  "corollaCross:rearFender",
+  "camry:rearDoor",
+  "camry:rearFender",
+  "mercedesC:rearFender",
+  "bmw3:frontBumper",
+  "bmw3:rearBumper",
+  "bmw3:windshield",
+  "bmw3:rearDoor",
+  "bmw3:rearFender",
+  "morning:taillight",
+  "morning:rearFender",
+  "i10:headlight",
+  "i10:taillight",
+  "city:frontBumper",
+  "city:rearBumper",
+  "city:rearDoor",
+  "city:rearFender",
+  "city:doorSpeaker",
+  "civic:frontBumper",
+  "civic:rearBumper",
+  "civic:rearDoor",
+  "civic:rearFender",
+  "civic:doorSpeaker",
+  "mazda3:frontBumper",
+  "mazda3:rearBumper",
+  "mazda3:rearDoor",
+  "mazda3:rearFender",
+  "mazda3:doorSpeaker",
+  "accent:frontBumper",
+  "accent:rearBumper",
+  "accent:taillight",
+  "accent:rearDoor",
+  "accent:rearFender",
+  "accent:doorSpeaker",
+  "k3:rearBumper",
+  "k3:rearDoor",
+  "k3:rearFender",
+  "k3:doorSpeaker",
+  "innova:rearBumper",
+  "innova:rearDoor",
+  "innova:rearFender",
+  "innova:doorSpeaker",
+  "fortuner:rearDoor",
+  "fortuner:rearFender",
+  "fortuner:doorSpeaker",
+  "ranger:rearDoor",
+  "ranger:rearFender",
+  "ranger:doorSpeaker",
+  "eClass:rearFender",
+  "eClass:doorSpeaker",
+  "bmw5:frontBumper",
+  "bmw5:rearBumper",
+  "bmw5:headlight",
+  "bmw5:windshield",
+  "bmw5:rearDoor",
+  "bmw5:rearFender",
+  "bmw5:doorSpeaker",
+  "yaris:frontBumper",
+  "yaris:rearBumper",
+  "yaris:headlight",
+  "yaris:taillight",
+  "yaris:windshield",
+  "yaris:rearDoor",
+  "yaris:rearFender",
+  "yaris:doorSpeaker",
+  "raize:frontBumper",
+  "raize:rearBumper",
+  "raize:headlight",
+  "raize:windshield",
+  "raize:rearDoor",
+  "raize:rearFender",
+  "raize:doorSpeaker",
+  "hrv:frontBumper",
+  "hrv:rearBumper",
+  "hrv:headlight",
+  "hrv:taillight",
+  "hrv:rearDoor",
+  "hrv:rearFender",
+  "hrv:doorSpeaker",
+  "crv:frontBumper",
+  "crv:rearBumper",
+  "crv:headlight",
+  "crv:taillight",
+  "crv:rearDoor",
+  "crv:rearFender",
+  "crv:doorSpeaker",
+  "cx5:frontBumper",
+  "cx5:rearBumper",
+  "cx5:taillight",
+  "cx5:rearDoor",
+  "cx5:rearFender",
+  "cx5:doorSpeaker",
+  "creta:frontBumper",
+  "creta:rearBumper",
+  "creta:headlight",
+  "creta:taillight",
+  "creta:windshield",
+  "creta:rearDoor",
+  "creta:rearFender",
+  "creta:doorSpeaker",
+  "tucson:frontBumper",
+  "tucson:rearBumper",
+  "tucson:headlight",
+  "tucson:taillight",
+  "tucson:rearDoor",
+  "tucson:rearFender",
+  "tucson:doorSpeaker",
+  "seltos:frontBumper",
+  "seltos:rearBumper",
+  "seltos:headlight",
+  "seltos:taillight",
+  "seltos:rearDoor",
+  "seltos:rearFender",
+  "seltos:doorSpeaker",
+  "carnival:frontBumper",
+  "carnival:rearBumper",
+  "carnival:headlight",
+  "carnival:taillight",
+  "carnival:rearDoor",
+  "carnival:rearFender",
+  "carnival:doorSpeaker",
+  "vf3:rearDoor",
+  "vf3:rearFender",
+  "vf3:doorSpeaker",
+  "velozCross:frontBumper",
+  "velozCross:rearBumper",
+  "velozCross:windshield",
+  "velozCross:rearDoor",
+  "velozCross:rearFender",
+  "velozCross:doorSpeaker",
+  "xpander:frontBumper",
+  "xpander:rearBumper",
+  "xpander:headlight",
+  "xpander:taillight",
+  "xpander:rearDoor",
+  "xpander:rearFender",
+  "xpander:doorSpeaker",
+  "sonet:frontBumper",
+  "sonet:rearBumper",
+  "sonet:headlight",
+  "sonet:taillight",
+  "sonet:windshield",
+  "sonet:rearDoor",
+  "sonet:rearFender",
+  "sonet:doorSpeaker",
+  "santaFe:frontBumper",
+  "santaFe:rearBumper",
+  "santaFe:headlight",
+  "santaFe:taillight",
+  "santaFe:rearDoor",
+  "santaFe:rearFender",
+  "santaFe:doorSpeaker",
+  "vf5:frontBumper",
+  "vf5:rearBumper",
+  "vf5:headlight",
+  "vf5:taillight",
+  "vf5:rearDoor",
+  "vf5:rearFender",
+  "vf5:doorSpeaker",
+  "everest:frontBumper",
+  "everest:rearBumper",
+  "everest:headlight",
+  "everest:taillight",
+  "everest:windshield",
+  "everest:rearDoor",
+  "everest:rearFender",
+  "everest:doorSpeaker",
+  "mazda2:frontBumper",
+  "mazda2:rearBumper",
+  "mazda2:headlight",
+  "mazda2:taillight",
+  "mazda2:windshield",
+  "mazda2:rearDoor",
+  "mazda2:rearFender",
+  "mazda2:doorSpeaker",
+  "xl7:frontBumper",
+  "xl7:rearBumper",
+  "xl7:headlight",
+  "xl7:taillight",
+  "xl7:rearDoor",
+  "xl7:rearFender",
+  "xl7:doorSpeaker",
+  "brv:frontBumper",
+  "brv:rearBumper",
+  "brv:headlight",
+  "brv:taillight",
+  "brv:windshield",
+  "brv:rearDoor",
+  "brv:rearFender",
+  "brv:doorSpeaker",
+  "mgzs:frontBumper",
+  "mgzs:rearBumper",
+  "mgzs:headlight",
+  "mgzs:taillight",
+  "mgzs:rearDoor",
+  "mgzs:rearFender",
+  "mgzs:doorSpeaker",
+  "corollaAltis:frontBumper",
+  "corollaAltis:rearBumper",
+  "corollaAltis:rearDoor",
+  "corollaAltis:rearFender",
+  "corollaAltis:doorSpeaker",
+  "hilux:frontBumper",
+  "hilux:rearBumper",
+  "hilux:windshield",
+  "hilux:rearDoor",
+  "hilux:rearFender",
+  "hilux:doorSpeaker",
+  "wigo:frontBumper",
+  "wigo:rearBumper",
+  "wigo:taillight",
+  "wigo:windshield",
+  "wigo:rearDoor",
+  "wigo:rearFender",
+  "wigo:doorSpeaker",
+  "swift:frontBumper",
+  "swift:rearBumper",
+  "swift:headlight",
+  "swift:taillight",
+  "swift:rearDoor",
+  "swift:rearFender",
+  "swift:doorSpeaker",
+  "triton:frontBumper",
+  "triton:rearBumper",
+  "triton:headlight",
+  "triton:windshield",
+  "triton:rearDoor",
+  "triton:rearFender",
+  "triton:doorSpeaker",
+  "almera:frontBumper",
+  "almera:rearBumper",
+  "almera:taillight",
+  "almera:windshield",
+  "almera:rearDoor",
+  "almera:rearFender",
+  "almera:doorSpeaker",
+  "territory:frontBumper",
+  "territory:rearBumper",
+  "territory:headlight",
+  "territory:taillight",
+  "territory:windshield",
+  "territory:rearDoor",
+  "territory:rearFender",
+  "territory:doorSpeaker",
+  "stargazer:frontBumper",
+  "stargazer:rearBumper",
+  "stargazer:headlight",
+  "stargazer:taillight",
+  "stargazer:windshield",
+  "stargazer:rearDoor",
+  "stargazer:rearFender",
+  "stargazer:doorSpeaker",
+  "carens:frontBumper",
+  "carens:rearBumper",
+  "carens:headlight",
+  "carens:taillight",
+  "carens:windshield",
+  "carens:rearDoor",
+  "carens:rearFender",
+  "carens:doorSpeaker",
+  "sorento:frontBumper",
+  "sorento:rearBumper",
+  "sorento:headlight",
+  "sorento:windshield",
+  "sorento:rearDoor",
+  "sorento:rearFender",
+  "sorento:doorSpeaker",
+  "vf6:frontBumper",
+  "vf6:rearBumper",
+  "vf6:headlight",
+  "vf6:taillight",
+  "vf6:rearDoor",
+  "vf6:rearFender",
+  "vf6:doorSpeaker",
+  "vf7:frontBumper",
+  "vf7:rearBumper",
+  "vf7:headlight",
+  "vf7:taillight",
+  "vf7:rearDoor",
+  "vf7:rearFender",
+  "vf7:doorSpeaker"
+ ],
+ "models": [
+  {
+   "key": "vios",
+   "label": "Toyota Vios"
+  },
+  {
+   "key": "corollaCross",
+   "label": "Toyota Corolla Cross"
+  },
+  {
+   "key": "camry",
+   "label": "Toyota Camry"
+  },
+  {
+   "key": "mercedesC",
+   "label": "Mercedes C-Class (C200/C300)"
+  },
+  {
+   "key": "bmw3",
+   "label": "BMW 3 Series (320i/330i)"
+  },
+  {
+   "key": "morning",
+   "label": "Kia Morning"
+  },
+  {
+   "key": "i10",
+   "label": "Hyundai Grand i10"
+  },
+  {
+   "key": "city",
+   "label": "Honda City"
+  },
+  {
+   "key": "civic",
+   "label": "Honda Civic"
+  },
+  {
+   "key": "mazda3",
+   "label": "Mazda 3"
+  },
+  {
+   "key": "accent",
+   "label": "Hyundai Accent"
+  },
+  {
+   "key": "k3",
+   "label": "Kia K3 (Cerato)"
+  },
+  {
+   "key": "innova",
+   "label": "Toyota Innova"
+  },
+  {
+   "key": "fortuner",
+   "label": "Toyota Fortuner"
+  },
+  {
+   "key": "ranger",
+   "label": "Ford Ranger"
+  },
+  {
+   "key": "eClass",
+   "label": "Mercedes E-Class (W212)"
+  },
+  {
+   "key": "bmw5",
+   "label": "BMW 5 Series"
+  },
+  {
+   "key": "yaris",
+   "label": "Toyota Yaris"
+  },
+  {
+   "key": "raize",
+   "label": "Toyota Raize"
+  },
+  {
+   "key": "hrv",
+   "label": "Honda HR-V"
+  },
+  {
+   "key": "crv",
+   "label": "Honda CR-V"
+  },
+  {
+   "key": "cx5",
+   "label": "Mazda CX-5"
+  },
+  {
+   "key": "creta",
+   "label": "Hyundai Creta"
+  },
+  {
+   "key": "tucson",
+   "label": "Hyundai Tucson"
+  },
+  {
+   "key": "seltos",
+   "label": "Kia Seltos"
+  },
+  {
+   "key": "carnival",
+   "label": "Kia Carnival"
+  },
+  {
+   "key": "vf3",
+   "label": "VinFast VF 3"
+  },
+  {
+   "key": "velozCross",
+   "label": "Toyota Veloz Cross"
+  },
+  {
+   "key": "xpander",
+   "label": "Mitsubishi Xpander"
+  },
+  {
+   "key": "sonet",
+   "label": "Kia Sonet"
+  },
+  {
+   "key": "santaFe",
+   "label": "Hyundai Santa Fe"
+  },
+  {
+   "key": "vf5",
+   "label": "VinFast VF 5"
+  },
+  {
+   "key": "everest",
+   "label": "Ford Everest"
+  },
+  {
+   "key": "mazda2",
+   "label": "Mazda 2"
+  },
+  {
+   "key": "xl7",
+   "label": "Suzuki XL7"
+  },
+  {
+   "key": "brv",
+   "label": "Honda BR-V"
+  },
+  {
+   "key": "mgzs",
+   "label": "MG ZS"
+  },
+  {
+   "key": "corollaAltis",
+   "label": "Toyota Corolla Altis"
+  },
+  {
+   "key": "hilux",
+   "label": "Toyota Hilux"
+  },
+  {
+   "key": "wigo",
+   "label": "Toyota Wigo"
+  },
+  {
+   "key": "swift",
+   "label": "Suzuki Swift"
+  },
+  {
+   "key": "triton",
+   "label": "Mitsubishi Triton"
+  },
+  {
+   "key": "almera",
+   "label": "Nissan Almera"
+  },
+  {
+   "key": "territory",
+   "label": "Ford Territory"
+  },
+  {
+   "key": "stargazer",
+   "label": "Hyundai Stargazer"
+  },
+  {
+   "key": "carens",
+   "label": "Kia Carens"
+  },
+  {
+   "key": "sorento",
+   "label": "Kia Sorento"
+  },
+  {
+   "key": "vf6",
+   "label": "VinFast VF 6"
+  },
+  {
+   "key": "vf7",
+   "label": "VinFast VF 7"
+  }
+ ],
+ "paintLabor": {
+  "adasCalibration": {
+   "maxVnd": 3000000,
+   "minVnd": 1000000,
+   "source": "XEtv 17/09/2026 (tùy hãng/đại lý; xe sang phải làm tại đại lý)"
+  },
+  "dentRepairPerPanel": {
+   "maxVnd": 800000,
+   "minVnd": 200000,
+   "source": "Nambin (gò móp nhỏ); gò hàn nặng 300.000–1.500.000 (AimCarPro); SUV/hạng D 300.000–1.000.000/tấm"
+  },
+  "installLaborToyota": {
+   "maxVnd": 800000,
+   "minVnd": 200000,
+   "source": "Toyota Q1/2026 (công lắp/hạng mục, chưa VAT)"
+  },
+  "paintBumper": {
+   "cheap": {
+    "maxVnd": 800000,
+    "minVnd": 600000,
+    "source": "Gia Định (hạng A)"
+   },
+   "luxury": {
+    "maxVnd": 3000000,
+    "minVnd": 1800000,
+    "source": "Gia Định (xe sang)"
+   },
+   "regular": {
+    "maxVnd": 1200000,
+    "minVnd": 800000,
+    "source": "Gia Định (hạng B–C); Oto Mỹ Đình (sedan 800.000–1.000.000); THC 2026 (800.000–1.000.000/cái)"
+   },
+   "suv": {
+    "maxVnd": 2500000,
+    "minVnd": 1200000,
+    "source": "Nambin 2026 (SUV/hạng D)"
+   }
+  },
+  "paintRearDoor": {
+   "cheap": {
+    "maxVnd": 800000,
+    "minVnd": 800000,
+    "source": "Oto Mỹ Đình (i10 hatch)"
+   },
+   "luxury": {
+    "maxVnd": 2000000,
+    "minVnd": 1200000,
+    "source": "1CAR Gara (chung các dòng, chưa tách riêng xe sang)"
+   },
+   "regular": {
+    "maxVnd": 900000,
+    "minVnd": 800000,
+    "source": "Oto Mỹ Đình (sedan/hatch); THC 2026 (sedan 800.000–900.000)"
+   },
+   "suv": {
+    "maxVnd": 1100000,
+    "minVnd": 850000,
+    "source": "THC 2026 (SUV/bán tải)"
+   }
+  },
+  "paintRearFender": {
+   "cheap": {
+    "maxVnd": 500000,
+    "minVnd": 500000,
+    "source": "Oto Mỹ Đình (tai xe i10 hatch)"
+   },
+   "luxury": null,
+   "regular": {
+    "maxVnd": 700000,
+    "minVnd": 500000,
+    "source": "Oto Mỹ Đình (tai xe sedan/hatch); THC 2026"
+   },
+   "suv": {
+    "maxVnd": 800000,
+    "minVnd": 600000,
+    "source": "THC 2026 (SUV/bán tải)"
+   }
+  },
+  "speakerInstall": {
+   "maxVnd": 1000000,
+   "minVnd": 200000,
+   "source": "Carboss (300.000–1.000.000) + Thành Phát/Tấn Đào (200.000–600.000)"
+  },
+  "windshieldLabor": {
+   "maxVnd": 800000,
+   "minVnd": 500000,
+   "note": "7 chỗ: 600.000–1.000.000. Nhiều bảng kính ĐÃ gồm công + keo — đừng cộng trùng.",
+   "source": "Oto Mỹ Đình (xe 4–5 chỗ, chưa kính/vật tư)"
+  }
+ },
+ "parts": [
+  {
+   "key": "frontBumper",
+   "label": "Cản trước"
+  },
+  {
+   "key": "rearBumper",
+   "label": "Cản sau"
+  },
+  {
+   "key": "headlight",
+   "label": "Đèn pha"
+  },
+  {
+   "key": "taillight",
+   "label": "Đèn hậu"
+  },
+  {
+   "key": "windshield",
+   "label": "Kính chắn gió trước"
+  },
+  {
+   "key": "rearDoor",
+   "label": "Cánh cửa sau"
+  },
+  {
+   "key": "rearFender",
+   "label": "Tai xe sau"
+  },
+  {
+   "key": "doorSpeaker",
+   "label": "Loa cửa"
+  }
+ ],
+ "prices": [
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4000000,
+   "minVnd": 1800000,
+   "model": "vios",
+   "note": "Chưa gồm VAT 10% + công lắp 200–800k. Vios 2020 G chính hãng 3.500.000; Vios 2014–2015 hàng Malaysia 750.000.",
+   "part": "frontBumper",
+   "source": "Toyota Q1/2026 (đăng 03/04/2026, verified live 07/12/2026)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2600000,
+   "minVnd": 2600000,
+   "model": "vios",
+   "note": "",
+   "part": "rearBumper",
+   "source": "Mytour Toyota 04/2024 (mục Cản sau YARIS/ECHO/VIOS/LIMO CH)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3650000,
+   "minVnd": 2250000,
+   "model": "vios",
+   "note": "Vios 2019 (không bi) 2.250.000; Vios 2020 G 3.550.000; Vios 2017 CH 3.650.000.",
+   "part": "headlight",
+   "source": "Shopoto Vios + Mytour 04/2024",
+   "variant": "halogen"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 15000000,
+   "minVnd": 3500000,
+   "model": "vios",
+   "note": "Vios đời mới dùng LED theo xe — không tách giá riêng.",
+   "part": "headlight",
+   "source": "Toyota Q1/2026 (khung chung: halogen từ 3,5tr, LED matrix tới trên 15tr)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1900000,
+   "minVnd": 1200000,
+   "model": "vios",
+   "note": "1.200.000 là hàng thay thế (2015 LH); 1.900.000 là chính hãng (2018 LH). TYC Đài Loan 2009–2012: 1.050.000.",
+   "part": "taillight",
+   "source": "Mytour 04/2024 + xe5s.vn"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 2000000,
+   "minVnd": 1500000,
+   "model": "vios",
+   "note": "Trọn gói gara 3.000.000–5.000.000; MNS từ 2.800.000 đã gồm công + keo.",
+   "part": "windshield",
+   "source": "Thaykinh (kính thường)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 10000000,
+   "minVnd": 4500000,
+   "model": "vios",
+   "note": "",
+   "part": "windshield",
+   "source": "Thaykinh (từ 4.500.000) + XEtv 17/09/2026 (7.000.000–10.000.000 chính hãng/đại lý)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 342000,
+   "minVnd": 342000,
+   "model": "vios",
+   "note": "Loa zin tháo xe/thanh lý ~350.000/cặp – ~500.000/cặp. Loa zin mới chính hãng Toyota: không có giá niêm yết công khai.",
+   "part": "doorSpeaker",
+   "source": "Shopee (loa RS 6 inch thay loa zin)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4000000,
+   "minVnd": 1800000,
+   "model": "corollaCross",
+   "note": "Không có giá riêng công khai cho Cross — dùng khung chung Toyota.",
+   "part": "frontBumper",
+   "source": "Toyota Q1/2026 (khung chung Toyota, không tách riêng Cross)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4000000,
+   "minVnd": 1800000,
+   "model": "corollaCross",
+   "note": "Không có giá riêng công khai — dùng khung chung Toyota.",
+   "part": "rearBumper",
+   "source": "Toyota Q1/2026 (khung chung, không tách cản sau)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 5500000,
+   "minVnd": 5500000,
+   "model": "corollaCross",
+   "note": "",
+   "part": "headlight",
+   "source": "Techrum ~2021 (bản G)",
+   "variant": "halogen"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 12000000,
+   "minVnd": 12000000,
+   "model": "corollaCross",
+   "note": "Ngoại lệ: vỏ đèn pha trái (không bóng) trong 1 báo giá bảo hiểm >33tr — chỉ là giá vỏ trong báo giá sửa chữa, KHÔNG dùng làm giá cụm chuẩn.",
+   "part": "headlight",
+   "source": "Techrum ~2021 (bản HV Hybrid)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 6000000,
+   "minVnd": 6000000,
+   "model": "corollaCross",
+   "note": "",
+   "part": "windshield",
+   "source": "Dragon Auto 2025 (từ 6.000.000, chỉ giá kính)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 342000,
+   "minVnd": 342000,
+   "model": "corollaCross",
+   "note": "Loa zin mới chính hãng: không có giá niêm yết công khai.",
+   "part": "doorSpeaker",
+   "source": "Shopee (loa RS 6 inch thay loa zin, dùng chung)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 4000000,
+   "minVnd": 2000000,
+   "model": "camry",
+   "note": "2.000.000 là hàng thay thế Camry 2006–2010; 4.000.000 là khung chính hãng Q1/2026.",
+   "part": "frontBumper",
+   "source": "Mytour 04/2024"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4000000,
+   "minVnd": 1800000,
+   "model": "camry",
+   "note": "Không có giá riêng công khai — dùng khung chung Toyota.",
+   "part": "rearBumper",
+   "source": "Toyota Q1/2026 (khung chung, không tách cản sau)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2100000,
+   "minVnd": 2100000,
+   "model": "camry",
+   "note": "Đời cũ.",
+   "part": "headlight",
+   "source": "Mytour 04/2024 (Camry 2005)",
+   "variant": "halogen"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 22940000,
+   "minVnd": 22940000,
+   "model": "camry",
+   "note": "Khung Q1/2026: LED matrix tới trên 15.000.000.",
+   "part": "headlight",
+   "source": "xe5s.vn (Camry 2022, mới 100%, 1 bên)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2100000,
+   "minVnd": 2100000,
+   "model": "camry",
+   "note": "",
+   "part": "taillight",
+   "source": "Mytour 04/2024 (Camry 2013–2016)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 15000000,
+   "minVnd": 8000000,
+   "model": "camry",
+   "note": "Chưa rõ gồm công hay không — XEtv ghi là chi phí vật tư/kính. Có ADAS thì + hiệu chỉnh 1–3tr.",
+   "part": "windshield",
+   "source": "XEtv 17/09/2026 (sedan hạng D, tùy năm/xuất xứ)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 342000,
+   "minVnd": 342000,
+   "model": "camry",
+   "note": "Loa zin mới chính hãng: không có giá niêm yết công khai.",
+   "part": "doorSpeaker",
+   "source": "Shopee (loa RS 6 inch thay loa zin, dùng chung)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 19510000,
+   "minVnd": 19510000,
+   "model": "mercedesC",
+   "note": "Chưa sơn. Hàng tháo zin 2026 rao 5.000.000–12.000.000 (Facebook, chưa xác minh). Bảng 2018 đã cũ — báo giá lại cho W205/W206.",
+   "part": "frontBumper",
+   "source": "DVN/Muasamxe bảng Mercedes 2018 (W204)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 21136000,
+   "minVnd": 21136000,
+   "model": "mercedesC",
+   "note": "Chưa sơn. Bảng 2018 đã cũ — báo giá lại cho W205/W206.",
+   "part": "rearBumper",
+   "source": "DVN bảng Mercedes 2018 (W204)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 47128000,
+   "minVnd": 47128000,
+   "model": "mercedesC",
+   "note": "Đời W204 dùng Xenon/Halogen (không tách giá trong bảng 2018). Hàng tháo zin W205 ~14.000.000 (1 người bán, C200 Exclusive 2020, 28/06/2026).",
+   "part": "headlight",
+   "source": "DVN bảng Mercedes 2018 (W204, 1 cái)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 9573000,
+   "minVnd": 9573000,
+   "model": "mercedesC",
+   "note": "",
+   "part": "taillight",
+   "source": "DVN bảng Mercedes 2018 (đèn hậu xi-nhan LED, W204, 1 cái)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 13025000,
+   "minVnd": 13025000,
+   "model": "mercedesC",
+   "note": "Kính zin thay tận nơi có HUD 8.000.000–12.000.000 đã gồm công + keo (Thaykinh).",
+   "part": "windshield",
+   "source": "DVN bảng Mercedes 2018 (CH mới, W204, chỉ kính)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 31081000,
+   "minVnd": 31081000,
+   "model": "mercedesC",
+   "note": "",
+   "part": "rearDoor",
+   "source": "DVN bảng Mercedes 2018 (CH mới, W204, chưa sơn)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "used",
+   "maxVnd": 1400000,
+   "minVnd": 580000,
+   "model": "mercedesC",
+   "note": "Loa zin mới Burmester (C-Class 13 loa/590W): không có giá lẻ công khai tại VN — hàng tháo xe chỉ để tham khảo.",
+   "part": "doorSpeaker",
+   "source": "Autocarclub (loa Harman Kardon 4 inch tháo BMW 580.000/cái) + Lazada (HK Logic7 820.000–1.400.000)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 65000000,
+   "minVnd": 65000000,
+   "model": "bmw3",
+   "note": "Độ tin cậy thấp, chỉ để tham khảo biên. Giá mới chính hãng: không tìm được — báo giá theo VIN.",
+   "part": "headlight",
+   "source": "xe5s.vn (đèn pha laser G20, tin rao 11/06/2026, 1 tin duy nhất)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "used",
+   "maxVnd": 6800000,
+   "minVnd": 6800000,
+   "model": "bmw3",
+   "note": "Hàng tháo xe — không phải hàng mới. Giá mới chính hãng: không tìm được.",
+   "part": "taillight",
+   "source": "Facebook nhóm phụ tùng BMW (320i 2014 tháo zin, 1 bên, 20/09/2026)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "used",
+   "maxVnd": 1400000,
+   "minVnd": 580000,
+   "model": "bmw3",
+   "note": "Loa zin mới Harman Kardon: không có giá lẻ công khai tại VN — báo giá theo VIN.",
+   "part": "doorSpeaker",
+   "source": "Autocarclub + Lazada (loa Harman Kardon tháo xe)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 690000,
+   "minVnd": 690000,
+   "model": "morning",
+   "note": "Mức này thấp bất thường so với mặt bằng — dùng thận trọng, có thể chỉ là vỏ cản trần.",
+   "part": "frontBumper",
+   "source": "Mytour Kia 04/2024"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 923739,
+   "minVnd": 923739,
+   "model": "morning",
+   "note": "Không rõ đời xe Morning cụ thể — dùng thận trọng.",
+   "part": "rearBumper",
+   "source": "Vietparts"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1350000,
+   "minVnd": 800000,
+   "model": "morning",
+   "note": "Bản cao GT-Line/X-Line dùng halogen projector + LED ban ngày — không tách giá LED riêng.",
+   "part": "headlight",
+   "source": "xe5s.vn (Morning 2011–2017: 1.350.000; Morning 2010 ~800.000/cái)",
+   "variant": "halogen"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1300000,
+   "minVnd": 1000000,
+   "model": "morning",
+   "note": "OEM 1.700.000–2.200.000; trọn gói 2.000.000–4.000.000 (đã gồm kính + công + keo).",
+   "part": "windshield",
+   "source": "VinaWash (giá kính)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 2900000,
+   "minVnd": 2900000,
+   "model": "morning",
+   "note": "",
+   "part": "rearDoor",
+   "source": "sbig.vn (Hyundai OEM, Đài Loan, mã 77004G6000; tổng hợp 03/02/2026)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 342000,
+   "minVnd": 342000,
+   "model": "morning",
+   "note": "Loa zin Morning/i10 là loa 6,5 inch 25W màng giấy.",
+   "part": "doorSpeaker",
+   "source": "Shopee (loa RS 6 inch, dùng chung cho Morning/i10/Vios)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3500000,
+   "minVnd": 1500000,
+   "model": "i10",
+   "note": "Chưa sơn, chưa gồm VAT/công. Nguồn khác: 2.000.000–4.000.000.",
+   "part": "frontBumper",
+   "source": "Thanh Phong Auto, cập nhật T3/2026 (khung chung Hyundai Mobis)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1512500,
+   "minVnd": 1375000,
+   "model": "i10",
+   "note": "5 cửa 1.375.000; 5 cửa không cảm biến 1.512.500; 4 cửa 1.443.750.",
+   "part": "rearBumper",
+   "source": "Vietparts (i10 2017)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1400000,
+   "minVnd": 1200000,
+   "model": "i10",
+   "note": "Trọn gói 2.000.000–4.000.000 (đã gồm kính + công + keo, nhóm xe giá rẻ).",
+   "part": "windshield",
+   "source": "VinaWash (giá kính)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 3400000,
+   "minVnd": 3400000,
+   "model": "i10",
+   "note": "",
+   "part": "rearDoor",
+   "source": "Oto8s (tin rao 24/04/2023, 1 người bán)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 4300000,
+   "minVnd": 4300000,
+   "model": "i10",
+   "note": "Điểm dữ liệu duy nhất cho tấm hông sau.",
+   "part": "rearFender",
+   "source": "Oto8s (hông ngoài sau phải, tin rao 23/04/2023, 1 người bán)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 342000,
+   "minVnd": 342000,
+   "model": "i10",
+   "note": "",
+   "part": "doorSpeaker",
+   "source": "Shopee (loa RS 6 inch, dùng chung cho Morning/i10/Vios)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 7500000,
+   "minVnd": 3000000,
+   "model": "city",
+   "note": "CH 3.000.000 (2014–2017); CH 7.500.000 (2018–2020 halogen); 3.500.000 (2021–2022 halogen, hàng mới 99%, không phải mới 100%). Đèn full LED 2021–2022: không có giá trong bảng.",
+   "part": "headlight",
+   "source": "Phụ tùng Honda An Việt (đọc trực tiếp 07/12/2026; bảng ghi chỉ mang tính tương đối, không nêu VAT/công)",
+   "variant": "halogen"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1750000,
+   "minVnd": 1750000,
+   "model": "city",
+   "note": "",
+   "part": "headlight",
+   "source": "Phụ tùng Honda An Việt (TT 2014–2017)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3212000,
+   "minVnd": 2100000,
+   "model": "city",
+   "note": "Ngoài 2014–2017: CH 2.100.000 / TT 900.000; ngoài 2021–2022: CH 3.000.000 / TT 1.900.000.",
+   "part": "taillight",
+   "source": "An Việt + Honda Ô tô Mỹ Đình + Honda Ô tô Phúc Thọ (giá cập nhật 3/2024; riêng đại lý 2021–2025: ngoài 3.212.000, chưa VAT, công thay +~100.000)",
+   "variant": "outer"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1584000,
+   "minVnd": 1150000,
+   "model": "city",
+   "note": "Trong 2014–2017: CH 1.150.000 / TT 700.000; trong 2021–2022: CH 1.550.000 / TT 1.100.000.",
+   "part": "taillight",
+   "source": "An Việt + Honda Ô tô Mỹ Đình (đại lý 2021–2025: trong 1.584.000, chưa VAT)",
+   "variant": "inner"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4500000,
+   "minVnd": 4500000,
+   "model": "city",
+   "note": "Giá 'từ 4.500.000' — chỉ có mốc dưới.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng chính hãng mới nhất 2025, mã 73111-T9A-003, chưa nêu công/keo/VAT)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "incl-labor-glue",
+   "kind": "replacement",
+   "maxVnd": 2900000,
+   "minVnd": 2300000,
+   "model": "city",
+   "note": "",
+   "part": "windshield",
+   "source": "Dragon Auto + Thay kính HCM (trọn gói, BH 12 tháng, tùy thương hiệu Zin/OEM/Thái/TQ/VN + công)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4500000,
+   "minVnd": 4500000,
+   "model": "civic",
+   "note": "Đời mới (LED): không có giá công khai. Hàng thay thế cùng đời: 1.550.000.",
+   "part": "headlight",
+   "source": "Phụ tùng Honda An Việt (Civic 2006–2008, index only — mở trực tiếp thất bại)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1550000,
+   "minVnd": 1550000,
+   "model": "civic",
+   "note": "",
+   "part": "headlight",
+   "source": "Phụ tùng Honda An Việt (TT, Civic 2006–2008)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 980000,
+   "minVnd": 980000,
+   "model": "civic",
+   "note": "Hàng thay thế: 700.000.",
+   "part": "taillight",
+   "source": "Phụ tùng Honda An Việt (index only)",
+   "variant": "inner"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1550000,
+   "minVnd": 1550000,
+   "model": "civic",
+   "note": "Hàng thay thế: 900.000.",
+   "part": "taillight",
+   "source": "Phụ tùng Honda An Việt (index only)",
+   "variant": "outer"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 6500000,
+   "minVnd": 6500000,
+   "model": "civic",
+   "note": "Giá 'từ 6.500.000' — chỉ có mốc dưới. Kính thay thế: dùng khoảng phân khúc bình dân 3.000.000–5.000.000 trọn gói.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, mã 73111-TBA-A00, chưa nêu công/keo/VAT)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4200000,
+   "minVnd": 4200000,
+   "model": "mazda3",
+   "note": "Đời 2019+: không có giá công khai.",
+   "part": "headlight",
+   "source": "Vnpart (Skyactiv 2013–2016, không ghi ngày, không phân biệt CH/TT rõ)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4400000,
+   "minVnd": 4400000,
+   "model": "mazda3",
+   "note": "",
+   "part": "taillight",
+   "source": "Vnpart (ngoài trái LED, 2016–2018)",
+   "variant": "outer-led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 8000000,
+   "minVnd": 8000000,
+   "model": "mazda3",
+   "note": "",
+   "part": "taillight",
+   "source": "Ô tô Hoàng Kim (nguyên cụm LED 2020 — hàng đồ chơi/nguyên cụm, không khẳng định là CH)",
+   "variant": "led-cluster"
+  },
+  {
+   "includes": "incl-labor-glue",
+   "kind": "replacement",
+   "maxVnd": 5000000,
+   "minVnd": 3000000,
+   "model": "mazda3",
+   "note": "Không có giá kính CH riêng cho Mazda 3. Khoảng xe tầm trung (Thay kính HCM): 3.000.000–7.000.000.",
+   "part": "windshield",
+   "source": "Gara Mỹ Đình THC (cập nhật 23/09/2026, trọn gói kính+công+keo+vật tư, phân khúc bình dân, có liệt kê Mazda 3)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 9800000,
+   "minVnd": 6350000,
+   "model": "accent",
+   "note": "HAI NGUỒN MÂU THUẪN — chưa chốt được, ghi cả hai. Halogen (cụm): không có giá công khai (chỉ có bóng halogen nâng cấp 750.000/cặp, không phải cụm đèn).",
+   "part": "headlight",
+   "source": "Shopee 'hàng xịn' 9.800.000 + bình luận Facebook người bán (16/01/2025) 6.350.000/cái",
+   "variant": "led"
+  },
+  {
+   "includes": "incl-labor-glue",
+   "kind": "replacement",
+   "maxVnd": 3200000,
+   "minVnd": 2500000,
+   "model": "accent",
+   "note": "Trọn gói phân khúc giá rẻ 2.000.000–4.000.000 (kính+công+keo).",
+   "part": "windshield",
+   "source": "Thay kính HCM (OEM, đã gồm công thay + keo)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1000000,
+   "minVnd": 1000000,
+   "model": "k3",
+   "note": "CẢNH BÁO: mức này thấp bất thường so với cản trước các mẫu khác (3–4tr) — có thể chỉ là vỏ/đời cũ hoặc sai lệch trong bảng tổng hợp; bắt buộc kiểm chứng theo VIN trước khi dùng.",
+   "part": "frontBumper",
+   "source": "Mytour Kia 04/2024 (Cerato)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 25000000,
+   "minVnd": 15000000,
+   "model": "k3",
+   "note": "Halogen projector (bản thấp): không có giá cụm công khai. 'Bóng đèn pha LED 2.750.000/cặp (đại lý)' là bóng/module, không phải cụm đèn.",
+   "part": "headlight",
+   "source": "Thiên Minh Autosafety (đèn pha LED CH, K3 2022, đại lý; index only — mở trực tiếp thất bại)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 7000000,
+   "minVnd": 4000000,
+   "model": "k3",
+   "note": "",
+   "part": "taillight",
+   "source": "Thiên Minh Autosafety (đèn hậu LED CH, đời mới; index only)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3500000,
+   "minVnd": 2000000,
+   "model": "k3",
+   "note": "Rao vặt xe5s: đèn hậu K3/Cerato 2.500.000; Cerato 2018–2019 miếng ngoài 3.100.000 (độ tin cậy thấp hơn).",
+   "part": "taillight",
+   "source": "Thiên Minh Autosafety (halogen 2013–2018; index only)",
+   "variant": "halogen"
+  },
+  {
+   "includes": "incl-labor-glue",
+   "kind": "replacement",
+   "maxVnd": 5000000,
+   "minVnd": 3000000,
+   "model": "k3",
+   "note": "MÂU THUẪN CHƯA CHỐT: ảnh chụp bảng báo giá đại lý do người dùng đăng Facebook 24/06/2026: riêng kính 16.479.000 + công 3,5 giờ × 290.000 + keo/phim; bình luận cho rằng gara ngoài ~15.000.000 gồm phim. Chênh lệch do kính OEM có camera/cảm biến ADAS vs kính thay thế phổ thông — cần báo giá theo đời/phiên bản/VIN.",
+   "part": "windshield",
+   "source": "Gara Mỹ Đình THC (trọn gói phân khúc bình dân, có liệt kê Cerato)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3900000,
+   "minVnd": 3500000,
+   "model": "innova",
+   "note": "Chưa nêu sơn/công/VAT.",
+   "part": "frontBumper",
+   "source": "Vnpart (3.500.000 cho 2016–2018) + Mytour Toyota 04/2024 (CH 3.900.000 cho 2017–2020)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2850000,
+   "minVnd": 2850000,
+   "model": "innova",
+   "note": "Hàng thay thế: 1.950.000.",
+   "part": "headlight",
+   "source": "Mytour Toyota 04/2024 (2016–2020)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1950000,
+   "minVnd": 1950000,
+   "model": "innova",
+   "note": "",
+   "part": "headlight",
+   "source": "Mytour Toyota 04/2024 (TT, 2016–2020)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1400000,
+   "minVnd": 1100000,
+   "model": "innova",
+   "note": "Ngoài 2017–2018 CH 1.400.000; trong LH CH 1.300.000; 2015 CH 1.100.000. Hàng thay thế 2015 RH: 620.000.",
+   "part": "taillight",
+   "source": "Mytour Toyota 04/2024"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 3800000,
+   "minVnd": 3200000,
+   "model": "innova",
+   "note": "Kính OEM 3.200.000–3.800.000 + công 500.000–800.000 = tổng 3.700.000–4.600.000 (đời cũ); Innova Cross OEM 4.000.000–5.000.000 + công 700.000–1.000.000 = 4.700.000–6.000.000; kính AGC/NSG rẻ hơn ~600k; kính thay thế giá rẻ 1.500.000–2.000.000 (nguồn khuyến cáo không dùng vì an toàn).",
+   "part": "windshield",
+   "source": "Mercedes Bình Dương (bảng 2026, kính OEM — lưu ý tên miền là đại lý Mercedes nhưng bài viết về Innova)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4200000,
+   "minVnd": 3300000,
+   "model": "fortuner",
+   "note": "Chưa nêu sơn/công/VAT. Hàng thay thế 2016–2017: 1.500.000.",
+   "part": "frontBumper",
+   "source": "Vnpart (2012–2015: 3.500.000; 2016–2018: 3.300.000) + Mytour Toyota 04/2024 (CH 2016–2017: 4.200.000)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1500000,
+   "minVnd": 1500000,
+   "model": "fortuner",
+   "note": "",
+   "part": "frontBumper",
+   "source": "Mytour Toyota 04/2024 (TT, 2016–2017)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1700000,
+   "minVnd": 1700000,
+   "model": "fortuner",
+   "note": "Cản sau chính hãng: không có giá công khai.",
+   "part": "rearBumper",
+   "source": "Mytour Toyota 04/2024 (TT, 2015)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1800000,
+   "minVnd": 1800000,
+   "model": "fortuner",
+   "note": "Đèn pha chính hãng: không có giá công khai riêng cho Fortuner (chỉ có khoảng chung Toyota 3.500.000–15.000.000 cho cụm đèn pha, không tách theo mẫu).",
+   "part": "headlight",
+   "source": "Mytour Toyota 04/2024 (TT, 2015)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1700000,
+   "minVnd": 1450000,
+   "model": "fortuner",
+   "note": "Ngoài 2017 CH 1.700.000; 2012 RH ngoài 1.450.000.",
+   "part": "taillight",
+   "source": "Mytour Toyota 04/2024"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3500000,
+   "minVnd": 3500000,
+   "model": "fortuner",
+   "note": "Giá 'từ 3.500.000' — chỉ có mốc dưới. Trọn gói phân khúc cao hơn 5.000.000–8.000.000 (kính+công+keo).",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, mã 56101-0K200, chưa nêu công/keo/VAT)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4000000,
+   "minVnd": 4000000,
+   "model": "ranger",
+   "note": "Cản độ thép Hamer 29.500.000–36.250.000 là đồ độ off-road, KHÔNG phải thay thế zin — không đưa vào giá bồi thường.",
+   "part": "frontBumper",
+   "source": "Phụ tùng Liên Phương (xịn CH, 2019; đọc trực tiếp 07/12/2026)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4800000,
+   "minVnd": 4800000,
+   "model": "ranger",
+   "note": "Đời mới (2022+): không có giá công khai.",
+   "part": "rearBumper",
+   "source": "Phụ tùng Liên Phương (ba đờ sốc sau, đời 2007)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1800000,
+   "minVnd": 1000000,
+   "model": "ranger",
+   "note": "Các mức theo công nghệ không khẳng định là cụm đèn CH nguyên khối.",
+   "part": "headlight",
+   "source": "Phụ tùng Liên Phương (theo công nghệ, không tách theo đời)",
+   "variant": "halogen"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3000000,
+   "minVnd": 2500000,
+   "model": "ranger",
+   "note": "",
+   "part": "headlight",
+   "source": "Phụ tùng Liên Phương (theo công nghệ)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 5000000,
+   "minVnd": 3500000,
+   "model": "ranger",
+   "note": "",
+   "part": "headlight",
+   "source": "Phụ tùng Liên Phương (theo công nghệ)",
+   "variant": "xenon"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 12000000,
+   "minVnd": 8000000,
+   "model": "ranger",
+   "note": "",
+   "part": "headlight",
+   "source": "Phụ tùng Liên Phương (theo công nghệ)",
+   "variant": "laser"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 6000000,
+   "minVnd": 3000000,
+   "model": "ranger",
+   "note": "Hàng Face (nhái) ~1/2 giá CH.",
+   "part": "headlight",
+   "source": "Shopphutung (Ranger 2015 CH)",
+   "variant": "genuine-2015"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2300000,
+   "minVnd": 2300000,
+   "model": "ranger",
+   "note": "CH 2009–2012: 1.200.000 (xe5s). Rao vặt/aggregator ghi 949.000–1.500.000 (EnBac) — độ tin cậy thấp hơn.",
+   "part": "taillight",
+   "source": "xe5s.vn (2013–2021)"
+  },
+  {
+   "includes": "incl-labor-glue",
+   "kind": "genuine",
+   "maxVnd": 6000000,
+   "minVnd": 4500000,
+   "model": "ranger",
+   "note": "Trọn gói phân khúc cao hơn 5.000.000–8.000.000.",
+   "part": "windshield",
+   "source": "Thay kính HCM (CH, có cảm biến, đã gồm công+keo)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 16390000,
+   "minVnd": 16390000,
+   "model": "eClass",
+   "note": "Chưa sơn. Giá 2021, chưa gồm sơn/công/VAT (không nêu); đời W213/W214 mới hơn: không có giá công khai — phải báo giá lại theo VIN.",
+   "part": "frontBumper",
+   "source": "DVN/Dautoparts (bảng Mercedes 2021, W212 E250/E300 — tiêu đề 'Mới Nhất 2021', đọc trực tiếp)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 14260000,
+   "minVnd": 14260000,
+   "model": "eClass",
+   "note": "Chưa sơn. Giá 2021 — phải báo giá lại theo VIN.",
+   "part": "rearBumper",
+   "source": "DVN bảng Mercedes 2021 (W212)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 25742000,
+   "minVnd": 25742000,
+   "model": "eClass",
+   "note": "Đèn LED; đời mới Multibeam: không có giá công khai.",
+   "part": "headlight",
+   "source": "DVN bảng Mercedes 2021 (W212, 1 cái, trái/phải cùng giá)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 9966000,
+   "minVnd": 9966000,
+   "model": "eClass",
+   "note": "",
+   "part": "taillight",
+   "source": "DVN bảng Mercedes 2021 (ngoài to LED)",
+   "variant": "outer"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 5983000,
+   "minVnd": 5983000,
+   "model": "eClass",
+   "note": "",
+   "part": "taillight",
+   "source": "DVN bảng Mercedes 2021 (trên cốp LED)",
+   "variant": "trunk"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 25737000,
+   "minVnd": 25737000,
+   "model": "eClass",
+   "note": "Tham khảo 2026: kính OEM xe sang (E-Class, BMW 5, Lexus ES) 20.000.000–40.000.000 — cùng bậc giá, củng cố khoảng DVN.",
+   "part": "windshield",
+   "source": "DVN bảng Mercedes 2021 (W212)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 31563000,
+   "minVnd": 31563000,
+   "model": "eClass",
+   "note": "Cửa trước chưa sơn 30.739.000 để đối chiếu. Giá 2021 — phải báo giá lại theo VIN.",
+   "part": "rearDoor",
+   "source": "DVN bảng Mercedes 2021 (W212, chưa sơn)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "used",
+   "maxVnd": 2800000,
+   "minVnd": 2800000,
+   "model": "bmw5",
+   "note": "Hàng tháo xe — không phải hàng mới CH. Giá mới CH: không có giá công khai.",
+   "part": "taillight",
+   "source": "Order Chính Hãng (hàng tháo xe, phải, 2010–2017, mã 63217306162)"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 19600000,
+   "minVnd": 3000000,
+   "model": "tucson",
+   "note": "MÂU THUẪN — chưa chốt được, ghi cả hai. Dragon Auto bảng 2025: giá 'từ 3.000.000' (mã 86111-D3100, chỉ có mốc dưới). Bài đăng Facebook 29/07/2026 (độ tin cậy thấp): kính hàng ngoài ~10.000.000, đại lý ~19.600.000 chưa thuế. Cần báo giá theo VIN.",
+   "part": "windshield",
+   "source": "Dragon Auto bảng 2025 + bài đăng Facebook 29/07/2026 (độ tin cậy thấp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 8000000,
+   "minVnd": 2800000,
+   "model": "crv",
+   "note": "MÂU THUẪN — chưa chốt được, ghi cả hai. Dragon Auto bảng 2025: giá 'từ 8.000.000' (mã 73111-TLA-A00, chỉ có mốc dưới). Honda Ô tô Mỹ Đình (cập nhật 20/08/2025): 2.800.000–hơn 3.000.000 cho đời 2012–2019. Khác đời xe có thể là nguyên nhân nhưng không tự suy đoán để hòa giải — cần báo giá theo VIN.",
+   "part": "windshield",
+   "source": "Dragon Auto bảng 2025 + Honda Ô tô Mỹ Đình 20/08/2025",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 7000000,
+   "minVnd": 7000000,
+   "model": "hrv",
+   "note": "Giá 'từ 7.000.000' — chỉ có mốc dưới. Mã 73111-T7A-003.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3000000,
+   "minVnd": 3000000,
+   "model": "seltos",
+   "note": "Giá 'từ 3.000.000' — chỉ có mốc dưới. Mã 86111-Q5000.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4500000,
+   "minVnd": 4500000,
+   "model": "carnival",
+   "note": "Giá 'từ 4.500.000' — chỉ có mốc dưới. Mã 86111-B8000.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 8900000,
+   "minVnd": 8900000,
+   "model": "cx5",
+   "note": "Giá 'từ 8.900.000' — chỉ có mốc dưới. Mã KF33-63-900D.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 20000000,
+   "minVnd": 5500000,
+   "model": "cx5",
+   "note": "MÂU THUẪN — chưa chốt được, ghi cả ba nguồn, độ tin cậy thấp. Quang Đức Auto (~11/2024, xe 2023–2024, bên phụ): ~20.000.000. VietnamNet (~08/2026): chính hãng 10–15 triệu. Thiên Minh Autosafety (29/03/2026, độ tin cậy thấp, có dấu hiệu nội dung SEO/AI): 5.500.000–7.200.000. Cần báo giá theo VIN.",
+   "part": "headlight",
+   "source": "Quang Đức Auto ~11/2024 + VietnamNet ~08/2026 + Thiên Minh Autosafety 29/03/2026"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2000000,
+   "minVnd": 1800000,
+   "model": "raize",
+   "note": "Full LED, mã 81551-BZ440/81561-BZ410, đời 2021–2024. Giá tham khảo, không niêm yết cố định.",
+   "part": "taillight",
+   "source": "Phụ Tùng Ô Tô 24H (không hiển thị ngày đăng)",
+   "variant": "outer"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1850000,
+   "minVnd": 1450000,
+   "model": "vf3",
+   "note": "Cản trước (mộc). Giá vật tư CHƯA VAT, CHƯA công tháo lắp/sơn.",
+   "part": "frontBumper",
+   "source": "VinFastOnline, cập nhật 27/11/2026"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1700000,
+   "minVnd": 1350000,
+   "model": "vf3",
+   "note": "Giá vật tư CHƯA VAT, CHƯA công tháo lắp/sơn.",
+   "part": "rearBumper",
+   "source": "VinFastOnline, cập nhật 27/11/2026"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2800000,
+   "minVnd": 2200000,
+   "model": "vf3",
+   "note": "Đèn pha Halogen/LED, giá/bên. Giá vật tư CHƯA VAT, CHƯA công.",
+   "part": "headlight",
+   "source": "VinFastOnline, cập nhật 27/11/2026"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 1450000,
+   "minVnd": 1100000,
+   "model": "vf3",
+   "note": "Giá/bên. Giá vật tư CHƯA VAT, CHƯA công.",
+   "part": "taillight",
+   "source": "VinFastOnline, cập nhật 27/11/2026"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 2900000,
+   "minVnd": 2400000,
+   "model": "vf3",
+   "note": "Giá/tấm. Giá vật tư CHƯA VAT, CHƯA công.",
+   "part": "windshield",
+   "source": "VinFastOnline, cập nhật 27/11/2026"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 6000000,
+   "minVnd": 5500000,
+   "model": "velozCross",
+   "note": "Chính hãng, LED, 2022–2025, mã 81140-BZ020/81070-BZ020, nhập PT. Toyota Astra Motors Jakarta. Giá không niêm yết cố định; VAT/công lắp không rõ.",
+   "part": "headlight",
+   "source": "Phụ Tùng Ô Tô 24H (không hiển thị ngày đăng)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3000000,
+   "minVnd": 2500000,
+   "model": "velozCross",
+   "note": "Chính hãng, LED, 2022–2025, mã 81551-BZ480/81561-BZ480. Giá không niêm yết cố định.",
+   "part": "taillight",
+   "source": "Phụ Tùng Ô Tô 24H (không hiển thị ngày đăng)",
+   "variant": "led"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 5637500,
+   "minVnd": 3000000,
+   "model": "xpander",
+   "note": "Dragon Auto bảng 2025: giá 'từ 3.000.000' (chỉ có mốc dưới); Vietparts niêm yết 5.637.500 cho cùng mã 6102B341 — không mâu thuẫn trực tiếp (sàn vs giá niêm yết cụ thể).",
+   "part": "windshield",
+   "source": "Dragon Auto bảng 2025 + Vietparts",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 3500000,
+   "minVnd": 3500000,
+   "model": "santaFe",
+   "note": "Giá 'từ 3.500.000' — chỉ có mốc dưới. Mã 86111-B8500.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 7500000,
+   "minVnd": 2800000,
+   "model": "santaFe",
+   "note": "OEM Singapore 3.900.000–7.500.000; OEM nhập Thái 3.500.000–6.800.000; aftermarket 2.800.000–5.000.000; bảo hành 12 tháng. Bản ADAS: kính OEM 11.500.000 + hiệu chuẩn ADAS 1.500.000–2.200.000 (Thiên Kế ~30/08/2026).",
+   "part": "windshield",
+   "source": "Kính Ô Tô Thiên Kế, bảng 2026 (~29/06/2026)",
+   "variant": "replacement"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 4200000,
+   "minVnd": 4200000,
+   "model": "xl7",
+   "note": "Giá 'từ 4.200.000' — chỉ có mốc dưới. Mã 84511-73R00-000.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 5500000,
+   "minVnd": 5500000,
+   "model": "mgzs",
+   "note": "Giá 'từ 5.500.000' — chỉ có mốc dưới. Mã 10373897.",
+   "part": "windshield",
+   "source": "Dragon Auto (bảng 2025, giá 'từ', chưa rõ VAT/công lắp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 5500000,
+   "minVnd": 1931000,
+   "model": "vf5",
+   "note": "MÂU THUẪN — chưa chốt được, ghi cả ba nguồn. Dragon Auto bảng 2025: giá 'từ 5.500.000' (mã 10375006, chỉ có mốc dưới). Video Facebook đại lý: 1.931.000 (11/04 và 23/05/2026). Video Facebook gara: 2.532.000 (02/11/2026). Các video mâu thuẫn lẫn nhau, độ tin cậy thấp — cần báo giá theo VIN.",
+   "part": "windshield",
+   "source": "Dragon Auto bảng 2025 + video Facebook đại lý/gara 2026 (độ tin cậy thấp)",
+   "variant": "genuine"
+  },
+  {
+   "includes": "part-only (per side; VAT/labor/paint not stated)",
+   "kind": "genuine",
+   "maxVnd": 37930000,
+   "minVnd": 7120000,
+   "model": "corollaAltis",
+   "note": "LOW CONFIDENCE as a single range: varies sharply by model year (2012 LH 7,120,000; 2019 13,120,000; 2023 LH 30,750,000; 2026 30,750,000; 2016 LH 34,850,000; 2014 LH 35,880,000; 2020 LH 37,930,000). Quote by year/VIN.",
+   "part": "headlight",
+   "source": "xe5s.vn, listings updated Nov 2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-lh-altis-2020-51464.html"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 3450000,
+   "minVnd": 1500000,
+   "model": "corollaAltis",
+   "note": "TYC (Taiwan): 2008 1,500,000; 2014-2018 2,390,000; 2019-2021 3,450,000.",
+   "part": "headlight",
+   "source": "xe5s.vn, Nov 2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-corolla-altis-14-18-hang-tyc-50803.html"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 1799000,
+   "minVnd": 1300000,
+   "model": "corollaAltis",
+   "note": "TYC: 2008-2010 1,400,000; 2012 outer piece 1,300,000; 2019 1,799,000. No genuine price found.",
+   "part": "taillight",
+   "source": "xe5s.vn, Nov 2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-corola-altis-08-10-hang-tyc-50840.html"
+  },
+  {
+   "includes": "part-only (glass only; labor/glue not stated)",
+   "kind": "genuine",
+   "maxVnd": 5000000,
+   "minVnd": 5000000,
+   "model": "corollaAltis",
+   "note": "From-price only ('Tu 5.000.000'); no upper bound published. Part no. 56101-02978. (Chỉ có mốc dưới — chưa có giá trần công khai.)",
+   "part": "windshield",
+   "source": "Dragon Auto / thegioiphutungoto.net, 'Bang gia kinh chan gio truoc xe Toyota chinh hang moi nhat 2025', verified 2026-12-07, https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-toyota"
+  },
+  {
+   "includes": "part-only (per side; VAT/labor/paint not stated)",
+   "kind": "genuine",
+   "maxVnd": 36900000,
+   "minVnd": 5330000,
+   "model": "hilux",
+   "note": "LOW CONFIDENCE as a single range: varies sharply by year/trim (2014 5,330,000; 2020 LH 6,020,000; 2017 8,110,000; 2021 Adventure 19,940,000; 2024 25,630,000; 2027 36,900,000). Quote by year/VIN.",
+   "part": "headlight",
+   "source": "xe5s.vn, Nov 2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-hilux-2014-51352.html"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 3500000,
+   "minVnd": 1300000,
+   "model": "hilux",
+   "note": "TYC: 2009 1,300,000; 2018 2-cau 3,500,000.",
+   "part": "headlight",
+   "source": "xe5s.vn, Nov 2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-hilux-2009-hang-tyc-50881.html"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 2720000,
+   "minVnd": 670000,
+   "model": "hilux",
+   "note": "DEPO 2004-2010 670,000; 2011-2015 850,000; TYC 2018-2019 990,000; Full-LED upgrade 2021-2022 2,720,000.",
+   "part": "taillight",
+   "source": "xe5s.vn, Nov 2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-hilux-04-10-hang-depo-50945.html"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 9230000,
+   "minVnd": 9230000,
+   "model": "hilux",
+   "note": "Single data point: Hilux 2027, part TYT-19283.",
+   "part": "taillight",
+   "source": "xe5s.vn, updated ~7 days before 2026-12-07, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-hilux-2027-51730.html"
+  },
+  {
+   "includes": "part-only (left side; VAT/labor/paint not stated)",
+   "kind": "genuine",
+   "maxVnd": 5740000,
+   "minVnd": 5740000,
+   "model": "wigo",
+   "note": "Single data point: headlight LH Wigo 2021, part 81170-BZ410, new 100%. No other year/trim found.",
+   "part": "headlight",
+   "source": "xe5s.vn, updated ~14 days before 2026-12-07, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-lh-wigo-2021-51386.html"
+  },
+  {
+   "includes": "part-only (labor/glue/VAT not stated)",
+   "kind": "genuine",
+   "maxVnd": 3500000,
+   "minVnd": 3500000,
+   "model": "swift",
+   "note": "From-price only ('Tu 3.500.000'); no upper bound published. Glass code 84510-57R00-000. (Chỉ có mốc dưới — chưa có giá trần công khai.)",
+   "part": "windshield",
+   "source": "Dragon Auto / thegioiphutungoto.net, 'Bang gia kinh chan gio truoc xe Suzuki chinh hang moi nhat 2025', verified 2026-12-07, https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-suzuki"
+  },
+  {
+   "includes": "part-only (labor/VAT not stated)",
+   "kind": "genuine",
+   "maxVnd": 2530000,
+   "minVnd": 1600000,
+   "model": "triton",
+   "note": "Two generations: 2015-2017 part 8330A943/8330A944, Thailand, 1,600,000; 2021 part 8330B210, Japan, 2,530,000. Seller states genuine (Phu tung oto Soti, Hanoi).",
+   "part": "taillight",
+   "source": "xe5s.vn, updated ~09-11/11/2026, https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-mitsubishi-triton-15-17-50874.html"
+  },
+  {
+   "includes": "part-only (one side, VAT NOT included)",
+   "kind": "genuine",
+   "maxVnd": 9900000,
+   "minVnd": 9900000,
+   "model": "almera",
+   "note": "Halogen variant (E/EL trims). Authorized Nissan service-center quote, confirmed by dealer staff to Vietnamnet.",
+   "part": "headlight",
+   "source": "Vietnamnet, 'Mua xe Nissan Almera, phat hoang voi bao gia phu tung', 20/08/2022, https://vietnamnet.vn/mua-xe-nissan-almera-phat-hoang-voi-bao-gia-phu-tung-2051211.html"
+  },
+  {
+   "includes": "part-only (one side, VAT included; a pair ~90,000,000)",
+   "kind": "genuine",
+   "maxVnd": 44000000,
+   "minVnd": 44000000,
+   "model": "almera",
+   "note": "CONFLICT - LOW CONFIDENCE: Full LED variant (VL trim), dealer quote via Vietnamnet 20/08/2022. Thien Minh Autosafety (~02/2026) says Almera OEM headlight clusters generally cost 'a few million to over ten million' per side - far lower, but not split by LED variant. 2022 price may be outdated; re-quote per VIN before use. Do not silently pick one side.",
+   "part": "headlight",
+   "source": "Vietnamnet, 20/08/2022, https://vietnamnet.vn/mua-xe-nissan-almera-phat-hoang-voi-bao-gia-phu-tung-2051211.html"
+  },
+  {
+   "includes": "part-only",
+   "kind": "genuine",
+   "maxVnd": 15000000,
+   "minVnd": 2000000,
+   "model": "almera",
+   "note": "CONFLICT - LOW CONFIDENCE, approximate range only: paraphrase of Thien Minh Autosafety (~02/2026) wording 'tu vai trieu den hon chuc trieu dong cho mot ben' (a few million to over ten million per side), not split by variant. Recorded alongside the 44,000,000 Vietnamnet LED quote; do not silently pick one side.",
+   "part": "headlight",
+   "source": "Thien Minh Autosafety, 'Den Pha Nissan Almera' (FAQ 7.2), updated ~02/2026 (from search snippet; direct page open failed), https://thienminh-autosafety.com/den-pha-nissan-almera/"
+  },
+  {
+   "includes": "part-only",
+   "kind": "replacement",
+   "maxVnd": 4000000,
+   "minVnd": 1500000,
+   "model": "almera",
+   "note": "Aftermarket clusters (Depo, TYC), one side. Light quality/durability may be below genuine (per source).",
+   "part": "headlight",
+   "source": "Thien Minh Autosafety, 'Den Pha Nissan Almera' (FAQ 7.2), updated ~02/2026 (from search snippet; direct page open failed), https://thienminh-autosafety.com/den-pha-nissan-almera/"
+  },
+  {
+   "includes": "part-only (VAT/labor not stated; sold in Hanoi)",
+   "kind": "genuine",
+   "maxVnd": 3800000,
+   "minVnd": 3800000,
+   "model": "sorento",
+   "note": "LOW CONFIDENCE on generation: Mobis, made in Korea, part 92402-2P600, outer right. Listing gives no model year; 2Pxxx code belongs to Sorento XM generation (~2009-2014), NOT the current MQ4 (2020+). Use for XM only.",
+   "part": "taillight",
+   "source": "xe5s.vn (Thanh Dung), listing updated ~507 days before 2026-12-07 (~Jul 2025), https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-ngoai-phai-kia-sorento-24114.html"
+  },
+  {
+   "includes": "part-only (VAT/labor not stated)",
+   "kind": "genuine",
+   "maxVnd": 7000000,
+   "minVnd": 7000000,
+   "model": "vf6",
+   "note": "From-price only ('Tu 7.000.000'); no upper bound. Glass code 10375007. Price table 2025 applies to older VF 6 (Eco/Plus); new VF 6 (Comfort/Premium, launched 12/11/2026) has a different front design - confirm by VIN whether the glass code is shared. (Chỉ có mốc dưới — chưa có giá trần công khai.)",
+   "part": "windshield",
+   "source": "Dragon Auto / thegioiphutungoto.net, 'Kinh chan gio truoc xe VinFast: Hang chinh hang gia re 2025', verified 2026-12-07, https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-vinfast"
+  },
+  {
+   "includes": "part-only (VAT/labor not stated)",
+   "kind": "genuine",
+   "maxVnd": 8000000,
+   "minVnd": 8000000,
+   "model": "vf7",
+   "note": "From-price only ('Tu 8.000.000'); no upper bound. Glass code 10375008. (Chỉ có mốc dưới — chưa có giá trần công khai.)",
+   "part": "windshield",
+   "source": "Dragon Auto / thegioiphutungoto.net, 'Kinh chan gio truoc xe VinFast: Hang chinh hang gia re 2025', verified 2026-12-07, https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-vinfast"
+  }
+ ],
+ "rules": [
+  "Giá 1 vết = giá thật của bộ phận trên ĐÚNG xe đó × % mức độ thiệt hại + tiền công/sơn thực tế.",
+  "KHÔNG dùng hệ số nhân loại xe (×0,6 / ×2,5 / ×5 đã bỏ ngày 07/12/2026): giá phụ thuộc vào đúng dòng xe, đúng đời xe, hàng chính hãng hay thay thế, giá hãng hay giá gara.",
+  "Mức độ CHÍNH LÀ phần trăm thiệt hại so với giá thay mới của bộ phận: Mức 1 ~20%, Mức 2 ~50%, Mức 3 = 100%. AI không báo % lẻ — chọn mốc gần nhất.",
+  "Ô nào KHÔNG có trong mảng prices thì KHÔNG có giá công khai — để trống, gắn cờ lấy báo giá theo VIN, KHÔNG được bịa số hay lấy giá xe khác nhân lên điền tạm. Xem mảng missingPrices để biết đầy đủ các ô trống.",
+  "Mọi giá trong file chỉ là GIÁ GỢI Ý / THAM KHẢO. Giá chốt cuối do thẩm định viên / ADMIN quyết định.",
+  "CẢNH BÁO 2 số dễ dùng sai: 'Tappi cửa sau Vios 8.040.000đ' là ốp nhựa mặt trong cửa, KHÔNG phải cánh cửa; 'Lồng vè sau Camry 3.420.000đ' là lồng vè nhựa trong hốc bánh, KHÔNG phải tai xe ngoài."
+ ],
+ "scope": "Giá phụ tùng THẬT theo đúng dòng xe / đúng đời xe tại Việt Nam, để AI gợi ý giá bồi thường. Bổ sung cho bảng giá chung trong price-table.json (bảng chung KHÔNG phân biệt hãng/model xe). Giá trong file này là giá thay mới hoàn toàn, tính cho 1 cái / 1 bên / 1 cụm, trừ khi ghi khác. Giá hãng thường CHƯA gồm VAT 10% và công lắp; giá kính nhiều bảng ĐÃ gồm công + keo (xem trường includes) — tránh cộng trùng.",
+ "sources": [
+  {
+   "name": "Toyota Q1/2026 — Bảng giá phụ tùng Toyota (blog đại lý Peugeot Ninh Bình, verified live 07/12/2026)",
+   "url": "https://peugeotninhbinh3s.vn/bao-gia-phu-tung-xe-o-to-toyota/",
+   "usedFor": "Khung giá cản/đèn Toyota, công lắp, VAT"
+  },
+  {
+   "name": "Mytour — Bảng giá linh kiện chính hãng Toyota 04/2024",
+   "url": "https://mytour.vn/vi/blog/bai-viet/bang-gia-linh-kien-chinh-hang-cua-xe-toyota-thang-04-2024",
+   "usedFor": "Giá chi tiết từng mã Toyota (Vios, Camry, Innova, Fortuner)"
+  },
+  {
+   "name": "Mytour — Bảng giá phụ tùng Kia chính hãng 04/2024",
+   "url": "https://mytour.vn/vi/blog/bai-viet/bang-gia-phu-tung-o-to-kia-chinh-hang-thang-04-2024.html",
+   "usedFor": "Giá Morning, Cerato/K3"
+  },
+  {
+   "name": "Mytour — Bảng giá linh kiện Hyundai 04/2024",
+   "url": "https://mytour.vn/vi/blog/bai-viet/danh-sach-gia-linh-kien-o-to-hyundai-chinh-thuc-thang-04-2024.html",
+   "usedFor": "Tham khảo Accent/i10 (bảng Accent không có cản/đèn)"
+  },
+  {
+   "name": "DVN — Bảng giá phụ tùng Mercedes C200 2018 (W204)",
+   "url": "https://dvn.com.vn/bang-gia-phu-tung-xe-mercedes-c200-1653617807/",
+   "usedFor": "Giá chính hãng Mercedes C-Class đời W204"
+  },
+  {
+   "name": "DVN — Bảng giá phụ tùng Mercedes E-Class 2021 (W212)",
+   "url": "https://dvn.com.vn/phu-kien-chinh-hang-mercedes-1646084989",
+   "usedFor": "Giá chính hãng Mercedes E-Class W212"
+  },
+  {
+   "name": "XEtv — Thay kính lái ô tô, bảng giá các dòng xe phổ biến 2026",
+   "url": "https://xetv.vn/threads/thay-kinh-lai-xe-o-to-ton-bao-nhieu-tien-bang-gia-cac-dong-xe-pho-bien-2026.8581/",
+   "usedFor": "Giá kính chắn gió, hiệu chuẩn ADAS"
+  },
+  {
+   "name": "Dragon Auto — Kính chắn gió Toyota/Honda 2025",
+   "url": "https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-toyota",
+   "usedFor": "Giá kính chính hãng Toyota/Honda"
+  },
+  {
+   "name": "Thay kính HCM — Bảng giá thay kính ô tô tận nơi",
+   "url": "https://thaykinhotogiarehcm.com.vn/thay-kinh-chan-gio-o-to-gia-nhieu",
+   "usedFor": "Giá kính thay thế/trọn gói, kính Ranger"
+  },
+  {
+   "name": "VinaWash — Thay kính ô tô",
+   "url": "https://vinawash.vn/thay-kinh-o-to/",
+   "usedFor": "Giá kính Morning/i10"
+  },
+  {
+   "name": "Ô tô Mỹ Đình THC — Bảng giá sơn xe theo từng chi tiết + thay kính",
+   "url": "https://otomydinhthc.com/bang-gia-son-xe-o-to-theo-tung-chi-tiet-hang-muc/",
+   "usedFor": "Giá sơn/gò/công theo hạng mục"
+  },
+  {
+   "name": "Nambin — Sơn lại xe ô tô, bảng giá từng tấm 2026",
+   "url": "https://Nambin.com/careers/dong-son-o-to/posts/son-lai-xe-o-to-bao-nhieu-tien-bang-gia-tung-tam-toan-xe-xn00jgg7",
+   "usedFor": "Giá sơn/gò theo phân khúc"
+  },
+  {
+   "name": "Gia Định Auto — Sơn cản xe ô tô",
+   "url": "https://giadinhauto.com/tin-tuc/son-can-xe-o-to.html",
+   "usedFor": "Giá sơn cản theo hạng xe"
+  },
+  {
+   "name": "AimCarPro — Giá đồng sơn ô tô chi tiết",
+   "url": "https://www.aimcarpro.com/blog/gia-dong-son-o-to-bang-gia-chi-tiet",
+   "usedFor": "Đối chiếu giá gò/sơn"
+  },
+  {
+   "name": "Shopoto — Phụ tùng Toyota Vios",
+   "url": "https://shopoto.com.vn/phu-tung-gam-may-xe-toyota-vios",
+   "usedFor": "Giá cản/đèn Vios"
+  },
+  {
+   "name": "xe5s.vn — Rao bán phụ tùng ô tô",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-camry-2022-51400.html",
+   "usedFor": "Giá đèn Camry 2022, đèn Ranger, đèn Morning"
+  },
+  {
+   "name": "Techrum — Đèn pha Toyota Corolla Cross chính hãng",
+   "url": "https://www.techrum.vn/threads/%C4%90%C3%A8n-pha-toyota-corolla-cross-2020-2021-2022-ch%C3%ADnh-h%C3%A3ng.587631/",
+   "usedFor": "Giá đèn pha Cross"
+  },
+  {
+   "name": "Thanh Phong Auto — Bảng giá phụ tùng Hyundai T3/2026",
+   "url": "https://thanhphongauto.com/bang-gia-phu-tung-xo-o-to-hyundai/",
+   "usedFor": "Khung giá i10/Accent"
+  },
+  {
+   "name": "Phụ Tùng Ô Tô 24H — Đèn pha Hyundai Grand i10",
+   "url": "https://www.phutungoto24h.net/den-pha-xe-hyundai-grand-i10.html",
+   "usedFor": "Xác nhận đèn i10 Mobis không niêm yết giá"
+  },
+  {
+   "name": "Vietparts — Cản sau Morning/i10",
+   "url": "https://vietparts.vn/ba-do-soc-sau-kia-pride-cd5-kk32350220cxx.html",
+   "usedFor": "Giá cản sau Morning/i10"
+  },
+  {
+   "name": "sbig.vn — Cánh cửa sau Kia Morning",
+   "url": "https://sbig.vn/product/canh-cua-sau-phai-kia-morning-1161712.html",
+   "usedFor": "Giá cửa sau Morning"
+  },
+  {
+   "name": "Carboss — Loa cánh cửa ô tô",
+   "url": "https://carboss.com.vn/loa-canh-cua-o-to",
+   "usedFor": "Giá loa thay thế/công lắp loa"
+  },
+  {
+   "name": "Phụ tùng Honda An Việt — City/Civic",
+   "url": "https://phutungotohonda.com/phu-tung-xe-honda-city-co-dat-khong",
+   "usedFor": "Giá đèn City/Civic"
+  },
+  {
+   "name": "Honda Ô tô Mỹ Đình — Đèn hậu Honda City 2021–2023",
+   "url": "https://hondaotomydinh.vn/tin-xe/honda-city/den-hau-honda-city-2021-2023/",
+   "usedFor": "Giá đèn hậu City tại đại lý"
+  },
+  {
+   "name": "Vnpart — Phụ tùng Mazda/Toyota",
+   "url": "https://vnpart.vn/mazda/mazda-3.html",
+   "usedFor": "Giá đèn Mazda 3, cản Innova"
+  },
+  {
+   "name": "Thiên Minh Autosafety — Đèn pha/hậu Kia K3, phụ tùng Mazda",
+   "url": "https://thienminh-autosafety.com/den-pha-kia-k3-2022/",
+   "usedFor": "Giá đèn K3 2022"
+  },
+  {
+   "name": "Phụ tùng Liên Phương — Giá phụ tùng Ford Ranger",
+   "url": "https://phutunglienphuong.com/tin-tuc/gia-phu-tung-xe-ford-ranger.html",
+   "usedFor": "Giá cản/đèn/kính Ranger"
+  },
+  {
+   "name": "Thạch Kim Auto — Hyundai Accent",
+   "url": "https://thachkimauto.com/danh-muc/hyundai-accent/page/7/",
+   "usedFor": "Xác nhận cản sau Accent 'giá liên hệ'"
+  },
+  {
+   "name": "Dautoparts / Phụ tùng xe sang — Mercedes/BMW",
+   "url": "https://phutungxesang.com.vn/cung-cap-phu-tung-xe-mercedes-tai-ha-noi.html",
+   "usedFor": "Xác nhận BMW/Mercedes báo giá theo VIN"
+  },
+  {
+   "name": "Mercedes Bình Dương — Giá kính Innova",
+   "url": "https://mercedesbinhduong.vn/bai-viet/gia-kinh-chan-gio-xe-o-to-innova/",
+   "usedFor": "Giá kính Innova/Innova Cross"
+  },
+  {
+   "name": "VinFastOnline — Bảng giá phụ tùng VinFast VF 3 chính hãng (cập nhật 27/11/2026)",
+   "url": "https://vinfastonline.com/tu-van/bang-gia-phu-tung-xe-vinfast-vf3-chinh-hang",
+   "usedFor": "Giá cản/đèn/kính VF 3 (vật tư, chưa VAT/công/sơn)"
+  },
+  {
+   "name": "Phụ Tùng Ô Tô 24H — Đèn Raize / Veloz Cross",
+   "url": "https://phutungoto24h.com/den-hau-xe-toyota-raize-i1458.html",
+   "usedFor": "Giá đèn hậu Raize, đèn pha/hậu Veloz Cross (không hiển thị ngày đăng)"
+  },
+  {
+   "name": "Quang Đức Auto — Đèn pha Mazda CX-5 2024",
+   "url": "https://www.quangducauto.com/mazda-cx5-2024-doi-moi-vo-den-xuoc-can-cach-sua-chua-toi-uu-nhat",
+   "usedFor": "Đèn pha CX-5 2023–2024 ~20 triệu (~11/2024) — một bên của mâu thuẫn 3 nguồn"
+  },
+  {
+   "name": "VietnamNet — Lỗi thường gặp trên Mazda CX-5",
+   "url": "https://vietnamnet.vn/diem-mat-nhung-loi-thuong-gap-tren-mazda-cx-5-nguoi-dung-viet-can-luu-y-2540224.html",
+   "usedFor": "Đèn pha CX-5 chính hãng 10–15 triệu (~08/2026) — một bên của mâu thuẫn 3 nguồn"
+  },
+  {
+   "name": "Thiên Minh Autosafety — Đèn pha Mazda CX-5",
+   "url": "https://thienminh-autosafety.com/",
+   "usedFor": "Đèn pha CX-5 5.500.000–7.200.000 (29/03/2026, độ tin cậy thấp) — một bên của mâu thuẫn 3 nguồn; URL bài viết cụ thể không ghi trong notes nghiên cứu"
+  },
+  {
+   "name": "Honda Ô tô Mỹ Đình — Kính chắn gió Honda CR-V",
+   "url": "https://hondaotomydinh.vn/",
+   "usedFor": "Kính CR-V 2.800.000–hơn 3.000.000, đời 2012–2019 (cập nhật 20/08/2025) — một bên của mâu thuẫn kính CR-V; URL bài viết cụ thể không ghi trong notes nghiên cứu"
+  },
+  {
+   "name": "Kính Ô Tô Thiên Kế — Kính chắn gió Hyundai Santa Fe",
+   "url": "https://kinhotothienke.vn/top-5-ly-do-nen-thay-kinh-truoc-hyundai-santafe-uy-tin-ha-noi-ngay-hom-nay/",
+   "usedFor": "Giá kính Santa Fe OEM/aftermarket + bản ADAS (bảng 2026)"
+  },
+  {
+   "name": "Vietparts — Kính chắn gió Mitsubishi Xpander",
+   "url": "https://vietparts.vn/kinh-chan-gio-truoc-mitsubishi-xpander-6102b341.html",
+   "usedFor": "Kính Xpander niêm yết 5.637.500 (mã 6102B341, không hiển thị ngày đăng)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-lh-altis-2020-51464.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-altis-2019-51391.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-lh-altis-2023-51463.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-corolla-altis-14-18-hang-tyc-50803.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-altis-2019-2021-50809.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-corola-altis-08-10-hang-tyc-50840.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-altis-2019-50832.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "thegioiphutungoto.net (đợt 4, 07/12/2026)",
+   "url": "https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-toyota",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-hilux-2014-51352.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-hilux-2024-51528.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-hilux-2027-51459.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-hilux-2009-hang-tyc-50881.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-toyota-hilux-2018-2-cau-50811.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-hilux-04-10-hang-depo-50945.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-hilux-2018-2019-50915.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-hilux-2027-51730.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-lh-wigo-2021-51386.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "thegioiphutungoto.net (đợt 4, 07/12/2026)",
+   "url": "https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-suzuki",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "http://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-mitsubishi-triton-15-17-50874.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-mitsubishi-triton-2021-50796.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "vietnamnet.vn (đợt 4, 07/12/2026)",
+   "url": "https://vietnamnet.vn/mua-xe-nissan-almera-phat-hoang-voi-bao-gia-phu-tung-2051211.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "thienminh-autosafety.com (đợt 4, 07/12/2026)",
+   "url": "https://thienminh-autosafety.com/den-pha-nissan-almera/",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "xe5s.vn (đợt 4, 07/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-ngoai-phai-kia-sorento-24114.html",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "thegioiphutungoto.net (đợt 4, 07/12/2026)",
+   "url": "https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-vinfast",
+   "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  }
+ ],
+ "updated": "2026-12-07",
+ "version": "1.3"
+}
