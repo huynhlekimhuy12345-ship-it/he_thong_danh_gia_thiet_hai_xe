@@ -1,16 +1,27 @@
 package com.aimotor.claim.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import java.util.List;
 
-/** Ket qua JSON Gemini tra ve (ep bang responseSchema). */
+/**
+ * Ket qua JSON Gemini tra ve (ep bang responseSchema) + cac truong tien do
+ * BACKEND tu tinh tu bang gia (khong phai AI tra ve).
+ *
+ * QUY TAC KHOA GIA (08/12/2026): AI chi chon bo phan + muc do + action +
+ * priceTier (0=min, 1=giua, 2=max), KHONG duoc ghi so tien. Cac truong tien
+ * duoi day chi duoc backend dien (mergeConsensus/mergeComponents) tu bang gia
+ * that theo dung dong xe + bang gia chi tiet — @JsonIgnore o setter chan
+ * Jackson dien chung tu JSON AI tra ve (phong khi AI van gui kem tien).
+ */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class GeminiAssessmentResult {
 
     private Validation validation;
     private String assessmentSummary;
     private List<Damage> damages;
+    /** Tong boi thuong do BACKEND tu tinh (tong cac vet), khong phai AI bao. */
     private long totalCompensationVnd;
     private boolean requiresHumanReview;
     private String humanReviewReason;
@@ -31,14 +42,19 @@ public class GeminiAssessmentResult {
         public void setMissingPhotos(List<String> missingPhotos) { this.missingPhotos = missingPhotos; }
     }
 
-    /** 1 chi tiet cau thanh bi hu trong 1 bo phan: SUA/THAY + 3 khoan phu tung/cong/son. */
+    /** 1 chi tiet cau thanh bi hu trong 1 bo phan: SUA/THAY + nac gia (AI chon) + 3 khoan tien (backend tinh). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static class Component {
         private String name;
         /** SUA (go/son/han) hoac THAY (thay moi). */
         private String action;
+        /** Nac gia AI chon trong khoang gia cua chi tiet: 0 = min, 1 = giua, 2 = max. */
+        private int priceTier;
+        /** Tien phu tung do BACKEND tu tinh theo nac priceTier, khong phai AI ghi. */
         private long partCostVnd;
+        /** Tien cong do BACKEND tu tinh theo nac priceTier, khong phai AI ghi. */
         private long laborCostVnd;
+        /** Tien son do BACKEND tu tinh theo nac priceTier, khong phai AI ghi. */
         private long paintCostVnd;
         private String note;
 
@@ -46,11 +62,16 @@ public class GeminiAssessmentResult {
         public void setName(String name) { this.name = name; }
         public String getAction() { return action; }
         public void setAction(String action) { this.action = action; }
+        public int getPriceTier() { return priceTier; }
+        public void setPriceTier(int priceTier) { this.priceTier = priceTier; }
         public long getPartCostVnd() { return partCostVnd; }
+        @JsonIgnore
         public void setPartCostVnd(long partCostVnd) { this.partCostVnd = partCostVnd; }
         public long getLaborCostVnd() { return laborCostVnd; }
+        @JsonIgnore
         public void setLaborCostVnd(long laborCostVnd) { this.laborCostVnd = laborCostVnd; }
         public long getPaintCostVnd() { return paintCostVnd; }
+        @JsonIgnore
         public void setPaintCostVnd(long paintCostVnd) { this.paintCostVnd = paintCostVnd; }
         public String getNote() { return note; }
         public void setNote(String note) { this.note = note; }
@@ -72,6 +93,7 @@ public class GeminiAssessmentResult {
         private String indirectNote;
         /** Thoi gian nam xuong uoc tinh (ngay) cho vet nay. */
         private int repairDays;
+        /** Tien vet do BACKEND tu tinh (tong cac chi tiet), khong phai AI ghi. */
         private long estimatedCostVnd;
         private double confidenceScore;
 
@@ -94,6 +116,7 @@ public class GeminiAssessmentResult {
         public int getRepairDays() { return repairDays; }
         public void setRepairDays(int repairDays) { this.repairDays = repairDays; }
         public long getEstimatedCostVnd() { return estimatedCostVnd; }
+        @JsonIgnore
         public void setEstimatedCostVnd(long estimatedCostVnd) { this.estimatedCostVnd = estimatedCostVnd; }
         public double getConfidenceScore() { return confidenceScore; }
         public void setConfidenceScore(double confidenceScore) { this.confidenceScore = confidenceScore; }
@@ -106,6 +129,7 @@ public class GeminiAssessmentResult {
     public List<Damage> getDamages() { return damages; }
     public void setDamages(List<Damage> damages) { this.damages = damages; }
     public long getTotalCompensationVnd() { return totalCompensationVnd; }
+    @JsonIgnore
     public void setTotalCompensationVnd(long totalCompensationVnd) { this.totalCompensationVnd = totalCompensationVnd; }
     public boolean isRequiresHumanReview() { return requiresHumanReview; }
     public void setRequiresHumanReview(boolean requiresHumanReview) { this.requiresHumanReview = requiresHumanReview; }

@@ -105,6 +105,9 @@ public class DatabaseService {
                     + "depreciation_percent INTEGER NOT NULL DEFAULT 0, "
                     + "depreciation_amount_vnd INTEGER NOT NULL DEFAULT 0, "
                     + "vehicle_segment TEXT, "
+                    + "changes_from_previous TEXT, "
+                    + "previous_total_vnd INTEGER NOT NULL DEFAULT 0, "
+                    + "keep_previous_total INTEGER NOT NULL DEFAULT 0, "
                     + "created_at TEXT NOT NULL)");
             // Migration: DB da tao tu ban truoc (chua co cot customer_note) thi them cot.
             // Cot da ton tai thi SQLite bao loi "duplicate column name" -> bo qua.
@@ -137,6 +140,21 @@ public class DatabaseService {
             }
             try {
                 st.execute("ALTER TABLE claim_assessments ADD COLUMN vehicle_segment TEXT");
+            } catch (Exception ignored) {
+            }
+            // Migration: danh sach vet doi so voi lan tham dinh truoc + tong cu + co
+            // "Giu so cu" (khoa gia 08/12/2026): de mo lai ho so cu van thay duoc
+            // bang doi chieu va nut "Giu so cu" khong mat tac dung sau khi tai lai.
+            try {
+                st.execute("ALTER TABLE claim_assessments ADD COLUMN changes_from_previous TEXT");
+            } catch (Exception ignored) {
+            }
+            try {
+                st.execute("ALTER TABLE claim_assessments ADD COLUMN previous_total_vnd INTEGER NOT NULL DEFAULT 0");
+            } catch (Exception ignored) {
+            }
+            try {
+                st.execute("ALTER TABLE claim_assessments ADD COLUMN keep_previous_total INTEGER NOT NULL DEFAULT 0");
             } catch (Exception ignored) {
             }
             // Lich su tinh trang xe: moi lan AI quet anh (dang ky / tham dinh / sua tay)

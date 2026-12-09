@@ -51,8 +51,15 @@ public class ClaimAssessment {
     /** Mo ta them cua khach ve vu viec (khong bat buoc), gui kem cho Gemini + luu vao kho mau. */
     private String customerNote;
 
-    /** Ghi chu ve qua trinh kiem chung nhieu lan (chi tra ve kem ket qua, KHONG luu xuong SQLite). */
+    /** Ghi chu ve qua trinh kiem chung nhieu lan (luu xuong SQLite, cot consensus_note). */
     private String consensusNote;
+
+    /** Danh sach thay doi so voi lan tham dinh truoc (JSON text): moi phan tu co partName, change (ADDED/REMOVED/CHANGED), old/new severityLevel, old/new money. Chi luu duoc khi da them cot changes_from_previous vao SQLite (DatabaseService + Repository) — xem ghi chu o ClaimAssessmentService.finishAssessment. */
+    private String changesFromPrevious;
+    /** Tong tien cua lan tham dinh truoc (de hien thi + tinh chenh lech). Chi luu duoc khi da them cot previous_total_vnd. */
+    private long previousTotalVnd;
+    /** true neu giam dinh vien da bam "Giu so cu" — giao dien hien tong cu thay vi tong moi. Chi luu duoc khi da them cot keep_previous_total. */
+    private boolean keepPreviousTotal;
 
     /** true neu giam dinh vien da chinh sua thu cong cac vet/gia sau khi AI ra bao cao. */
     private boolean manuallyEdited;
@@ -211,6 +218,12 @@ public class ClaimAssessment {
     public void setCustomerNote(String customerNote) { this.customerNote = customerNote; }
     public String getConsensusNote() { return consensusNote; }
     public void setConsensusNote(String consensusNote) { this.consensusNote = consensusNote; }
+    public String getChangesFromPrevious() { return changesFromPrevious; }
+    public void setChangesFromPrevious(String changesFromPrevious) { this.changesFromPrevious = changesFromPrevious; }
+    public long getPreviousTotalVnd() { return previousTotalVnd; }
+    public void setPreviousTotalVnd(long previousTotalVnd) { this.previousTotalVnd = previousTotalVnd; }
+    public boolean isKeepPreviousTotal() { return keepPreviousTotal; }
+    public void setKeepPreviousTotal(boolean keepPreviousTotal) { this.keepPreviousTotal = keepPreviousTotal; }
     public boolean isManuallyEdited() { return manuallyEdited; }
     public void setManuallyEdited(boolean manuallyEdited) { this.manuallyEdited = manuallyEdited; }
     public int getVehicleYear() { return vehicleYear; }

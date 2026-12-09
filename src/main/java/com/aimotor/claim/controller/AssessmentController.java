@@ -72,6 +72,22 @@ public class AssessmentController {
         return service.updateDamages(id, request.damages());
     }
 
+    /**
+     * Giu tong cua lan tham dinh truoc (khi tong moi chenh lech lon): tong moi
+     * van luu trong ho so, chi doi co hien thi sang tong cu. Nhan vien co the
+     * hoan tac bang "Dung tong moi".
+     */
+    @PostMapping("/{id}/keep-previous-total")
+    public ClaimAssessment keepPreviousTotal(@PathVariable String id) {
+        return service.keepPreviousTotal(id);
+    }
+
+    /** Hoan tac "Giu so cu": quay lai hien thi tong moi cua lan tham dinh nay. */
+    @PostMapping("/{id}/use-new-total")
+    public ClaimAssessment useNewTotal(@PathVariable String id) {
+        return service.useNewTotal(id);
+    }
+
     /** Danh sach vet sau chinh sua (gui tu giao dien sua bao cao). */
     public record UpdateDamagesRequest(List<ClaimAssessment.DamageItem> damages) {
     }

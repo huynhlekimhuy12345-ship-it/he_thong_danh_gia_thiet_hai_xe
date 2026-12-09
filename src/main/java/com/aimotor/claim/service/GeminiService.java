@@ -19,7 +19,6 @@ import org.springframework.web.client.RestClientResponseException;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,8 +42,8 @@ public class GeminiService {
 
     // So lan chay kiem chung moi ho so (02/12/2026: tang 3 -> 5; 03/12/2026:
     // tang 5 -> 9 theo yeu cau chay nhieu lan de kiem vet hu hai chuan hon —
-    // da so can 5/9, trung vi gia on dinh hon; chay song song nen thoi gian
-    // cho gan nhu khong doi, chi phi API tang ~80% so voi 5 lan).
+    // da so can 5/9, bo phieu muc do + nac gia on dinh hon; chay song song nen
+    // thoi gian cho gan nhu khong doi, chi phi API tang ~80% so voi 5 lan).
     private static final int ASSESS_RUNS = 9;
 
     // Pool rieng cho cac lan chay kiem chung chay SONG SONG (01/12/2026):
@@ -103,9 +102,11 @@ public class GeminiService {
 
     /**
      * Goi Gemini tham dinh theo luong kiem chung chat che (de giam sai so giua cac lan chay):
-     * chay 5 lan o nhiet do 0 voi cung 1 bo anh + prompt, bo phieu theo tung vet + gia trung vi,
-     * chot gia tung vet ve nac gan nhat cua bang gia (min/giua/max). Gia van len xuong theo
-     * muc do hu hai that, chi khong cho chon so le giua cac nac nua.
+     * chay 9 lan o nhiet do 0 voi cung 1 bo anh + prompt, bo phieu theo tung vet (muc do
+     * + nac gia priceTier theo da so / trung vi thap), tien tung vet do BACKEND tinh tu
+     * bang gia theo nac da chon (bang gia that theo dung dong xe truoc, bang gia chung
+     * fallback), lam tron 500k. Gia van len xuong theo muc do hu hai that, chi khong
+     * cho AI ghi so tien nua.
      *
      * @param vehicle      ho so xe goc (de doi chieu mau/loai xe)
      * @param references   anh mau du tru (da resize + Base64)
@@ -155,7 +156,9 @@ public class GeminiService {
         if (runs.isEmpty()) {
             throw lastError != null ? lastError : new GeminiException("Gemini không trả về kết quả.");
         }
-        return mergeConsensus(runs, luxury);
+        // Khoa gia theo dung dong xe: tinh key 1 lan roi truyen xuong mergeConsensus.
+        String modelKey = priceTableService.modelKeyFor(vehicle);
+        return mergeConsensus(runs, luxury, modelKey);
     }
 
     /**
@@ -165,8 +168,13 @@ public class GeminiService {
      * + nac gia theo da so; nhom thieu da so -> GIU LAI o nac min + gan co de
      * giam dinh vien xac nhan. Khong co lan OK nao -> lay trang thai nghiem
      * ngat nhat (REJECTED > NEEDS_MORE_INFO) kem cac van de da gom.
+     *
+     * KHOA GIA (08/12/2026): tien chi do BACKEND tinh tu bang gia theo nac AI
+     * chon (bang gia that theo dung dong xe truoc, bang gia chung fallback).
+     * Khong doc bat ky so tien nao AI tra ve — cac truong tien trong DTO chi
+     * duoc dien o day tu bang gia.
      */
-    private GeminiAssessmentResult mergeConsensus(List<GeminiAssessmentResult> runs, boolean luxury) {
+    private GeminiAssessmentResult mergeConsensus(List<GeminiAssessmentResult> runs, boolean luxury, String modelKey) {
         List<GeminiAssessmentResult> okRuns = new ArrayList<>();
         for (GeminiAssessmentResult r : runs) {
             if ("OK".equals(statusOf(r))) okRuns.add(r);
@@ -218,6 +226,8 @@ public class GeminiService {
         List<String> uncertain = new ArrayList<>();
         int confidentCount = 0;
         long total = 0;
+        boolean needsVinQuote = false;
+        boolean modelFallback = false;
         for (Map.Entry<String, List<GeminiAssessmentResult.Damage>> e : groups.entrySet()) {
             List<GeminiAssessmentResult.Damage> g = e.getValue();
             boolean confident = g.size() >= need;
@@ -243,22 +253,6 @@ public class GeminiService {
             boolean destroyed = confident && destroyedVotes >= need;
             if (destroyed) votedSev = 3;
             int votedPct = clampPercentToBand(pcts.isEmpty() ? bandMidPercent(votedSev) : rawPct, votedSev);
-            // Gia trung vi cua vet: gom gia tung lan chay (co chi tiet thi tong chi
-            // tiet cua lan do, khong thi gia AI uoc tinh), lay trung vi de lam muot
-            // cac lan lat muc do / lat gia — giam chenh lech tong tien giua cac lan
-            // tham dinh. Gia cuoi cung van chot ve nac bang gia gan nhat.
-            List<Long> runPrices = new ArrayList<>();
-            for (GeminiAssessmentResult.Damage d : g) {
-                long p = 0;
-                if (d.getComponents() != null) {
-                    for (GeminiAssessmentResult.Component c : d.getComponents()) {
-                        if (c != null) p += Math.max(0, c.getPartCostVnd()) + Math.max(0, c.getLaborCostVnd()) + Math.max(0, c.getPaintCostVnd());
-                    }
-                }
-                if (p <= 0) p = Math.max(0, d.getEstimatedCostVnd());
-                if (p > 0) runPrices.add(p);
-            }
-            long medianPrice = median(runPrices);
             // Vet dai dien: do ro cao nhat; do ro lay trung binh nhom.
             GeminiAssessmentResult.Damage rep = g.get(0);
             double confSum = 0;
@@ -269,42 +263,65 @@ public class GeminiService {
             long price;
             String anchorNote = "";
             long[] anchors = priceTableService.anchorsFor(rep.getPartName(), votedSev, luxury);
-            if (confident) {
-                if (destroyed && anchors != null) {
-                    price = anchors[2];
-                    anchorNote = " — Hư nặng không còn thấy tình trạng bộ phận (" + votedPct + "%), tính luôn tiền thay mới (nấc max).";
-                } else if (anchors != null && medianPrice > 0) {
-                    int idx = nearestAnchorIndex(rep.getPartName(), votedSev, medianPrice, luxury);
-                    price = anchors[idx];
-                    anchorNote = " — Chốt nấc " + anchorName(idx) + " theo giá trung vị " + String.format("%,d", medianPrice) + " đ của " + g.size() + "/" + n + " lần chạy.";
-                } else {
-                    price = rep.getEstimatedCostVnd();
-                }
+            long[] modelAnchors = null;
+            String modelPart = null;
+            if (modelKey != null) {
+                modelPart = priceTableService.modelPartKey(rep.getPartName());
+                if (modelPart != null) modelAnchors = priceTableService.anchorsForModel(modelKey, modelPart, votedSev);
             } else {
-                uncertain.add(rep.getPartName() + " (chỉ " + g.size() + "/" + n + " lần thấy)");
-                if (anchors != null) {
-                    price = anchors[0];
-                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, giữ lại ở nấc min, cần giám định viên xác nhận.";
-                } else {
-                    price = rep.getEstimatedCostVnd();
-                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, cần giám định viên xác nhận.";
-                }
+                modelFallback = true;
             }
             // Bo phieu tung CHI TIET trong vet (gop theo ten qua cac lan chay, chot nac
-            // tung khoan phu tung/cong/son). Co chi tiet -> gia vet = tong chi tiet;
-            // hu nang >=90% thi gia vet khong thap hon nac max thay moi cua bo phan.
-            List<GeminiAssessmentResult.Component> mergedComps = mergeComponents(g, rep.getPartName(), confident, luxury);
+            // tung khoan phu tung/cong/son theo priceTier AI chon). Tien chi tiet do
+            // backend tinh tu bang gia — khong doc so tien AI.
+            List<String> vinFlags = new ArrayList<>();
+            List<GeminiAssessmentResult.Component> mergedComps =
+                    mergeComponents(g, rep.getPartName(), confident, luxury, modelKey, votedSev, vinFlags);
             long compSum = 0;
             for (GeminiAssessmentResult.Component c : mergedComps) {
                 compSum += c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
             }
-            // SIET CHAT (03/12): vet thieu so (khong du da so) GIU NGUYEN nac min
-            // da chot o tren — khong de tong chi tiet ghi de, khong bao gio len nac
-            // max. Chi vet du da so moi lay gia theo tong chi tiet (destroyed thi
-            // khong thap hon nac max thay moi).
-            if (confident && compSum > 0) {
-                price = destroyed && anchors != null ? Math.max(compSum, anchors[2]) : compSum;
+            if (!vinFlags.isEmpty()) needsVinQuote = true;
+            if (confident) {
+                if (compSum > 0) {
+                    price = compSum;
+                    anchorNote = " — Giá do backend tính từ bảng giá theo nấc AI đã chọn (" + g.size() + "/" + n + " lần chạy).";
+                } else if (modelAnchors != null) {
+                    price = modelAnchors[0];
+                    anchorNote = " — Không có chi tiết cấu thành, giá theo nấc min bảng giá theo đúng dòng xe.";
+                } else if (anchors != null) {
+                    price = anchors[0];
+                    anchorNote = " — Không có chi tiết cấu thành, giá theo nấc min bảng giá chung.";
+                } else {
+                    price = 0;
+                    needsVinQuote = true;
+                    anchorNote = " — Bộ phận này chưa có giá thật, cần báo giá theo VIN.";
+                }
+                if (destroyed) {
+                    long floor = modelAnchors != null ? modelAnchors[2] : (anchors != null ? anchors[2] : 0);
+                    if (floor > 0 && price < floor) price = floor;
+                    anchorNote += " Hư nặng không còn thấy tình trạng bộ phận (" + votedPct + "%), tính luôn tiền thay mới (nấc max).";
+                }
+            } else {
+                // SIET CHAT (03/12): vet thieu so (khong du da so) GIU NGUYEN nac min
+                // — khong de tong chi tiet ghi de, khong bao gio len nac max.
+                uncertain.add(rep.getPartName() + " (chỉ " + g.size() + "/" + n + " lần thấy)");
+                if (modelAnchors != null) {
+                    price = modelAnchors[0];
+                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, giữ lại ở nấc min (bảng giá theo đúng dòng xe), cần giám định viên xác nhận.";
+                } else if (anchors != null) {
+                    price = anchors[0];
+                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, giữ lại ở nấc min, cần giám định viên xác nhận.";
+                } else {
+                    price = 0;
+                    needsVinQuote = true;
+                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, chưa có giá thật, cần báo giá theo VIN.";
+                }
             }
+            // Lam tron gia vet ve boi so 500.000d gan nhat. Tong = tong cac vet nen
+            // tong cung tron 500k (finishAssessment tinh lai tong tu cac vet, vi vay
+            // chi lam tron o tong se khong co tac dung — lam tron tung vet moi dung).
+            price = roundTo500k(price);
             List<Integer> days = new ArrayList<>();
             for (GeminiAssessmentResult.Damage d : g) {
                 if (d.getRepairDays() > 0) days.add(d.getRepairDays());
@@ -326,8 +343,9 @@ public class GeminiService {
             voted.add(out);
             total += price;
         }
-        okRuns.sort(Comparator.comparingLong(GeminiAssessmentResult::getTotalCompensationVnd));
-        GeminiAssessmentResult chosen = okRuns.get((okRuns.size() - 1) / 2);
+        // AI khong con ghi tien nen khong chon "lan chay o giua" theo tong tien nua:
+        // lay lan OK dau tien lam khung mang validation/summary, tien lay tu backend.
+        GeminiAssessmentResult chosen = okRuns.get(0);
         boolean weak = okRuns.size() * 2 <= runs.size();
         chosen.setDamages(voted);
         chosen.setTotalCompensationVnd(total);
@@ -343,16 +361,27 @@ public class GeminiService {
             chosen.setHumanReviewReason(chosen.getHumanReviewReason() == null || chosen.getHumanReviewReason().isBlank()
                     ? reason : chosen.getHumanReviewReason() + " " + reason);
         }
-        List<Long> totals = new ArrayList<>();
-        for (GeminiAssessmentResult r : okRuns) totals.add(r.getTotalCompensationVnd());
-        totals.sort(Long::compareTo);
-        StringBuilder note = new StringBuilder("Đã chạy thẩm định " + runs.size() + " lần ở nhiệt độ 0, bỏ phiếu theo từng vết + giá từng vết lấy trung vị các lần chạy (vết đủ " + need + "/" + n + " lần thì giá theo trung vị; vết chỉ thiểu số lần thấy vẫn giữ lại ở nấc min để giám định viên xác nhận; tổng các lần OK: ");
-        for (int i = 0; i < totals.size(); i++) {
-            if (i > 0) note.append(" / ");
-            note.append(String.format("%,d", totals.get(i))).append(" đ");
+        if (needsVinQuote) {
+            chosen.setRequiresHumanReview(true);
+            String reason = "Có vết/chi tiết chưa có giá công khai — cần báo giá theo VIN trước khi chốt tiền.";
+            chosen.setHumanReviewReason(chosen.getHumanReviewReason() == null || chosen.getHumanReviewReason().isBlank()
+                    ? reason : chosen.getHumanReviewReason() + " " + reason);
         }
-        note.append("; tổng chốt: ").append(String.format("%,d", total)).append(" đ (").append(confidentCount).append(" vết đồng thuận");
+        if (modelFallback) {
+            chosen.setRequiresHumanReview(true);
+            String reason = "Xe chưa có bảng giá theo đúng dòng xe — đang dùng bảng giá chung, cần giám định viên đối chiếu.";
+            chosen.setHumanReviewReason(chosen.getHumanReviewReason() == null || chosen.getHumanReviewReason().isBlank()
+                    ? reason : chosen.getHumanReviewReason() + " " + reason);
+        }
+        // Lich su kiem chung: tien do backend tinh tu bang gia theo nac AI chon
+        // (AI khong ghi tien), tong chot = tong cac vet, lam tron 500k.
+        StringBuilder note = new StringBuilder("Đã chạy thẩm định " + runs.size() + " lần ở nhiệt độ 0, bỏ phiếu theo từng vết "
+                + "(mức độ + % lấy trung vị thấp, đa số " + need + "/" + n + " lần; vết chỉ thiểu số lần thấy vẫn giữ lại ở nấc min "
+                + "để giám định viên xác nhận; tiền từng vết do backend tính từ bảng giá theo nấc AI đã chọn, làm tròn 500k; "
+                + "tổng chốt: ").append(String.format("%,d", total)).append(" đ (").append(confidentCount).append(" vết đồng thuận");
         if (!uncertain.isEmpty()) note.append(", ").append(uncertain.size()).append(" vết chưa chắc chắn giữ ở nấc min");
+        if (needsVinQuote) note.append(", có vết cần báo giá theo VIN");
+        if (modelFallback) note.append(", xe chưa có bảng giá theo đúng dòng xe");
         note.append(").");
         chosen.setConsensusNote(note.toString());
         return chosen;
@@ -360,12 +389,18 @@ public class GeminiService {
 
     /**
      * Gop cac chi tiet cau thanh cua 1 nhom vet qua cac lan chay: nhom theo ten
-     * (da bo dau), action theo da so (THAY thang khi hoa), moi khoan lay trung vi
-     * thap roi chot nac theo bang gia chi tiet. Vet du da so -> chot theo gia tri
-     * da bo phieu; vet thieu da so -> chot voi gia 0 de roi ve nac min.
+     * (da bo dau), action theo da so (THAY thang khi hoa), nac gia theo trung vi
+     * thap cua cac lan chay. Tien tung khoan do BACKEND tinh tu bang gia theo nac:
+     * phu tung chi tiet dai dien cho ca bo phan thi lay gia that theo dung dong xe
+     * (neu co), cac chi tiet con lay khoang gia rieng trong bang chi tiet; cong/son
+     * lay trong bang chi tiet. Chi tiet khong co trong bang thi giu lai voi 3 khoan
+     * = 0 + note "chưa có giá công khai, cần báo giá hãng". Vet thieu da so -> nac 0.
+     * Chi tiet nao trung o thieu gia theo dong xe thi ghi ten vao vinFlags de ben
+     * goi gan co bao gia theo VIN.
      */
     private List<GeminiAssessmentResult.Component> mergeComponents(
-            List<GeminiAssessmentResult.Damage> group, String partName, boolean confident, boolean luxury) {
+            List<GeminiAssessmentResult.Damage> group, String partName, boolean confident, boolean luxury,
+            String modelKey, int votedSev, List<String> vinFlags) {
         String canon = priceTableService.canonicalPart(partName);
         Map<String, List<GeminiAssessmentResult.Component>> byName = new LinkedHashMap<>();
         for (GeminiAssessmentResult.Damage d : group) {
@@ -378,55 +413,67 @@ public class GeminiService {
         List<GeminiAssessmentResult.Component> out = new ArrayList<>();
         for (List<GeminiAssessmentResult.Component> cs : byName.values()) {
             int thayCount = 0;
-            List<Long> parts = new ArrayList<>(), labors = new ArrayList<>(), paints = new ArrayList<>();
+            List<Integer> tiers = new ArrayList<>();
             for (GeminiAssessmentResult.Component c : cs) {
                 if ("THAY".equalsIgnoreCase(c.getAction() == null ? "" : c.getAction().trim())) thayCount++;
-                parts.add(Math.max(0, c.getPartCostVnd()));
-                labors.add(Math.max(0, c.getLaborCostVnd()));
-                paints.add(Math.max(0, c.getPaintCostVnd()));
+                tiers.add(clampTier(c.getPriceTier()));
             }
             String action = thayCount * 2 >= cs.size() ? "THAY" : "SUA";
-            long part = confident ? median(parts) : 0;
-            long labor = confident ? median(labors) : 0;
-            long paint = confident ? median(paints) : 0;
-            long[] snapped = componentTableService.snapComponent(canon, cs.get(0).getName(), action, part, labor, paint, luxury);
+            tiers.sort(Integer::compareTo);
+            int tier = confident ? tiers.get((tiers.size() - 1) / 2) : 0;
+            String compName = cs.get(0).getName();
+            String note = cs.get(0).getNote();
+            long[] snapped;
+            boolean inTable = componentTableService.hasComponent(canon, compName, luxury);
+            if (!inTable) {
+                // Chi tiet khong co trong bang: giu lai de giam dinh vien thay, tien = 0.
+                snapped = new long[]{0, 0, 0};
+                note = appendNote(note, "chưa có giá công khai, cần báo giá hãng");
+            } else {
+                snapped = componentTableService.snapComponent(canon, compName, action, tier, luxury);
+                // Phu tung chi tiet dai dien cho ca bo phan: lay gia that theo dung dong xe.
+                String compModelPart = priceTableService.modelPartKeyForComponent(canon, partName, compName);
+                if ("THAY".equals(action) && compModelPart != null && modelKey != null) {
+                    long[] modelAnchors = priceTableService.anchorsForModel(modelKey, compModelPart, votedSev);
+                    if (modelAnchors != null) {
+                        snapped[0] = modelAnchors[tier];
+                    } else {
+                        snapped[0] = 0;
+                        vinFlags.add(compName);
+                        note = appendNote(note, "cần báo giá theo VIN");
+                    }
+                }
+            }
             GeminiAssessmentResult.Component merged = new GeminiAssessmentResult.Component();
-            merged.setName(cs.get(0).getName());
+            merged.setName(compName);
             merged.setAction(action);
+            merged.setPriceTier(tier);
             merged.setPartCostVnd(snapped[0]);
             merged.setLaborCostVnd(snapped[1]);
             merged.setPaintCostVnd(snapped[2]);
-            merged.setNote(cs.get(0).getNote());
+            merged.setNote(note);
             out.add(merged);
         }
         return out;
     }
 
-    /** Trung vi (so chan thi lay trung binh 2 so giua, lam tron) — lam muot gia giua cac lan chay. */
-    private static long median(List<Long> values) {
-        if (values.isEmpty()) return 0;
-        List<Long> sorted = new ArrayList<>(values);
-        sorted.sort(Long::compareTo);
-        int mid = sorted.size() / 2;
-        if (sorted.size() % 2 == 1) return sorted.get(mid);
-        return Math.round((sorted.get(mid - 1) + sorted.get(mid)) / 2.0);
+    /** Kep nac gia AI chon ve 0-2 (phong khi AI tra so le). */
+    private static int clampTier(int tier) {
+        return Math.max(0, Math.min(2, tier));
     }
 
-    /** Chi so nac gan nhat (0=min, 1=giua, 2=max) cua gia theo o (bo phan x muc do); khong co o -> -1. */
-    private int nearestAnchorIndex(String partName, int severityLevel, long price, boolean luxury) {
-        long[] anchors = priceTableService.anchorsFor(partName, severityLevel, luxury);
-        if (anchors == null || price <= 0) return -1;
-        int best = 0;
-        long bestDist = Math.abs(price - anchors[0]);
-        for (int i = 1; i < anchors.length; i++) {
-            long d = Math.abs(price - anchors[i]);
-            if (d < bestDist) { bestDist = d; best = i; }
-        }
-        return best;
+    /** Lam tron ve boi so 500.000d gan nhat (tong boi thuong chot theo 500k). */
+    private static long roundTo500k(long value) {
+        if (value <= 0) return 0;
+        return Math.round(value / 500000.0) * 500000;
     }
 
-    private static String anchorName(int idx) {
-        return idx == 0 ? "min" : idx == 2 ? "max" : "giữa";
+    /** Noi them ghi chu vao note cu (bo qua khi trung hoac rong). */
+    private static String appendNote(String note, String extra) {
+        if (extra == null || extra.isBlank()) return note;
+        if (note == null || note.isBlank()) return extra;
+        if (note.contains(extra)) return note;
+        return note + " (" + extra + ")";
     }
 
     /** Phan tram giua dai cua tung muc do (khi AI khong tra damagePercent). */
@@ -835,6 +882,8 @@ public class GeminiService {
 
     private String buildSystemPrompt(CustomerVehicle vehicle, List<String> blurryHints, boolean luxury) {
         StringBuilder sb = new StringBuilder();
+        // Khoa gia theo dung dong xe: tinh 1 lan dung chung cho ca prompt.
+        String modelKey = priceTableService.modelKeyFor(vehicle);
         sb.append("Bạn là chuyên gia giám định thiệt hại xe cơ giới cho công ty bảo hiểm. ");
         sb.append("Nhiệm vụ: đánh giá thiệt hại của 1 chiếc xe từ ảnh khách gửi, đối chiếu với Kho ảnh mẫu dự trữ, ");
         sb.append("đề xuất mức bồi thường hợp lý. Trả lời HOÀN TOÀN bằng tiếng Việt có dấu, chỉ theo đúng JSON schema đã cho, ");
@@ -879,7 +928,7 @@ public class GeminiService {
         sb.append("e) Vết hư hại đã có sẵn trong ẢNH GỐC thì KHÔNG phải thiệt hại mới: không tính tiền cho vết đó, ghi chú trong assessmentSummary. "
                 + "Đặc biệt: các lỗi đã liệt kê ở mục LỖI CÓ SẴN LÚC MUA BẢO HIỂM (nếu có) thì tuyệt đối không tính tiền; "
                 + "chỉ tính phần hư hại mới phát sinh thêm so với tình trạng ban đầu.\n");
-        sb.append("Nếu validation.status != OK: damages = [], totalCompensationVnd = 0, requiresHumanReview = false (trừ REJECTED thì ghi rõ lý do từ chối). "
+        sb.append("Nếu validation.status != OK: damages = [], requiresHumanReview = false (trừ REJECTED thì ghi rõ lý do từ chối). "
                 + "KHÔNG được đoán mò hay đánh giá khi ảnh không đủ yêu cầu.\n\n");
 
         sb.append("BƯỚC 2 - ĐÁNH GIÁ THIỆT HẠI (chỉ làm khi validation.status = OK):\n");
@@ -890,8 +939,7 @@ public class GeminiService {
                 + "Mức 1 từ 1–35%, Mức 2 từ 36–65%, Mức 3 từ 66–100% — vết càng nặng trong cùng mức độ thì % càng cao, "
                 + "tên bộ phận dùng đúng tên trong BẢNG GIÁ (Cản trước, Cản sau, Cánh cửa, Nắp capo, Nắp cốp, Đuôi xe, Tai xe, Trần xe, Đèn pha, Đèn hậu, Kính chắn gió, Gương chiếu hậu, Khung sườn, Động cơ), ghi rõ trái/phải/trước/sau trong tên để phân biệt các vết, "
                 + "observedCondition ghi CHI TIẾT từng vết: hư kiểu gì (xước/móp/vỡ/nứt/bong sơn/cong vênh), ở vị trí nào của bộ phận, kích thước/độ sâu ước lượng, có lộ kim loại hay ảnh hưởng kết cấu không — không ghi chung chung kiểu 'hư hỏng nhẹ', "
-                + "giải thích ngắn gọn trong referenceComparisonNote. Nếu không có ảnh mẫu nào tương đương, để matchedReferenceId = null, "
-                + "ước lượng giá theo mô tả và đặt requiresHumanReview = true.\n");
+                + "giải thích ngắn gọn trong referenceComparisonNote. Nếu không có ảnh mẫu nào tương đương, để matchedReferenceId = null và đặt requiresHumanReview = true.\n");
         sb.append("3) CƠ CHẾ AN TOÀN: nếu xe hư hại quá nặng, nát khung gầm, túi khí bung nhiều, hoặc vượt ngoài phạm vi bộ ảnh mẫu, "
                 + "đặt requiresHumanReview = true và ghi rõ humanReviewReason để giám định viên kiểm tra trực tiếp. "
                 + "Riêng từng BỘ PHẬN hư nặng tới mức không còn thấy được tình trạng cụ thể (vỡ nát, biến dạng hoàn toàn, mất hẳn bộ phận, VD cửa bị xé rách hoặc bung khỏi xe) "
@@ -899,47 +947,52 @@ public class GeminiService {
                 + "Ngược lại, vết nhỏ (xước, trầy nhẹ, còn thấy rõ tình trạng) thì severityLevel = 1, tính tiền sơn dặm theo từng vết/bộ phận như bình thường. "
                 + "XE ĐIỆN (VinFast và các hãng xe điện): nếu va chạm ở gầm/sàn xe hoặc nghi chạm vào pin (vỏ pin móp, xe bị vật lạ bắn vào gầm, ngập nước) thì KHÔNG định giá pin qua ảnh — đặt requiresHumanReview = true, ghi vào indirectNote 'cần kiểm tra điện áp cao (HV) trực tiếp tại hãng trước khi kết luận'.\n");
         sb.append("4) confidenceScore: 0.0-1.0 theo độ rõ ràng của vết trên ảnh. Vết mờ hoặc chỉ thấy lờ mờ thì hạ điểm mạnh tay.\n");
-        sb.append("5) totalCompensationVnd = tổng estimatedCostVnd của các vết (sau khi đã gộp trùng lặp).\n");
+        sb.append("5) Tổng bồi thường do backend tự tính = tổng tiền các vết (sau khi đã gộp trùng lặp) — AI không ghi trường tổng tiền.\n");
         sb.append("6) ĐỊNH GIÁ THEO CHI TIẾT CẤU THÀNH (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");
         sb.append(componentTableService.formatForPrompt(luxury));
         sb.append(priceTableService.formatForPrompt(luxury));
+        String modelPriceBlock = priceTableService.formatModelPricesForPrompt(modelKey);
+        if (!modelPriceBlock.isBlank()) sb.append(modelPriceBlock);
         sb.append("   a) Ảnh mẫu REF_xx chỉ dùng để NHẬN DIỆN bộ phận + mức độ (so sánh hình ảnh). Nhãn ảnh mẫu KHÔNG kèm giá — "
-                + "giá của case mẫu (thường là TỔNG TIỀN CẢ VỤ) không được dùng làm estimatedCostVnd của 1 vết.\n");
+                + "giá của case mẫu (thường là TỔNG TIỀN CẢ VỤ) không được dùng làm tiền của 1 vết.\n");
         sb.append("   b) Với mỗi vết: xác định bộ phận + mức độ (severityLevel) -> LIỆT KÊ TỪNG CHI TIẾT CẤU THÀNH bị hư trong bộ phận đó (trường components, dùng đúng tên chi tiết trong BẢNG GIÁ THEO CHI TIẾT) -> "
-                + "mỗi chi tiết quyết action = SUA (gò/sơn/hàn) hoặc THAY (thay mới) theo QUY TẮC SỬA/THAY -> định giá 3 khoản của chi tiết: partCostVnd (phụ tùng, = 0 khi SUA), laborCostVnd (công tháo lắp/gò), paintCostVnd (sơn). "
-                + "Mỗi khoản CHỈ được chọn 1 trong 3 nấc của khoảng giá chi tiết đó: MIN (nhẹ), GIỮA (trung bình), MAX (nặng). KHÔNG chọn số khác ngoài 3 nấc này. "
-                + "estimatedCostVnd của vết = TỔNG (phụ tùng + công + sơn) của tất cả chi tiết trong vết. "
+                + "mỗi chi tiết quyết action = SUA (gò/sơn/hàn) hoặc THAY (thay mới) theo QUY TẮC SỬA/THAY + priceTier = 0 (nấc min), 1 (nấc giữa) hoặc 2 (nấc max) trong khoảng giá của chi tiết đó. "
+                + "AI KHÔNG ghi số tiền — tiền từng khoản do backend tính từ bảng giá theo nấc đã chọn. Tiền của vết do backend tự tính = tổng các chi tiết, AI không ghi. "
                 + "Chỉ liệt kê chi tiết THẤY ĐƯỢC hư hại trong ảnh; chi tiết ẩn không thấy thì ghi vào indirectNote (cần tháo kiểm tra), không tính tiền. "
-                + "Chi tiết có phụ tùng 'chưa có giá công khai' thì để partCostVnd = 0 và ghi note 'cần báo giá hãng'. "
+                + "Chi tiết có phụ tùng 'chưa có giá công khai' thì ghi note 'cần báo giá hãng' (backend để tiền = 0). "
                 + "Đối chiếu tổng của vết với BẢNG GIÁ THAM CHIẾU theo bộ phận × mức độ ở trên: tổng chi tiết phải nằm trong khoảng của ô (bộ phận × mức độ) tương ứng; lệch xa thì rà soát lại chi tiết và đặt requiresHumanReview = true.\n");
-        sb.append("   c) Giá KHÔNG phụ thuộc hãng/model xe: cùng bộ phận + cùng mức độ thì cùng giá bảng, dù là Seltos hay Everest. "
+        sb.append("   c) GIÁ PHỤ THUỘC ĐÚNG DÒNG XE: mỗi vết tra giá trong BẢNG GIÁ THEO ĐÚNG DÒNG XE ở trên (lấy theo hãng + model + năm của xe trong hồ sơ). "
+                + "AI chỉ chọn bộ phận (đúng tên trong bảng) + mức độ (1/2/3) + nấc giá priceTier (0 = min, 1 = giữa, 2 = max). AI KHÔNG được tự ghi số tiền. "
+                + "Xe nào không có trong bảng giá theo dòng xe thì dùng BẢNG GIÁ CHUNG và đặt requiresHumanReview = true, ghi rõ 'xe chưa có bảng giá theo dòng xe'. "
                 + "Xe sang/nhập khẩu, đèn LED/laser/adaptive, cảm biến ADAS, khung sườn biến dạng nặng: nếu vượt bảng thì giải thích rõ và đặt requiresHumanReview = true, KHÔNG tự nhân hệ số.\n");
-        sb.append("   d) Nếu bộ phận không có trong bảng: ước lượng theo mức tương đương gần nhất, ghi rõ trong referenceComparisonNote và đặt requiresHumanReview = true.\n");
-        sb.append("   e) Kiểm tra tổng: so totalCompensationVnd với mốc kiểm tra tổng trong bảng. Vượt xa mốc thì giải thích rõ và đặt requiresHumanReview = true. "
-                + "Hệ thống sẽ tự trừ mức miễn thường sau khi nhận kết quả, Gemini chỉ cần báo giá tổng thiệt hại gốc.\n");
+        sb.append("   d) Nếu bộ phận hoặc chi tiết không có trong bảng giá: để giá bằng 0, ghi note 'cần báo giá theo VIN', đặt requiresHumanReview = true. TUYỆT ĐỐI KHÔNG ước lượng, KHÔNG lấy giá bộ phận khác hay xe khác để điền tạm.\n");
+        sb.append("   e) Kiểm tra tổng: nếu tổng mức độ hư hại có vẻ vượt xa mốc kiểm tra tổng trong bảng (VD nhiều vết Mức 3) thì giải thích rõ và đặt requiresHumanReview = true. "
+                + "Hệ thống tự tính tổng tiền và trừ mức miễn thường sau khi nhận kết quả, Gemini chỉ cần báo mức độ thiệt hại.\n");
 
         sb.append("BƯỚC 3 - TỰ RÀ SOÁT TRƯỚC KHI CHỐT (BẮT BUỘC làm sau khi đã liệt kê xong các vết, trước khi trả JSON):\n");
         sb.append("a) BẰNG CHỨNG ẢNH: từng vết trong damages phải nhìn thấy được trong ảnh khách gửi. Vết nào chỉ suy đoán (từ mô tả của khách, từ diễn biến vụ việc, từ ảnh mẫu) mà không thấy rõ trong ảnh -> XÓA khỏi damages, chuyển thành ghi chú trong indirectNote của vết liên quan hoặc assessmentSummary là 'cần kiểm tra trực tiếp', KHÔNG tính tiền.\n");
         sb.append("b) NHẤT QUÁN MỨC ĐỘ - PHẦN TRĂM: damagePercent phải nằm đúng dải của severityLevel (Mức 1: 1–35%, Mức 2: 36–65%, Mức 3: 66–100%). Lệch dải thì sửa lại mức độ hoặc % cho khớp tình trạng thật nhìn thấy trong ảnh.\n");
-        sb.append("c) ĐÚNG QUY TẮC SỬA/THAY: rà từng chi tiết — nhựa/kính/gioăng đã vỡ/rách/nứt thì action = THAY; vỏ kim loại chỉ móp nhẹ, chưa gãy khung/gân thì action = SUA. Chi tiết nào quyết ngược quy tắc thì sửa lại, đồng thời sửa 3 khoản tiền theo action mới (SUA thì partCostVnd = 0).\n");
-        sb.append("d) KHỚP TIỀN: estimatedCostVnd của từng vết phải bằng tổng (phụ tùng + công + sơn) của các chi tiết trong vết; totalCompensationVnd phải bằng tổng estimatedCostVnd của mọi vết. Chi tiết ẩn không thấy trong ảnh mà đã tính tiền -> bỏ khỏi components, ghi vào indirectNote.\n");
+        sb.append("c) ĐÚNG QUY TẮC SỬA/THAY: rà từng chi tiết — nhựa/kính/gioăng đã vỡ/rách/nứt thì action = THAY; vỏ kim loại chỉ móp nhẹ, chưa gãy khung/gân thì action = SUA. Chi tiết nào quyết ngược quy tắc thì sửa lại action và priceTier theo action mới (SUA thì không tính tiền phụ tùng).\n");
+        sb.append("d) KHỚP TIỀN: tiền từng vết do backend tính từ các chi tiết, AI chỉ kiểm tra số vết và mức độ, không tự cộng tiền. Chi tiết ẩn không thấy trong ảnh -> bỏ khỏi components, ghi vào indirectNote.\n");
         sb.append("e) TRÙNG LẶP LẦN CUỐI: 2 vết cùng bộ phận + cùng bên mà thực chất là 1 vết chụp từ 2 góc -> gộp thành 1 vết (giữ mô tả chi tiết hơn), không tính tiền 2 lần.\n");
         sb.append("f) KHÔNG CHẮC THÌ NÓI THẲNG: vết nào sau rà soát vẫn không chắc chắn (ảnh mờ, thiếu góc, vết quá nhỏ) thì giữ lại nhưng hạ confidenceScore xuống dưới 0.5, đặt requiresHumanReview = true và ghi rõ lý do trong humanReviewReason. Tuyệt đối không nâng mức độ/giá lên để 'phòng hờ'.\n");
         return sb.toString();
     }
 
-    /** JSON Schema ep Gemini tra ve dung cau truc, khong markdown thua. */
+    /** JSON Schema ep Gemini tra ve dung cau truc, khong markdown thua.
+     * KHOA GIA (08/12/2026): schema KHONG co bat ky truong tien nao — AI chi
+     * chon nac gia priceTier (0=min, 1=giua, 2=max) tung chi tiet, backend tinh
+     * tien tu bang gia. priceTier dung INTEGER + mo ta (khong enum) vi Gemini
+     * chi ho tro enum on dinh cho STRING; nac le duoc kep ve 0-2 o mergeComponents. */
     private Map<String, Object> buildResponseSchema() {
         Map<String, Object> componentItem = new LinkedHashMap<>();
         componentItem.put("type", "OBJECT");
         componentItem.put("properties", Map.of(
                 "name", Map.of("type", "STRING"),
                 "action", Map.of("type", "STRING", "enum", List.of("SUA", "THAY")),
-                "partCostVnd", Map.of("type", "NUMBER"),
-                "laborCostVnd", Map.of("type", "NUMBER"),
-                "paintCostVnd", Map.of("type", "NUMBER"),
+                "priceTier", Map.of("type", "INTEGER", "description", "Nac gia trong khoang gia cua chi tiet: 0 = min, 1 = giua, 2 = max"),
                 "note", Map.of("type", "STRING")));
-        componentItem.put("required", List.of("name", "action", "partCostVnd", "laborCostVnd", "paintCostVnd"));
+        componentItem.put("required", List.of("name", "action", "priceTier"));
 
         Map<String, Object> damageProps = new LinkedHashMap<>();
         damageProps.put("partName", Map.of("type", "STRING"));
@@ -951,13 +1004,12 @@ public class GeminiService {
         damageProps.put("components", Map.of("type", "ARRAY", "items", componentItem));
         damageProps.put("indirectNote", Map.of("type", "STRING"));
         damageProps.put("repairDays", Map.of("type", "INTEGER"));
-        damageProps.put("estimatedCostVnd", Map.of("type", "NUMBER"));
         damageProps.put("confidenceScore", Map.of("type", "NUMBER"));
 
         Map<String, Object> damageItem = new LinkedHashMap<>();
         damageItem.put("type", "OBJECT");
         damageItem.put("properties", damageProps);
-        damageItem.put("required", List.of("partName", "observedCondition", "severityLevel", "damagePercent", "components", "estimatedCostVnd", "confidenceScore"));
+        damageItem.put("required", List.of("partName", "observedCondition", "severityLevel", "damagePercent", "components", "confidenceScore"));
 
         Map<String, Object> validation = new LinkedHashMap<>();
         validation.put("type", "OBJECT");
@@ -973,11 +1025,10 @@ public class GeminiService {
                 "validation", validation,
                 "assessmentSummary", Map.of("type", "STRING"),
                 "damages", Map.of("type", "ARRAY", "items", damageItem),
-                "totalCompensationVnd", Map.of("type", "NUMBER"),
                 "requiresHumanReview", Map.of("type", "BOOLEAN"),
                 "humanReviewReason", Map.of("type", "STRING")));
         schema.put("required", List.of("validation", "assessmentSummary", "damages",
-                "totalCompensationVnd", "requiresHumanReview", "humanReviewReason"));
+                "requiresHumanReview", "humanReviewReason"));
         return schema;
     }
 

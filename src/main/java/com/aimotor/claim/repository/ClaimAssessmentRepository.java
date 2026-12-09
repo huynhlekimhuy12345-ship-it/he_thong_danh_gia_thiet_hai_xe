@@ -107,9 +107,10 @@ public class ClaimAssessmentRepository {
                     + " total_compensation_vnd = ?, deductible_vnd = ?, net_compensation_vnd = ?,"
                     + " requires_human_review = ?, human_review_reason = ?, assessment_summary = ?,"
                     + " customer_note = ?, consensus_note = ?, created_at = ?, manually_edited = ?,"
-                    + " vehicle_year = ?, depreciation_percent = ?, depreciation_amount_vnd = ?, vehicle_segment = ? WHERE id = ?")) {
+                    + " vehicle_year = ?, depreciation_percent = ?, depreciation_amount_vnd = ?, vehicle_segment = ?,"
+                    + " changes_from_previous = ?, previous_total_vnd = ?, keep_previous_total = ? WHERE id = ?")) {
                 bind(ps, a);
-                ps.setString(26, a.getId());
+                ps.setString(29, a.getId());
                 if (ps.executeUpdate() > 0) return a;
             }
             try (PreparedStatement ps = conn.prepareStatement(
@@ -119,10 +120,11 @@ public class ClaimAssessmentRepository {
                     + " total_compensation_vnd, deductible_vnd, net_compensation_vnd,"
                     + " requires_human_review, human_review_reason, assessment_summary,"
                     + " customer_note, consensus_note, created_at, manually_edited, vehicle_year,"
-                    + " depreciation_percent, depreciation_amount_vnd, vehicle_segment, id)"
-                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
+                    + " depreciation_percent, depreciation_amount_vnd, vehicle_segment,"
+                    + " changes_from_previous, previous_total_vnd, keep_previous_total, id)"
+                    + " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")) {
                 bind(ps, a);
-                ps.setString(26, a.getId());
+                ps.setString(29, a.getId());
                 ps.executeUpdate();
             }
             return a;
@@ -157,6 +159,9 @@ public class ClaimAssessmentRepository {
         ps.setInt(23, a.getDepreciationPercent());
         ps.setLong(24, a.getDepreciationAmountVnd());
         ps.setString(25, a.getVehicleSegment());
+        ps.setString(26, a.getChangesFromPrevious());
+        ps.setLong(27, a.getPreviousTotalVnd());
+        ps.setInt(28, a.isKeepPreviousTotal() ? 1 : 0);
     }
 
     private ClaimAssessment mapRow(ResultSet rs) throws Exception {
@@ -190,6 +195,9 @@ public class ClaimAssessmentRepository {
         a.setDepreciationPercent(rs.getInt("depreciation_percent"));
         try { a.setDepreciationAmountVnd(rs.getLong("depreciation_amount_vnd")); } catch (Exception ignored) { }
         try { a.setVehicleSegment(rs.getString("vehicle_segment")); } catch (Exception ignored) { }
+        try { a.setChangesFromPrevious(rs.getString("changes_from_previous")); } catch (Exception ignored) { }
+        try { a.setPreviousTotalVnd(rs.getLong("previous_total_vnd")); } catch (Exception ignored) { }
+        try { a.setKeepPreviousTotal(rs.getInt("keep_previous_total") == 1); } catch (Exception ignored) { }
         String created = rs.getString("created_at");
         a.setCreatedAt(created == null || created.isBlank() ? Instant.now() : Instant.parse(created));
         return a;

@@ -1,5 +1,6 @@
 package com.aimotor.claim.service;
 
+import com.aimotor.claim.model.CustomerVehicle;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
@@ -10,10 +11,12 @@ import java.io.InputStream;
 import java.text.Normalizer;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Bang gia tham chieu sua chua / thay the theo BO PHAN x MUC DO (xe pho thong,
@@ -25,6 +28,11 @@ import java.util.Map;
  * Ảnh mau REF_xx chi dung de nhan dien bo phan + muc do (so sanh hinh anh);
  * gia ghi tren anh mau la TONG TIEN CA VU cua case MoMo, KHONG phai gia cua
  * rieng bo phan. Neu doc file loi, dung ban rut gon de he thong van chay.
+ *
+ * Tu 08/12/2026: them bang gia that theo dung dong xe (model-price-table.json
+ * v1.3, 49 dong xe, 132 gia) — gia phu tung lay theo dung dong xe truoc,
+ * bang gia chung o tren chi la fallback cho xe ngoai 49 dong xe. O nao khong
+ * co gia cong khai thi gia phu tung = 0 + co bao gia theo VIN, khong bi so.
  */
 @Service
 public class PriceTableService {
@@ -38,8 +46,23 @@ public class PriceTableService {
     private volatile List<PriceRow> priceRows;
     private volatile List<PriceRow> luxuryPriceRows;
 
+    /** Bang gia that theo dung dong xe: modelKey -> (partKey -> {minVnd, maxVnd} gom cac bien the). */
+    private volatile Map<String, Map<String, long[]>> modelPrices;
+    /** Cac o "model:part" khong co gia cong khai trong bang gia theo dung dong xe. */
+    private volatile Set<String> modelMissingPrices;
+    private volatile List<ModelInfo> modelInfos;
+    private volatile List<ModelPartInfo> modelPartInfos;
+
     /** 1 dong gia: bo phan x muc do x khoang gia (doc tu price-table.json). */
     public record PriceRow(String part, int severity, long minVnd, long maxVnd, String action) {
+    }
+
+    /** 1 dong xe trong bang gia theo dung dong xe (model-price-table.json). */
+    public record ModelInfo(String key, String label) {
+    }
+
+    /** 1 bo phan trong bang gia theo dung dong xe. */
+    public record ModelPartInfo(String key, String label) {
     }
 
     public PriceTableService(ObjectMapper objectMapper) {
@@ -202,6 +225,289 @@ public class PriceTableService {
             log.warn("Khong doc duoc bang gia de chot nac: {}", e.getMessage());
         }
         return rows;
+    }
+
+    // ------------------------------------------------------------ Bang gia theo dung dong xe
+    // (model-price-table.json v1.3, 49 dong xe, 132 gia that). Gia phu tung lay
+    // theo dung dong xe truoc; bang gia chung o tren chi la fallback.
+
+    /** Ma dong xe viet tat khong co trong nhan bang gia (VD E200/E300 chi co trong ngoac cua E-Class). */
+    private static final Map<String, String> MODEL_CODE_SYNONYMS = Map.ofEntries(
+            Map.entry("e200", "eClass"), Map.entry("e300", "eClass"),
+            Map.entry("520i", "bmw5"), Map.entry("530i", "bmw5"),
+            Map.entry("hrv", "hrv"), Map.entry("crv", "crv"), Map.entry("cx5", "cx5"),
+            Map.entry("vf3", "vf3"), Map.entry("vf5", "vf5"),
+            Map.entry("vf6", "vf6"), Map.entry("vf7", "vf7"));
+
+    /**
+     * Chi tiet trong bang gia chi tiet dai dien cho CA BO PHAN (vo/cum thay moi):
+     * gia that theo dung dong xe cua bo phan do chi ap cho chi tiet nay; cac
+     * chi tiet con (bong den, ban le...) van lay gia rieng trong bang chi tiet.
+     * Neu ap gia nguyen cum cho moi chi tiet thi 1 vet se bi tinh trung gia
+     * nhieu lan (VD den pha C-Class 47tr x 2 chi tiet = 94tr cho 1 den).
+     */
+    private static final Map<String, String> ASSEMBLY_COMPONENTS = Map.of(
+            "Cản trước / Cản sau", "vo can nhua",
+            "Đèn pha", "nguyen cum den pha",
+            "Đèn hậu", "nguyen cum den hau",
+            "Kính chắn gió", "kinh chan gio thay moi",
+            "Cánh cửa", "ton vo ngoai",
+            "Tai xe / Vè (dè)", "tai sau han lien than");
+
+    private Map<String, Map<String, long[]>> modelPrices() {
+        Map<String, Map<String, long[]>> m = modelPrices;
+        if (m == null) {
+            synchronized (this) {
+                m = modelPrices;
+                if (m == null) {
+                    loadModelPrices();
+                    m = modelPrices;
+                }
+            }
+        }
+        return m;
+    }
+
+    private Set<String> modelMissingPrices() {
+        Set<String> s = modelMissingPrices;
+        if (s == null) {
+            modelPrices();
+            s = modelMissingPrices;
+        }
+        return s;
+    }
+
+    private List<ModelInfo> modelInfos() {
+        List<ModelInfo> l = modelInfos;
+        if (l == null) {
+            modelPrices();
+            l = modelInfos;
+        }
+        return l;
+    }
+
+    private List<ModelPartInfo> modelPartInfos() {
+        List<ModelPartInfo> l = modelPartInfos;
+        if (l == null) {
+            modelPrices();
+            l = modelPartInfos;
+        }
+        return l;
+    }
+
+    /**
+     * Nap bang gia that theo dung dong xe (model-price-table.json v1.3):
+     * 49 dong xe, 132 gia, 285 o chua co gia cong khai. Nhieu bien the cua
+     * cung 1 o (VD den pha Vios halogen + LED) thi gom thanh 1 khoang:
+     * min nho nhat, max lon nhat. Doc loi -> bang rong, he thong tu fallback
+     * sang bang gia chung (khong crash).
+     */
+    private void loadModelPrices() {
+        Map<String, Map<String, long[]>> prices = new LinkedHashMap<>();
+        Set<String> missing = new HashSet<>();
+        List<ModelInfo> models = new ArrayList<>();
+        List<ModelPartInfo> parts = new ArrayList<>();
+        try (InputStream in = getClass().getResourceAsStream("/model-price-table.json")) {
+            if (in == null) {
+                log.warn("Khong tim thay model-price-table.json tren classpath, bang gia theo dong xe rong.");
+            } else {
+                JsonNode root = objectMapper.readTree(in);
+                for (JsonNode m : root.path("models")) {
+                    models.add(new ModelInfo(m.path("key").asText(), m.path("label").asText("")));
+                }
+                for (JsonNode p : root.path("parts")) {
+                    parts.add(new ModelPartInfo(p.path("key").asText(), p.path("label").asText("")));
+                }
+                for (JsonNode p : root.path("prices")) {
+                    String model = p.path("model").asText();
+                    String part = p.path("part").asText();
+                    if (model.isBlank() || part.isBlank()) continue;
+                    long min = p.path("minVnd").asLong();
+                    long max = p.path("maxVnd").asLong();
+                    if (min <= 0 || max <= 0) continue;
+                    long[] cur = prices.computeIfAbsent(model, k -> new LinkedHashMap<>())
+                            .computeIfAbsent(part, k -> new long[]{Long.MAX_VALUE, 0});
+                    cur[0] = Math.min(cur[0], min);
+                    cur[1] = Math.max(cur[1], max);
+                }
+                for (JsonNode cell : root.path("missingPrices")) {
+                    String s = cell.asText("");
+                    if (!s.isBlank()) missing.add(s);
+                }
+                log.info("Da nap bang gia theo dung dong xe: {} dong xe, {} o co gia, {} o chua co gia cong khai",
+                        models.size(),
+                        prices.values().stream().mapToInt(Map::size).sum(), missing.size());
+            }
+        } catch (Exception e) {
+            log.warn("Khong doc duoc model-price-table.json: {}", e.getMessage());
+        }
+        modelPrices = prices;
+        modelMissingPrices = missing;
+        modelInfos = models;
+        modelPartInfos = parts;
+    }
+
+    /**
+     * 3 nac gia {min, giua, max} cua o (dong xe x bo phan x muc do) trong bang
+     * gia that theo dung dong xe: min/max lay tu prices[] cua dung model +
+     * part, nhan voi % muc do (Muc 1 x0,2; Muc 2 x0,5; Muc 3 x1,0);
+     * nac giua = (min + max) / 2. O khong co trong prices[] (nam trong
+     * missingPrices[]) -> null.
+     */
+    public long[] anchorsForModel(String modelKey, String partKey, int severityLevel) {
+        if (modelKey == null || modelKey.isBlank() || partKey == null || partKey.isBlank()) return null;
+        Map<String, long[]> byPart = modelPrices().get(modelKey);
+        if (byPart == null) return null;
+        long[] range = byPart.get(partKey);
+        if (range == null) return null;
+        double pct = modelSeverityPercent(severityLevel);
+        long min = Math.round(range[0] * pct);
+        long max = Math.round(range[1] * pct);
+        return new long[]{min, (min + max) / 2, max};
+    }
+
+    /** % muc do cua bang gia theo dong xe: Muc 1 ~20%, Muc 2 ~50%, Muc 3 = 100%. */
+    private static double modelSeverityPercent(int severityLevel) {
+        return switch (severityLevel) {
+            case 1 -> 0.2;
+            case 3 -> 1.0;
+            default -> 0.5;
+        };
+    }
+
+    /**
+     * Map ho so xe (hang + model) sang key trong bang gia theo dung dong xe:
+     * Vios -> vios, Corolla Cross -> corollaCross, C200/C300 -> mercedesC,
+     * 320i/330i -> bmw3, E200/E300 -> eClass, 520i/530i -> bmw5, K3/Cerato -> k3...
+     * So khop khong phan biet hoa/thuong, bo dau. Xe nao khong map duoc thi
+     * tra ve null (ben goi fallback sang bang gia chung + gan co).
+     * Luu y: bang gia khong co chieu nam san xuat — gia chi theo dong xe.
+     */
+    public String modelKeyFor(CustomerVehicle vehicle) {
+        if (vehicle == null) return null;
+        String model = vehicle.getModel();
+        if (model == null || model.isBlank()) return null;
+        String normModel = normalize(model);
+        if (normModel.isBlank()) return null;
+        // Ho so co the da luu san key (VD "vios").
+        for (ModelInfo m : modelInfos()) {
+            if (m.key().equals(normModel)) return m.key();
+        }
+        String[] modelTokens = normModel.split(" ");
+        if (modelTokens.length == 1) {
+            String syn = MODEL_CODE_SYNONYMS.get(modelTokens[0]);
+            if (syn != null) return syn;
+        }
+        List<String> brandTokens = new ArrayList<>();
+        if (vehicle.getBrand() != null && !vehicle.getBrand().isBlank()) {
+            for (String b : normalize(vehicle.getBrand()).split(" ")) {
+                if (!b.isBlank()) brandTokens.add(b);
+            }
+        }
+        String found = null;
+        for (ModelInfo m : modelInfos()) {
+            List<String> labelTokens = List.of(normalize(m.label()).split(" "));
+            boolean allModel = true;
+            for (String t : modelTokens) {
+                if (!labelTokens.contains(t)) { allModel = false; break; }
+            }
+            if (!allModel) continue;
+            boolean brandOk = brandTokens.isEmpty();
+            for (String b : brandTokens) {
+                if (labelTokens.contains(b)) { brandOk = true; break; }
+            }
+            if (!brandOk) continue;
+            if (found != null) return null; // mo ho: 2 dong xe cung khop
+            found = m.key();
+        }
+        return found;
+    }
+
+    /**
+     * Khoi van ban bang gia cua dung 1 dong xe de chen vao System Prompt:
+     * moi bo phan 1 dong (ten + min-max theo tung muc do). Xe khong co trong
+     * bang thi tra ve chuoi rong.
+     */
+    public String formatModelPricesForPrompt(String modelKey) {
+        if (modelKey == null || modelKey.isBlank()) return "";
+        Map<String, long[]> byPart = modelPrices().get(modelKey);
+        if (byPart == null || byPart.isEmpty()) return "";
+        String label = "";
+        for (ModelInfo m : modelInfos()) {
+            if (m.key().equals(modelKey)) { label = m.label(); break; }
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("BẢNG GIÁ THEO ĐÚNG DÒNG XE (").append(label.isBlank() ? modelKey : label)
+                .append(", VND, chưa VAT, giá thay mới hoàn toàn 1 cái / 1 bên / 1 cụm):\n");
+        for (ModelPartInfo part : modelPartInfos()) {
+            long[] r = byPart.get(part.key());
+            if (r == null) {
+                sb.append("- ").append(part.label()).append(": chưa có giá công khai — báo giá theo VIN.\n");
+                continue;
+            }
+            sb.append("- ").append(part.label()).append(": ");
+            boolean first = true;
+            for (int sev = 1; sev <= 3; sev++) {
+                double pct = modelSeverityPercent(sev);
+                if (!first) sb.append("; ");
+                first = false;
+                sb.append("Mức ").append(sev).append(": ")
+                        .append(VND.format(Math.round(r[0] * pct))).append("-")
+                        .append(VND.format(Math.round(r[1] * pct)));
+            }
+            sb.append("\n");
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Key bo phan trong bang gia theo dung dong xe cho 1 vet (ten AI goi):
+     * Den pha -> headlight, Den hau -> taillight, Kinh chan gio -> windshield,
+     * Cua sau -> rearDoor, Tai xe sau -> rearFender, Can truoc/sau -> frontBumper/rearBumper.
+     * Bo phan khong co trong bang 8 bo phan, hoac cua/tai/can khong ro truoc/sau -> null.
+     */
+    public String modelPartKey(String aiPartName) {
+        String canon = canonicalPart(aiPartName);
+        if (canon == null) return null;
+        List<String> tokens = aiPartName == null ? List.of()
+                : List.of(normalize(aiPartName).split(" "));
+        boolean hasSau = tokens.contains("sau");
+        boolean hasTruoc = tokens.contains("truoc");
+        return switch (canon) {
+            case "Đèn pha" -> "headlight";
+            case "Đèn hậu" -> "taillight";
+            case "Kính chắn gió" -> "windshield";
+            case "Cánh cửa" -> (hasSau && !hasTruoc) ? "rearDoor" : null;
+            case "Tai xe / Vè (dè)" -> (hasSau && !hasTruoc) ? "rearFender" : null;
+            case "Cản trước / Cản sau" -> {
+                if (hasTruoc && !hasSau) yield "frontBumper";
+                if (hasSau && !hasTruoc) yield "rearBumper";
+                yield null;
+            }
+            default -> null;
+        };
+    }
+
+    /**
+     * Key bo phan trong bang gia theo dung dong xe cho 1 CHI TIET cau thanh:
+     * chi tiet dai dien cho ca bo phan (VD "Nguyen cum den pha") thi lay gia
+     * cua bo phan do; chi tiet "Loa cua" thi lay gia loa cua; cac chi tiet
+     * con khac thi null (lay gia rieng trong bang chi tiet).
+     */
+    public String modelPartKeyForComponent(String canonicalPart, String aiPartName, String componentName) {
+        if (componentName != null && normalize(componentName).equals("loa cua")) return "doorSpeaker";
+        if (canonicalPart == null || componentName == null) return null;
+        String assembly = ASSEMBLY_COMPONENTS.get(canonicalPart);
+        if (assembly != null && normalize(componentName).equals(assembly)) {
+            return modelPartKey(aiPartName);
+        }
+        return null;
+    }
+
+    /** O (dong xe x bo phan) co nam trong danh sach chua co gia cong khai khong. */
+    public boolean isModelPriceMissing(String modelKey, String partKey) {
+        if (modelKey == null || partKey == null) return false;
+        return modelMissingPrices().contains(modelKey + ":" + partKey);
     }
 
     /**

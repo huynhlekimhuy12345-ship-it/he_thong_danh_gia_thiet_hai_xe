@@ -249,7 +249,8 @@ public class ComponentTableService {
     /**
      * Chot 3 khoan cua 1 chi tiet ve nac min/giua/max cua bang.
      * action = "SUA" -> phu tung = 0. action = "THAY" + panel kim loai -> son x he so.
-     * Tra ve {part, labor, paint} da chot; khong tim thay chi tiet -> tra nguyen gia AI.
+     * Tra ve {part, labor, paint} da chot; khong tim thay chi tiet -> tra {0, 0, 0}
+     * (KHOA GIA 08/12/2026: khong bao gio tra nguyen gia AI nua).
      */
     public long[] snapComponent(String canonicalPart, String aiComponentName, String action,
                                 long part, long labor, long paint) {
@@ -259,7 +260,7 @@ public class ComponentTableService {
     public long[] snapComponent(String canonicalPart, String aiComponentName, String action,
                                 long part, long labor, long paint, boolean luxury) {
         ComponentRow r = findComponent(canonicalPart, aiComponentName, luxury);
-        if (r == null) return new long[]{part, labor, paint};
+        if (r == null) return new long[]{0, 0, 0};
         boolean replace = "THAY".equalsIgnoreCase(action == null ? "" : action.trim());
         long p = replace ? snap(part, r.partMin(), r.partMax()) : 0;
         long l = snap(labor, r.laborMin(), r.laborMax());
@@ -270,6 +271,40 @@ public class ComponentTableService {
         }
         long s = snap(paint, paintMin, paintMax);
         return new long[]{p, l, s};
+    }
+
+    /** Chi tiet co trong bang gia chi tiet khong (de ben goi kiem tra truoc khi chot tien). */
+    public boolean hasComponent(String canonicalPart, String aiComponentName, boolean luxury) {
+        return findComponent(canonicalPart, aiComponentName, luxury) != null;
+    }
+
+    /**
+     * Chot 3 khoan cua 1 chi tiet theo NAC AI chon (tier: 0 = min, 1 = giua, 2 = max),
+     * khong can gia AI: phu tung = 0 khi SUA; panel kim loai THAY thi son x he so.
+     * Khong tim thay chi tiet -> {0, 0, 0}. Khoang nao max <= 0 (chua co gia cong khai) -> 0.
+     */
+    public long[] snapComponent(String canonicalPart, String aiComponentName, String action,
+                                int tier, boolean luxury) {
+        ComponentRow r = findComponent(canonicalPart, aiComponentName, luxury);
+        if (r == null) return new long[]{0, 0, 0};
+        boolean replace = "THAY".equalsIgnoreCase(action == null ? "" : action.trim());
+        int t = Math.max(0, Math.min(2, tier));
+        long p = replace ? rung(t, r.partMin(), r.partMax()) : 0;
+        long paintMin = r.paintMin(), paintMax = r.paintMax();
+        if (replace && PANEL_COMPONENTS.contains(r.name())) {
+            paintMin = Math.round(paintMin * replacePanelFactor);
+            paintMax = Math.round(paintMax * replacePanelFactor);
+        }
+        long l = rung(t, r.laborMin(), r.laborMax());
+        long s = rung(t, paintMin, paintMax);
+        return new long[]{p, l, s};
+    }
+
+    /** Nac gia theo tier: 0 = min, 1 = giua, 2 = max; khoang khong co gia (max <= 0) -> 0. */
+    private static long rung(int tier, long min, long max) {
+        if (max <= 0) return 0;
+        long mid = (min + max) / 2;
+        return tier == 0 ? min : tier == 2 ? max : mid;
     }
 
     /** Khoang tong (min, max) cua 1 chi tiet theo action - dung cho nac min cua vet thieu so. */

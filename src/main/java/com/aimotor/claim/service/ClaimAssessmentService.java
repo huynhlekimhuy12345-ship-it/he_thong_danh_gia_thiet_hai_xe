@@ -21,8 +21,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ThreadLocalRandom;
@@ -364,10 +367,16 @@ public class ClaimAssessmentService {
         // ---- Buoc 5: doi chieu voi lan tham dinh truoc cua cung xe ----
         // Cung 1 xe ma tong lech qua 1 trieu so voi lan truoc -> gan co de giam dinh vien
         // doi chieu (tranh truong hop chay lai cung bo anh ma ra so khac xa).
+        // KHOA GIA (08/12/2026): tong moi TU DONG ap dung (khong chan duyet), kem bang
+        // doi chieu tung vet (them/bot/doi muc do, doi nac, doi tien) + nut "Giu so cu".
         if ("OK".equals(status)) {
             try {
                 for (ClaimAssessment prev : repository.findByLicensePlateOrderByCreatedAtDesc(plate)) {
                     if (!"OK".equals(prev.getValidationStatus())) continue;
+                    assessment.setPreviousTotalVnd(prev.getTotalCompensationVnd());
+                    assessment.setKeepPreviousTotal(false);
+                    List<ChangeEntry> changes = buildChangesFromPrevious(prev, assessment.getDamages());
+                    assessment.setChangesFromPrevious(toChangesJson(changes));
                     long diff = Math.abs(total - prev.getTotalCompensationVnd());
                     if (diff > 1_000_000) {
                         assessment.setRequiresHumanReview(true);
@@ -378,6 +387,21 @@ public class ClaimAssessmentService {
                                 + ", ngày " + prevDate + ") — cần giám định viên đối chiếu.";
                         String reason = assessment.getHumanReviewReason();
                         assessment.setHumanReviewReason(reason == null || reason.isBlank() ? flag : reason + " " + flag);
+                    }
+                    if (diff > 5_000_000) {
+                        // Tu dong ap dung tong moi, chi canh bao de giam dinh vien xem lai.
+                        String warn = "Tổng đổi " + String.format("%,d", diff)
+                                + " đ so với lần trước — đã tự áp dụng tổng mới, xem vết đổi bên dưới; bấm 'Giữ số cũ' nếu muốn quay lại tổng cũ.";
+                        String reason = assessment.getHumanReviewReason();
+                        assessment.setHumanReviewReason(reason == null || reason.isBlank() ? warn : reason + " " + warn);
+                    }
+                    if (!changes.isEmpty()) {
+                        List<String> changeTexts = new ArrayList<>();
+                        for (ChangeEntry c : changes) changeTexts.add(c.describe());
+                        String cn = assessment.getConsensusNote();
+                        String changeText = "Thay đổi so với lần trước (" + prev.getClaimId() + "): "
+                                + String.join("; ", changeTexts) + ".";
+                        assessment.setConsensusNote(cn == null || cn.isBlank() ? changeText : cn + " " + changeText);
                     }
                     break;
                 }
@@ -493,6 +517,155 @@ public class ClaimAssessmentService {
         return saved;
     }
 
+    /**
+     * Giam dinh vien bam "Giu so cu": giu tong cua lan tham dinh truoc lam so
+     * hien thi (tong moi van luu trong ho so, chi doi co hien thi). Chi dung khi
+     * ho so co tong truoc (previousTotalVnd > 0). Ghi 1 moc vao lich su xe.
+     */
+    public ClaimAssessment keepPreviousTotal(String key) {
+        ClaimAssessment a = getClaim(key);
+        if (!"OK".equals(a.getValidationStatus())) {
+            throw new IllegalArgumentException("Chỉ giữ số cũ được với hồ sơ đã thẩm định xong (trạng thái OK).");
+        }
+        if (a.getPreviousTotalVnd() <= 0) {
+            throw new IllegalArgumentException("Hồ sơ này không có tổng lần trước để giữ lại.");
+        }
+        a.setKeepPreviousTotal(true);
+        ClaimAssessment saved = repository.save(a);
+        logCondition(saved, "KEEP_PREVIOUS_TOTAL");
+        return saved;
+    }
+
+    /**
+     * Giam dinh vien bam "Dung tong moi" (hoan tac "Giu so cu"): quay lai hien
+     * thi tong moi cua lan tham dinh nay.
+     */
+    public ClaimAssessment useNewTotal(String key) {
+        ClaimAssessment a = getClaim(key);
+        if (!"OK".equals(a.getValidationStatus())) {
+            throw new IllegalArgumentException("Chỉ dùng tổng mới được với hồ sơ đã thẩm định xong (trạng thái OK).");
+        }
+        if (a.getPreviousTotalVnd() <= 0) {
+            throw new IllegalArgumentException("Hồ sơ này không có tổng lần trước.");
+        }
+        a.setKeepPreviousTotal(false);
+        ClaimAssessment saved = repository.save(a);
+        logCondition(saved, "USE_NEW_TOTAL");
+        return saved;
+    }
+
+    /** 1 muc thay doi cua 1 vet so voi lan tham dinh truoc (de ghi JSON + hien thi). */
+    private static final class ChangeEntry {
+        final String partName;
+        final String change; // ADDED | REMOVED | CHANGED
+        final int oldSeverity;
+        final int newSeverity;
+        final int oldTier; // nac suy ra tu tien, -1 = khong co gia
+        final int newTier;
+        final long oldMoney;
+        final long newMoney;
+
+        ChangeEntry(String partName, String change, int oldSeverity, int newSeverity,
+                    int oldTier, int newTier, long oldMoney, long newMoney) {
+            this.partName = partName;
+            this.change = change;
+            this.oldSeverity = oldSeverity;
+            this.newSeverity = newSeverity;
+            this.oldTier = oldTier;
+            this.newTier = newTier;
+            this.oldMoney = oldMoney;
+            this.newMoney = newMoney;
+        }
+
+        String describe() {
+            String tier = oldTier < 0 ? "—" : String.valueOf(oldTier);
+            String tier2 = newTier < 0 ? "—" : String.valueOf(newTier);
+            if ("ADDED".equals(change)) {
+                return partName + ": vết mới (Mức " + newSeverity + ", nấc " + tier2 + ", "
+                        + String.format("%,d", newMoney) + " đ)";
+            }
+            if ("REMOVED".equals(change)) {
+                return partName + ": đã bỏ (Mức " + oldSeverity + ", "
+                        + String.format("%,d", oldMoney) + " đ)";
+            }
+            return partName + ": Mức " + oldSeverity + " -> Mức " + newSeverity
+                    + ", nấc " + tier + " -> " + tier2
+                    + ", " + String.format("%,d", oldMoney) + " đ -> " + String.format("%,d", newMoney) + " đ";
+        }
+
+        String toJson() {
+            return "{\"partName\":" + jsonString(partName)
+                    + ",\"change\":\"" + change + "\""
+                    + ",\"oldSeverity\":" + oldSeverity
+                    + ",\"newSeverity\":" + newSeverity
+                    + ",\"oldTier\":" + oldTier
+                    + ",\"newTier\":" + newTier
+                    + ",\"oldMoney\":" + oldMoney
+                    + ",\"newMoney\":" + newMoney + "}";
+        }
+    }
+
+    /** So sanh tung vet voi lan tham dinh truoc (ghep theo ten bo phan). */
+    private List<ChangeEntry> buildChangesFromPrevious(ClaimAssessment prev, List<ClaimAssessment.DamageItem> damages) {
+        List<ChangeEntry> out = new ArrayList<>();
+        Map<String, ClaimAssessment.DamageItem> prevByPart = new LinkedHashMap<>();
+        if (prev.getDamages() != null) {
+            for (ClaimAssessment.DamageItem d : prev.getDamages()) {
+                if (d != null && d.getPartName() != null) prevByPart.putIfAbsent(d.getPartName(), d);
+            }
+        }
+        Set<String> seen = new HashSet<>();
+        if (damages != null) {
+            for (ClaimAssessment.DamageItem d : damages) {
+                if (d == null || d.getPartName() == null) continue;
+                seen.add(d.getPartName());
+                ClaimAssessment.DamageItem old = prevByPart.get(d.getPartName());
+                if (old == null) {
+                    out.add(new ChangeEntry(d.getPartName(), "ADDED", 0, d.getSeverityLevel(),
+                            -1, tierOf(d), 0, d.getEstimatedCostVnd()));
+                } else if (old.getSeverityLevel() != d.getSeverityLevel()
+                        || tierOf(old) != tierOf(d)
+                        || old.getEstimatedCostVnd() != d.getEstimatedCostVnd()) {
+                    out.add(new ChangeEntry(d.getPartName(), "CHANGED", old.getSeverityLevel(), d.getSeverityLevel(),
+                            tierOf(old), tierOf(d), old.getEstimatedCostVnd(), d.getEstimatedCostVnd()));
+                }
+            }
+        }
+        if (prev.getDamages() != null) {
+            for (ClaimAssessment.DamageItem d : prev.getDamages()) {
+                if (d != null && d.getPartName() != null && !seen.contains(d.getPartName())) {
+                    out.add(new ChangeEntry(d.getPartName(), "REMOVED", d.getSeverityLevel(), 0,
+                            tierOf(d), -1, d.getEstimatedCostVnd(), 0));
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Nac suy ra tu tien cua vet so voi [priceMin, priceMax] (0=min, 1=giua, 2=max; -1 = khong co gia). Chi de hien thi doi chieu, khong phai nac AI chon. */
+    private static int tierOf(ClaimAssessment.DamageItem d) {
+        if (d.getPriceMinVnd() <= 0 || d.getPriceMaxVnd() <= 0) return -1;
+        if (d.getEstimatedCostVnd() <= d.getPriceMinVnd()) return 0;
+        if (d.getEstimatedCostVnd() >= d.getPriceMaxVnd()) return 2;
+        return 1;
+    }
+
+    /** Ghep danh sach thay doi thanh JSON text (khong dung ObjectMapper — service nay khong co san). */
+    private static String toChangesJson(List<ChangeEntry> changes) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < changes.size(); i++) {
+            if (i > 0) sb.append(",");
+            sb.append(changes.get(i).toJson());
+        }
+        return sb.append("]").toString();
+    }
+
+    /** Escape chuoi cho JSON thu cong (chi can cho ten bo phan). */
+    private static String jsonString(String s) {
+        if (s == null) return "null";
+        return "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\"";
+    }
+
     /** Ghi 1 moc vao lich su tinh trang xe (loi ghi log chi canh bao, khong lam hong luong chinh). */
     private void logCondition(ClaimAssessment a, String source) {
         try {
@@ -502,7 +675,15 @@ public class ClaimAssessmentService {
             entry.setSource(source);
             entry.setClaimId(a.getClaimId());
             List<String> details = new ArrayList<>();
-            if ("MANUAL_EDIT".equals(source)) {
+            if ("KEEP_PREVIOUS_TOTAL".equals(source)) {
+                entry.setSummary("Giám định viên giữ tổng cũ cho hồ sơ " + a.getClaimId() + ": tổng mới "
+                        + String.format("%,d", a.getTotalCompensationVnd()) + " đ, giữ lại tổng cũ "
+                        + String.format("%,d", a.getPreviousTotalVnd()) + " đ.");
+            } else if ("USE_NEW_TOTAL".equals(source)) {
+                entry.setSummary("Giám định viên dùng lại tổng mới cho hồ sơ " + a.getClaimId() + ": "
+                        + String.format("%,d", a.getTotalCompensationVnd()) + " đ (tổng cũ "
+                        + String.format("%,d", a.getPreviousTotalVnd()) + " đ).");
+            } else if ("MANUAL_EDIT".equals(source)) {
                 entry.setSummary("Giám định viên chỉnh sửa thủ công hồ sơ " + a.getClaimId() + ": "
                         + a.getDamages().size() + " vết, tổng thiệt hại "
                         + String.format("%,d", a.getTotalCompensationVnd()) + " đ, bồi thường thực nhận "

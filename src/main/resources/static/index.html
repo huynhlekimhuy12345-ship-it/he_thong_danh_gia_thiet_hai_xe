@@ -770,10 +770,30 @@ function renderResult(r, target){
       }
       html += '</div>';
     }
+    // KHOA GIA (08/12/2026): tong moi tu dong ap dung + bang doi chieu tung vet + nut "Giu so cu".
+    const changes = parseChanges(r.changesFromPrevious);
+    const prevTotal = r.previousTotalVnd||0;
+    const keepingOld = r.keepPreviousTotal && prevTotal>0;
+    const effTotal = keepingOld ? prevTotal : (r.totalCompensationVnd||0);
     const ded = r.deductibleVnd||0;
-    const net = (r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : r.totalCompensationVnd;
+    const net = keepingOld ? Math.max(0, prevTotal - ded)
+      : ((r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : Math.max(0, effTotal - ded));
+    if(changes.length){
+      html += '<div style="margin-top:14px"><b>🔁 Thay đổi so với lần thẩm định trước</b>'
+        + '<table class="comp-table" style="margin-top:8px"><thead><tr><th>Bộ phận</th><th>Thay đổi</th><th>Mức độ</th><th>Nấc</th><th>Tiền cũ</th><th>Tiền mới</th></tr></thead><tbody>'
+        + changes.map(c=>'<tr><td>'+esc(c.partName||'')+'</td>'
+            + '<td>'+(c.change==='ADDED'?'➕ Vết mới':c.change==='REMOVED'?'➖ Đã bỏ':'🔄 Đã đổi')+'</td>'
+            + '<td>'+(c.oldSeverity>0?'Mức '+c.oldSeverity:'—')+' → '+(c.newSeverity>0?'Mức '+c.newSeverity:'—')+'</td>'
+            + '<td>'+(c.oldTier>=0?c.oldTier:'—')+' → '+(c.newTier>=0?c.newTier:'—')+'</td>'
+            + '<td class="money">'+fmt(c.oldMoney||0)+'</td><td class="money">'+fmt(c.newMoney||0)+'</td></tr>').join('')
+        + '</tbody></table></div>';
+    }
+    if(prevTotal>0 && Math.abs((r.totalCompensationVnd||0) - prevTotal) > 5000000){
+      html += '<div class="banner warn" style="margin-top:14px"><b>⚠️ Tổng đổi '+fmt(Math.abs((r.totalCompensationVnd||0) - prevTotal))+' so với lần trước</b> — đã tự áp dụng tổng mới, xem vết đổi bên trên; bấm <b>Giữ số cũ</b> nếu muốn quay lại tổng cũ ('+fmt(prevTotal)+').</div>';
+    }
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">'
-      + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại ước tính</span><b>'+fmt(r.totalCompensationVnd)+'</b></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại ước tính</span><b>'+fmt(effTotal)+'</b></div>'
+      + (keepingOld?'<div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px;color:#fbbf24"><span>Đang giữ tổng cũ (tổng mới: '+fmt(r.totalCompensationVnd)+')</span><b>'+fmt(prevTotal)+'</b></div>':'')
       + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><span>Trừ mức miễn thường</span><b>− '+fmt(ded)+'</b></div></div>'
       + '<div class="total"><span>BỒI THƯỜNG THỰC NHẬN (ĐỀ XUẤT)</span><b>'+fmt(net)+'</b></div>';
   }
@@ -785,7 +805,10 @@ function renderResult(r, target){
       + '<button class="btn" onclick="startEditClaim(\''+r.id+'\', this)">✏️ Chỉnh sửa báo cáo</button>'
       + '<button class="btn ghost" onclick="printClaimForm(\''+r.id+'\')">🖨️ In form đánh giá</button>'
       + '<button class="btn ghost" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button>'
-      + '<button class="btn ghost" onclick="deleteClaim(\''+r.id+'\', \''+r.claimId+'\')">🗑️ Xóa hồ sơ</button></div>'
+      + '<button class="btn ghost" onclick="deleteClaim(\''+r.id+'\', \''+r.claimId+'\')">🗑️ Xóa hồ sơ</button>'
+      + ((r.previousTotalVnd||0)>0 && !r.keepPreviousTotal ? '<button class="btn ghost" onclick="keepPreviousTotal(\''+r.id+'\')">⏮️ Giữ số cũ ('+fmt(r.previousTotalVnd)+')</button>' : '')
+      + (r.keepPreviousTotal ? '<button class="btn ghost" onclick="useNewTotal(\''+r.id+'\')">↩️ Dùng tổng mới ('+fmt(r.totalCompensationVnd)+')</button>' : '')
+      + '</div>'
       + '<p class="muted" style="margin-top:8px">Giám định viên kiểm tra lại từng vết, chỉnh sửa nếu cần, rồi in form đánh giá. Lưu vào kho mẫu để AI đối chiếu vụ sau.</p>';
   }
   html += '</div>';
@@ -982,6 +1005,40 @@ async function showClaimDetail(key){
 }
 function closeClaimDetail(){ $('#claimModal').style.display = 'none'; }
 
+// ---------- Giu so cu / Dung tong moi (KHOA GIA 08/12/2026) ----------
+// Tong moi tu dong ap dung; nut "Giu so cu" chi doi co hien thi sang tong cu (co the hoan tac).
+function parseChanges(json){
+  if(!json) return [];
+  try{
+    const arr = JSON.parse(json);
+    return Array.isArray(arr) ? arr : [];
+  }catch(e){ return []; }
+}
+function effNet(r){
+  const prevTotal = r.previousTotalVnd||0;
+  if(r.keepPreviousTotal && prevTotal>0) return Math.max(0, prevTotal - (r.deductibleVnd||0));
+  return (r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : Math.max(0, (r.totalCompensationVnd||0) - (r.deductibleVnd||0));
+}
+async function keepPreviousTotal(id){
+  const r = (window._claims||{})[id];
+  if(!r) return;
+  if(!confirm('Giữ tổng cũ ('+fmt(r.previousTotalVnd||0)+') thay cho tổng mới ('+fmt(r.totalCompensationVnd||0)+')?\nTổng mới vẫn được lưu, có thể bấm "Dùng tổng mới" để quay lại.')) return;
+  try{
+    const updated = await api('/api/assessments/' + encodeURIComponent(id) + '/keep-previous-total', {method:'POST'});
+    toast('Đã giữ tổng cũ: ' + fmt(updated.previousTotalVnd||0) + '.');
+    showClaimDetail(updated.claimId);
+    loadHistory();
+  }catch(e){ toast('Không giữ được tổng cũ: ' + e.message); }
+}
+async function useNewTotal(id){
+  try{
+    const updated = await api('/api/assessments/' + encodeURIComponent(id) + '/use-new-total', {method:'POST'});
+    toast('Đã quay lại tổng mới: ' + fmt(updated.totalCompensationVnd||0) + '.');
+    showClaimDetail(updated.claimId);
+    loadHistory();
+  }catch(e){ toast('Không dùng được tổng mới: ' + e.message); }
+}
+
 // ---------- Lich su ----------
 async function deleteClaim(id, claimId){
   if(!confirm('Xóa hồ sơ thẩm định ' + claimId + '?\nẢnh thiệt hại của hồ sơ cũng bị xóa. Không khôi phục được.')) return;
@@ -1001,7 +1058,7 @@ async function loadHistory(){
     box.innerHTML = '<table><thead><tr><th>Mã hồ sơ</th><th>Chủ xe</th><th>Biển số</th><th>Trạng thái</th><th>Bồi thường thực nhận</th><th>Giám định viên</th><th>Kho mẫu</th></tr></thead><tbody>'
       + list.slice(0,20).map(r=>'<tr><td><span class="claim-link" title="Bấm để xem chi tiết" onclick="showClaimDetail(\''+r.claimId+'\')">'+r.claimId+'</span>'+(r.manuallyEdited?' <span class="pill warn" title="Đã chỉnh sửa thủ công">✏️ Sửa tay</span>':'')+'</td><td>'+(r.ownerName||'—')+'</td><td>'+maskPlate(r.licensePlate)+'</td><td>'
         + (r.validationStatus==='OK'?'<span class="pill ok">OK</span>':r.validationStatus==='PROCESSING'?'<span class="pill proc">Đang xử lý…</span>':r.validationStatus==='NEEDS_MORE_INFO'?'<span class="pill warn">Cần bổ sung</span>':'<span class="pill bad">Từ chối</span>')
-        + '</td><td class="money">'+fmt((r.netCompensationVnd!=null&&r.netCompensationVnd!==undefined)?r.netCompensationVnd:(r.totalCompensationVnd||0))+'</td><td>'
+        + '</td><td class="money">'+fmt(effNet(r))+(r.keepPreviousTotal?' <span class="pill warn" title="Đang giữ tổng cũ">Giữ số cũ</span>':'')+'</td><td>'
         + (r.requiresHumanReview?'<span class="pill warn">Cần kiểm tra</span>':'<span class="muted">Không cần</span>')+'</td><td>'
         + ((r.damages||[]).length ? '<button class="btn ghost" style="padding:7px 12px;font-size:12px" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button>' : '<span class="muted">—</span>')
         + ' <button class="btn ghost" style="padding:7px 12px;font-size:12px" onclick="deleteClaim(\''+r.id+'\', \''+r.claimId+'\')">🗑️ Xóa</button>'
