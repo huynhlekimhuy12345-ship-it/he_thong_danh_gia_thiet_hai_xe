@@ -83,7 +83,7 @@ public class GeminiAssessmentResult {
         private String observedCondition;
         private String matchedReferenceId;
         private String referenceComparisonNote;
-        /** Muc do hu hai: 1 = Xuoc nhe, 2 = Mop vua, 3 = Vo/Bien dang nang. */
+        /** Muc do hu hai theo thang 10 muc: muc n = n x 10% (Muc 1: 1-10%, Muc 10: 91-100%). */
         private int severityLevel;
         /** Phan tram hu hai cua bo phan (0-100): lam ro muc do, nhat quan voi severityLevel. */
         private int damagePercent;
@@ -95,6 +95,10 @@ public class GeminiAssessmentResult {
         private int repairDays;
         /** Tien vet do BACKEND tu tinh (tong cac chi tiet), khong phai AI ghi. */
         private long estimatedCostVnd;
+        /** So lan chay trong 9 lan kiem chung thay vet nay (1-9) — bang chung AI
+         *  cho kiem chung chat che, do BACKEND dien o mergeConsensus tu co nhom.
+         *  KHONG co trong schema gui Gemini; @JsonIgnore o setter chan AI ghi de. */
+        private int runsSeen;
         private double confidenceScore;
 
         public String getPartName() { return partName; }
@@ -118,6 +122,9 @@ public class GeminiAssessmentResult {
         public long getEstimatedCostVnd() { return estimatedCostVnd; }
         @JsonIgnore
         public void setEstimatedCostVnd(long estimatedCostVnd) { this.estimatedCostVnd = estimatedCostVnd; }
+        public int getRunsSeen() { return runsSeen; }
+        @JsonIgnore
+        public void setRunsSeen(int runsSeen) { this.runsSeen = runsSeen; }
         public double getConfidenceScore() { return confidenceScore; }
         public void setConfidenceScore(double confidenceScore) { this.confidenceScore = confidenceScore; }
     }

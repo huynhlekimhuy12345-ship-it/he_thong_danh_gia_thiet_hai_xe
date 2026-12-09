@@ -232,13 +232,16 @@ public class GeminiService {
             List<GeminiAssessmentResult.Damage> g = e.getValue();
             boolean confident = g.size() >= need;
             if (confident) confidentCount++;
-            // Muc do: trung vi thap (VD [2,3] -> 2, [1,2,3] -> 2).
+            // Muc do: trung vi thap (VD [7,8] -> 7, [6,7,8] -> 7).
             List<Integer> sevs = new ArrayList<>();
             for (GeminiAssessmentResult.Damage d : g) sevs.add(d.getSeverityLevel());
             sevs.sort(Integer::compareTo);
             int votedSev = sevs.get((sevs.size() - 1) / 2);
+            // Kep muc do ve thang 10 muc (phong khi AI tra so le ngoai 1-10).
+            votedSev = Math.min(10, Math.max(1, votedSev));
             // Phan tram hu hai: trung vi thap cua nhom (bo qua 0 = AI khong tra),
-            // kep vao dai cua muc do da chot de nhat quan (M1: 1-35, M2: 36-65, M3: 66-100).
+            // kep vao dai cua muc do da chot de nhat quan (muc n = (n-1)*10+1 den n*10%,
+            // VD Muc 7: 61-70%, Muc 10: 91-100%).
             List<Integer> pcts = new ArrayList<>();
             for (GeminiAssessmentResult.Damage d : g) {
                 if (d.getDamagePercent() > 0) pcts.add(d.getDamagePercent());
@@ -246,12 +249,12 @@ public class GeminiService {
             pcts.sort(Integer::compareTo);
             int rawPct = pcts.isEmpty() ? 0 : pcts.get((pcts.size() - 1) / 2);
             // Hu nang toi muc khong con thay tinh trang bo phan (>= 90%): tinh luon
-            // tien THAY MOI — ep Muc 3 (gia lay nac max o duoi). SIET CHAT (03/12):
+            // tien THAY MOI — ep Muc 10 (gia lay nac max o duoi). SIET CHAT (03/12):
             // chi tinh destroyed khi vet du da so (confident) VA da so lan thay
             // deu >= 90% — 1 lan thay o 95% khong duoc ep gia len nac max.
             long destroyedVotes = pcts.stream().filter(p -> p >= 90).count();
             boolean destroyed = confident && destroyedVotes >= need;
-            if (destroyed) votedSev = 3;
+            if (destroyed) votedSev = 10;
             int votedPct = clampPercentToBand(pcts.isEmpty() ? bandMidPercent(votedSev) : rawPct, votedSev);
             // Vet dai dien: do ro cao nhat; do ro lay trung binh nhom.
             GeminiAssessmentResult.Damage rep = g.get(0);
@@ -340,6 +343,10 @@ public class GeminiService {
             out.setRepairDays(votedDays);
             out.setEstimatedCostVnd(price);
             out.setConfidenceScore(confSum / g.size());
+            // Bang chung AI cho kiem chung chat che (09/12/2026): vet nay duoc
+            // bao nhieu trong 9 lan chay thay (1-9), luu kem de doi chieu tong
+            // lech lon — truong backend-only, KHONG co trong schema gui Gemini.
+            out.setRunsSeen(g.size());
             voted.add(out);
             total += price;
         }
@@ -476,22 +483,18 @@ public class GeminiService {
         return note + " (" + extra + ")";
     }
 
-    /** Phan tram giua dai cua tung muc do (khi AI khong tra damagePercent). */
+    /** Phan tram giua dai cua tung muc do (khi AI khong tra damagePercent):
+     *  muc n = (n-1)*10+5 (Muc 1 -> 5%, Muc 5 -> 45%, Muc 10 -> 95%). */
     private static int bandMidPercent(int severityLevel) {
-        return switch (severityLevel) {
-            case 1 -> 20;
-            case 3 -> 85;
-            default -> 50;
-        };
+        int sev = Math.min(10, Math.max(1, severityLevel));
+        return sev * 10 - 5;
     }
 
-    /** Kep phan tram hu hai vao dai cua muc do: M1 1-35, M2 36-65, M3 66-100. */
+    /** Kep phan tram hu hai vao dai cua muc do (thang 10 muc):
+     *  Muc n = (n-1)*10+1 den n*10% (Muc 1: 1-10%, Muc 10: 91-100%). */
     private static int clampPercentToBand(int pct, int severityLevel) {
-        return switch (severityLevel) {
-            case 1 -> Math.max(1, Math.min(35, pct));
-            case 3 -> Math.max(66, Math.min(100, pct));
-            default -> Math.max(36, Math.min(65, pct));
-        };
+        int sev = Math.min(10, Math.max(1, severityLevel));
+        return Math.max((sev - 1) * 10 + 1, Math.min(sev * 10, pct));
     }
 
     private static String statusOf(GeminiAssessmentResult r) {
@@ -672,8 +675,17 @@ public class GeminiService {
             }
             PriceSuggestion suggestion = objectMapper.readValue(stripCodeFences(text), PriceSuggestion.class);
             if (suggestion.suggestedPriceVnd() > 0) {
+                // severityLevel cua goi y gia theo thang TAC GIA cua kho mau (1-3
+                // o 20/50/100%) — doi sang thang 10 muc cua ho so (1-2-3 -> 2-5-10,
+                // cung % tac gia) truoc khi chot nac, de snapToAnchor van tra dung
+                // o gia nhu truoc khi doi thang.
+                int liveSev = switch (suggestion.severityLevel()) {
+                    case 1 -> 2;
+                    case 3 -> 10;
+                    default -> 5;
+                };
                 long snapped = priceTableService.snapToAnchor(
-                        suggestion.partName(), suggestion.severityLevel(), suggestion.suggestedPriceVnd());
+                        suggestion.partName(), liveSev, suggestion.suggestedPriceVnd());
                 suggestion = new PriceSuggestion(suggestion.matchedReferenceId(), suggestion.partName(),
                         suggestion.severityLevel(), snapped, suggestion.confidenceScore(), suggestion.reason());
             }
@@ -934,16 +946,16 @@ public class GeminiService {
         sb.append("BƯỚC 2 - ĐÁNH GIÁ THIỆT HẠI (chỉ làm khi validation.status = OK):\n");
         sb.append("1) CHỐNG TRÙNG LẶP: khách chụp 1 xe từ nhiều góc; cùng 1 vết hư hại xuất hiện ở nhiều ảnh chỉ được tính bồi thường 1 LẦN DUY NHẤT. Gộp các ảnh cùng vết trước khi tính tiền.\n");
         sb.append("2) ĐỐI CHIẾU CHUẨN XÁC: với mỗi vết hư hại, so bộ phận + mức độ với từng ảnh mẫu, chọn matchedReferenceId có mức độ tương đương nhất, "
-                + "ghi rõ severityLevel của vết (1 = Xước nhẹ, 2 = Móp vừa, 3 = Vỡ/Biến dạng nặng) đúng với mức độ đã phán, "
+                + "ghi rõ severityLevel của vết theo thang 10 mức, mỗi mức 10% (Mức 1: 1–10%, Mức 2: 11–20%, Mức 3: 21–30%, Mức 4: 31–40%, Mức 5: 41–50%, Mức 6: 51–60%, Mức 7: 61–70%, Mức 8: 71–80%, Mức 9: 81–90%, Mức 10: 91–100%) đúng với mức độ đã phán, "
                 + "kèm damagePercent = phần trăm hư hại của bộ phận đó (0 = nguyên vẹn, 100 = hư hoàn toàn phải thay mới) nhất quán với severityLevel: "
-                + "Mức 1 từ 1–35%, Mức 2 từ 36–65%, Mức 3 từ 66–100% — vết càng nặng trong cùng mức độ thì % càng cao, "
+                + "Mức 1 từ 1–10%, Mức 2 từ 11–20%, Mức 3 từ 21–30%, Mức 4 từ 31–40%, Mức 5 từ 41–50%, Mức 6 từ 51–60%, Mức 7 từ 61–70%, Mức 8 từ 71–80%, Mức 9 từ 81–90%, Mức 10 từ 91–100% — vết càng nặng trong cùng mức độ thì % càng cao, "
                 + "tên bộ phận dùng đúng tên trong BẢNG GIÁ (Cản trước, Cản sau, Cánh cửa, Nắp capo, Nắp cốp, Đuôi xe, Tai xe, Trần xe, Đèn pha, Đèn hậu, Kính chắn gió, Gương chiếu hậu, Khung sườn, Động cơ), ghi rõ trái/phải/trước/sau trong tên để phân biệt các vết, "
                 + "observedCondition ghi CHI TIẾT từng vết: hư kiểu gì (xước/móp/vỡ/nứt/bong sơn/cong vênh), ở vị trí nào của bộ phận, kích thước/độ sâu ước lượng, có lộ kim loại hay ảnh hưởng kết cấu không — không ghi chung chung kiểu 'hư hỏng nhẹ', "
                 + "giải thích ngắn gọn trong referenceComparisonNote. Nếu không có ảnh mẫu nào tương đương, để matchedReferenceId = null và đặt requiresHumanReview = true.\n");
         sb.append("3) CƠ CHẾ AN TOÀN: nếu xe hư hại quá nặng, nát khung gầm, túi khí bung nhiều, hoặc vượt ngoài phạm vi bộ ảnh mẫu, "
                 + "đặt requiresHumanReview = true và ghi rõ humanReviewReason để giám định viên kiểm tra trực tiếp. "
                 + "Riêng từng BỘ PHẬN hư nặng tới mức không còn thấy được tình trạng cụ thể (vỡ nát, biến dạng hoàn toàn, mất hẳn bộ phận, VD cửa bị xé rách hoặc bung khỏi xe) "
-                + "thì chốt severityLevel = 3, damagePercent từ 90–100 và tính luôn tiền THAY MỚI của bộ phận đó (nấc max trong bảng giá) — không cần chờ kiểm tra trực tiếp mới định giá. "
+                + "thì chốt severityLevel = 10, damagePercent từ 90–100 và tính luôn tiền THAY MỚI của bộ phận đó (nấc max trong bảng giá) — không cần chờ kiểm tra trực tiếp mới định giá. "
                 + "Ngược lại, vết nhỏ (xước, trầy nhẹ, còn thấy rõ tình trạng) thì severityLevel = 1, tính tiền sơn dặm theo từng vết/bộ phận như bình thường. "
                 + "XE ĐIỆN (VinFast và các hãng xe điện): nếu va chạm ở gầm/sàn xe hoặc nghi chạm vào pin (vỏ pin móp, xe bị vật lạ bắn vào gầm, ngập nước) thì KHÔNG định giá pin qua ảnh — đặt requiresHumanReview = true, ghi vào indirectNote 'cần kiểm tra điện áp cao (HV) trực tiếp tại hãng trước khi kết luận'.\n");
         sb.append("4) confidenceScore: 0.0-1.0 theo độ rõ ràng của vết trên ảnh. Vết mờ hoặc chỉ thấy lờ mờ thì hạ điểm mạnh tay.\n");
@@ -960,18 +972,18 @@ public class GeminiService {
                 + "AI KHÔNG ghi số tiền — tiền từng khoản do backend tính từ bảng giá theo nấc đã chọn. Tiền của vết do backend tự tính = tổng các chi tiết, AI không ghi. "
                 + "Chỉ liệt kê chi tiết THẤY ĐƯỢC hư hại trong ảnh; chi tiết ẩn không thấy thì ghi vào indirectNote (cần tháo kiểm tra), không tính tiền. "
                 + "Chi tiết có phụ tùng 'chưa có giá công khai' thì ghi note 'cần báo giá hãng' (backend để tiền = 0). "
-                + "Đối chiếu tổng của vết với BẢNG GIÁ THAM CHIẾU theo bộ phận × mức độ ở trên: tổng chi tiết phải nằm trong khoảng của ô (bộ phận × mức độ) tương ứng; lệch xa thì rà soát lại chi tiết và đặt requiresHumanReview = true.\n");
+                + "Đối chiếu tổng của vết với BẢNG GIÁ THAM CHIẾU theo bộ phận × mức độ ở trên (3 mức tác giả ở 20%/50%/100%, backend nội suy theo % cho thang 10 mức): tổng chi tiết phải nằm trong khoảng của ô (bộ phận × mức độ) tương ứng; lệch xa thì rà soát lại chi tiết và đặt requiresHumanReview = true.\n");
         sb.append("   c) GIÁ PHỤ THUỘC ĐÚNG DÒNG XE: mỗi vết tra giá trong BẢNG GIÁ THEO ĐÚNG DÒNG XE ở trên (lấy theo hãng + model + năm của xe trong hồ sơ). "
-                + "AI chỉ chọn bộ phận (đúng tên trong bảng) + mức độ (1/2/3) + nấc giá priceTier (0 = min, 1 = giữa, 2 = max). AI KHÔNG được tự ghi số tiền. "
+                + "AI chỉ chọn bộ phận (đúng tên trong bảng) + mức độ (1–10) + nấc giá priceTier (0 = min, 1 = giữa, 2 = max). AI KHÔNG được tự ghi số tiền. "
                 + "Xe nào không có trong bảng giá theo dòng xe thì dùng BẢNG GIÁ CHUNG và đặt requiresHumanReview = true, ghi rõ 'xe chưa có bảng giá theo dòng xe'. "
                 + "Xe sang/nhập khẩu, đèn LED/laser/adaptive, cảm biến ADAS, khung sườn biến dạng nặng: nếu vượt bảng thì giải thích rõ và đặt requiresHumanReview = true, KHÔNG tự nhân hệ số.\n");
         sb.append("   d) Nếu bộ phận hoặc chi tiết không có trong bảng giá: để giá bằng 0, ghi note 'cần báo giá theo VIN', đặt requiresHumanReview = true. TUYỆT ĐỐI KHÔNG ước lượng, KHÔNG lấy giá bộ phận khác hay xe khác để điền tạm.\n");
-        sb.append("   e) Kiểm tra tổng: nếu tổng mức độ hư hại có vẻ vượt xa mốc kiểm tra tổng trong bảng (VD nhiều vết Mức 3) thì giải thích rõ và đặt requiresHumanReview = true. "
+        sb.append("   e) Kiểm tra tổng: nếu tổng mức độ hư hại có vẻ vượt xa mốc kiểm tra tổng trong bảng (VD nhiều vết Mức 10) thì giải thích rõ và đặt requiresHumanReview = true. "
                 + "Hệ thống tự tính tổng tiền và trừ mức miễn thường sau khi nhận kết quả, Gemini chỉ cần báo mức độ thiệt hại.\n");
 
         sb.append("BƯỚC 3 - TỰ RÀ SOÁT TRƯỚC KHI CHỐT (BẮT BUỘC làm sau khi đã liệt kê xong các vết, trước khi trả JSON):\n");
         sb.append("a) BẰNG CHỨNG ẢNH: từng vết trong damages phải nhìn thấy được trong ảnh khách gửi. Vết nào chỉ suy đoán (từ mô tả của khách, từ diễn biến vụ việc, từ ảnh mẫu) mà không thấy rõ trong ảnh -> XÓA khỏi damages, chuyển thành ghi chú trong indirectNote của vết liên quan hoặc assessmentSummary là 'cần kiểm tra trực tiếp', KHÔNG tính tiền.\n");
-        sb.append("b) NHẤT QUÁN MỨC ĐỘ - PHẦN TRĂM: damagePercent phải nằm đúng dải của severityLevel (Mức 1: 1–35%, Mức 2: 36–65%, Mức 3: 66–100%). Lệch dải thì sửa lại mức độ hoặc % cho khớp tình trạng thật nhìn thấy trong ảnh.\n");
+        sb.append("b) NHẤT QUÁN MỨC ĐỘ - PHẦN TRĂM: damagePercent phải nằm đúng dải của severityLevel (Mức 1: 1–10%, Mức 2: 11–20%, Mức 3: 21–30%, Mức 4: 31–40%, Mức 5: 41–50%, Mức 6: 51–60%, Mức 7: 61–70%, Mức 8: 71–80%, Mức 9: 81–90%, Mức 10: 91–100%). Lệch dải thì sửa lại mức độ hoặc % cho khớp tình trạng thật nhìn thấy trong ảnh.\n");
         sb.append("c) ĐÚNG QUY TẮC SỬA/THAY: rà từng chi tiết — nhựa/kính/gioăng đã vỡ/rách/nứt thì action = THAY; vỏ kim loại chỉ móp nhẹ, chưa gãy khung/gân thì action = SUA. Chi tiết nào quyết ngược quy tắc thì sửa lại action và priceTier theo action mới (SUA thì không tính tiền phụ tùng).\n");
         sb.append("d) KHỚP TIỀN: tiền từng vết do backend tính từ các chi tiết, AI chỉ kiểm tra số vết và mức độ, không tự cộng tiền. Chi tiết ẩn không thấy trong ảnh -> bỏ khỏi components, ghi vào indirectNote.\n");
         sb.append("e) TRÙNG LẶP LẦN CUỐI: 2 vết cùng bộ phận + cùng bên mà thực chất là 1 vết chụp từ 2 góc -> gộp thành 1 vết (giữ mô tả chi tiết hơn), không tính tiền 2 lần.\n");

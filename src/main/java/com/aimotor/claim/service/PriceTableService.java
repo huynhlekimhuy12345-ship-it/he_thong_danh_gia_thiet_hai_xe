@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 
 /**
  * Bang gia tham chieu sua chua / thay the theo BO PHAN x MUC DO (xe pho thong,
@@ -126,8 +127,12 @@ public class PriceTableService {
                 String part = item.path("part").asText();
                 int sev = item.path("severity").asInt();
                 PriceRow ov = luxOverride.get(part + "|" + sev);
-                String line = String.format("Mức %d (%s) %s-%s",
-                        sev,
+                // Ghi ro % tac gia cua o (Muc 1 ~20%, Muc 2 ~50%, Muc 3 = 100%) de AI
+                // khong nham voi thang 10 muc cua vet (Muc 2 = 11-20%).
+                double ap = authoredPct(sev);
+                String sevLabel = ap > 0 ? "Mức " + sev + " (~" + Math.round(ap * 100) + "%)" : "Mức " + sev;
+                String line = String.format("%s (%s) %s-%s",
+                        sevLabel,
                         ov != null && ov.action() != null && !ov.action().isBlank() ? ov.action() : item.path("action").asText(),
                         VND.format(ov != null ? ov.minVnd() : item.path("minVnd").asLong()),
                         VND.format(ov != null ? ov.maxVnd() : item.path("maxVnd").asLong()));
@@ -350,9 +355,9 @@ public class PriceTableService {
     /**
      * 3 nac gia {min, giua, max} cua o (dong xe x bo phan x muc do) trong bang
      * gia that theo dung dong xe: min/max lay tu prices[] cua dung model +
-     * part, nhan voi % muc do (Muc 1 x0,2; Muc 2 x0,5; Muc 3 x1,0);
-     * nac giua = (min + max) / 2. O khong co trong prices[] (nam trong
-     * missingPrices[]) -> null.
+     * part, nhan voi % muc do (Muc n = n x 10%, VD Muc 1 x0,1; Muc 5 x0,5;
+     * Muc 10 x1,0); nac giua = (min + max) / 2. O khong co trong prices[]
+     * (nam trong missingPrices[]) -> null.
      */
     public long[] anchorsForModel(String modelKey, String partKey, int severityLevel) {
         if (modelKey == null || modelKey.isBlank() || partKey == null || partKey.isBlank()) return null;
@@ -366,13 +371,9 @@ public class PriceTableService {
         return new long[]{min, (min + max) / 2, max};
     }
 
-    /** % muc do cua bang gia theo dong xe: Muc 1 ~20%, Muc 2 ~50%, Muc 3 = 100%. */
+    /** % muc do cua bang gia theo dong xe: Muc n = n x 10% (Muc 1 = 10%, Muc 10 = 100%). */
     private static double modelSeverityPercent(int severityLevel) {
-        return switch (severityLevel) {
-            case 1 -> 0.2;
-            case 3 -> 1.0;
-            default -> 0.5;
-        };
+        return Math.min(10, Math.max(1, severityLevel)) / 10.0;
     }
 
     /**
@@ -447,7 +448,7 @@ public class PriceTableService {
             }
             sb.append("- ").append(part.label()).append(": ");
             boolean first = true;
-            for (int sev = 1; sev <= 3; sev++) {
+            for (int sev = 1; sev <= 10; sev++) {
                 double pct = modelSeverityPercent(sev);
                 if (!first) sb.append("; ");
                 first = false;
@@ -563,39 +564,95 @@ public class PriceTableService {
         return base + "|" + sides;
     }
 
-    /** 3 nac gia {min, giua, max} cua o (bo phan x muc do); khong co o tuong ung -> null. */
+    /**
+     * 3 nac gia {min, giua, max} cua o (bo phan x muc do) tren thang 10 muc
+     * (muc n = n x 10%): bang gia chung chi viet 3 muc tac gia o 20/50/100%
+     * nen noi suy tuyen tinh giua 2 o ke tren truc %; duoi muc thap nhat da
+     * viet (Muc 1 = 10%) thi co gia cua o thap nhat theo ti le %; tren muc
+     * cao nhat da viet thi lay nguyen o cao nhat (khong ngoai suy). Khong co
+     * o nao cua bo phan -> null (ben goi de 0 + co bao gia theo VIN).
+     */
     public long[] anchorsFor(String partName, int severityLevel) {
         return anchorsFor(partName, severityLevel, false);
     }
 
     public long[] anchorsFor(String partName, int severityLevel, boolean luxury) {
         if (partName == null || partName.isBlank()) return null;
-        String canon = canonicalPart(partName);
-        for (PriceRow row : rows(luxury)) {
-            if (row.severity() != severityLevel) continue;
-            if (canon != null ? row.part().equals(canon) : matchesPart(normalize(partName), row.part())) {
-                long mid = (row.minVnd() + row.maxVnd()) / 2;
-                return new long[]{row.minVnd(), mid, row.maxVnd()};
-            }
+        TreeMap<Double, PriceRow> byPct = authoredRowsByPct(partName, luxury);
+        if (byPct.isEmpty()) return null;
+        double pct = Math.min(10, Math.max(1, severityLevel)) / 10.0;
+        Map.Entry<Double, PriceRow> floor = byPct.floorEntry(pct);
+        Map.Entry<Double, PriceRow> ceil = byPct.ceilingEntry(pct);
+        long min;
+        long max;
+        if (floor != null && ceil != null && floor.getKey().equals(ceil.getKey())) {
+            min = floor.getValue().minVnd();
+            max = floor.getValue().maxVnd();
+        } else if (floor == null) {
+            // Duoi muc thap nhat da viet: co gia cua o do theo ti le % (VD Muc 1
+            // = 10% thi lay 1/2 o tac gia o 20%).
+            PriceRow r = ceil.getValue();
+            double f = pct / ceil.getKey();
+            min = Math.round(r.minVnd() * f);
+            max = Math.round(r.maxVnd() * f);
+        } else if (ceil == null) {
+            // Tren muc cao nhat da viet: lay nguyen o cao nhat, khong ngoai suy.
+            min = floor.getValue().minVnd();
+            max = floor.getValue().maxVnd();
+        } else {
+            // Noi suy tuyen tinh giua 2 o ke tren truc % (VD Muc 7 = 70% nam
+            // giua o 50% va o 100%).
+            double t = (pct - floor.getKey()) / (ceil.getKey() - floor.getKey());
+            min = Math.round(floor.getValue().minVnd()
+                    + t * (ceil.getValue().minVnd() - floor.getValue().minVnd()));
+            max = Math.round(floor.getValue().maxVnd()
+                    + t * (ceil.getValue().maxVnd() - floor.getValue().maxVnd()));
         }
-        return null;
+        long mid = (min + max) / 2;
+        return new long[]{min, mid, max};
     }
 
-    /** Cach sua de xuat cua o (bo phan x muc do): VD "Son dam", "Go + son", "Thay moi + son"; khong co o -> null. */
+    /** % tac gia cua 1 muc trong bang gia chung: severity 1 -> 20%, 2 -> 50%, 3 -> 100%. */
+    private static double authoredPct(int severity) {
+        return switch (severity) {
+            case 1 -> 0.2;
+            case 2 -> 0.5;
+            case 3 -> 1.0;
+            default -> -1;
+        };
+    }
+
+    /** Cac o da viet cua 1 bo phan trong bang gia chung, khoa theo % tac gia (0.2/0.5/1.0). */
+    private TreeMap<Double, PriceRow> authoredRowsByPct(String partName, boolean luxury) {
+        TreeMap<Double, PriceRow> byPct = new TreeMap<>();
+        String canon = canonicalPart(partName);
+        for (PriceRow row : rows(luxury)) {
+            if (canon != null ? !row.part().equals(canon) : !matchesPart(normalize(partName), row.part())) continue;
+            double pct = authoredPct(row.severity());
+            if (pct > 0) byPct.putIfAbsent(pct, row);
+        }
+        return byPct;
+    }
+
+    /** Cach sua de xuat cua o (bo phan x muc do): VD "Son dam", "Go + son", "Thay moi + son"; khong co o -> null.
+     *  Thang 10 muc: lay cach sua cua o tac gia gan % cua muc nhat. */
     public String actionFor(String partName, int severityLevel) {
         return actionFor(partName, severityLevel, false);
     }
 
     public String actionFor(String partName, int severityLevel, boolean luxury) {
         if (partName == null || partName.isBlank()) return null;
-        String canon = canonicalPart(partName);
-        for (PriceRow row : rows(luxury)) {
-            if (row.severity() != severityLevel) continue;
-            if (canon != null ? row.part().equals(canon) : matchesPart(normalize(partName), row.part())) {
-                return row.action() == null || row.action().isBlank() ? null : row.action();
-            }
+        TreeMap<Double, PriceRow> byPct = authoredRowsByPct(partName, luxury);
+        if (byPct.isEmpty()) return null;
+        double pct = Math.min(10, Math.max(1, severityLevel)) / 10.0;
+        Map.Entry<Double, PriceRow> best = null;
+        double bestDist = Double.MAX_VALUE;
+        for (Map.Entry<Double, PriceRow> e : byPct.entrySet()) {
+            double d = Math.abs(e.getKey() - pct);
+            if (d < bestDist) { bestDist = d; best = e; }
         }
-        return null;
+        String action = best == null ? null : best.getValue().action();
+        return action == null || action.isBlank() ? null : action;
     }
 
     private static boolean containsTokens(List<String> tokens, List<String> keyword) {

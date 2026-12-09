@@ -780,16 +780,17 @@ function renderResult(r, target){
       : ((r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : Math.max(0, effTotal - ded));
     if(changes.length){
       html += '<div style="margin-top:14px"><b>🔁 Thay đổi so với lần thẩm định trước</b>'
-        + '<table class="comp-table" style="margin-top:8px"><thead><tr><th>Bộ phận</th><th>Thay đổi</th><th>Mức độ</th><th>Nấc</th><th>Tiền cũ</th><th>Tiền mới</th></tr></thead><tbody>'
+        + '<table class="comp-table" style="margin-top:8px"><thead><tr><th>Bộ phận</th><th>Thay đổi</th><th>Mức độ</th><th>Nấc</th><th>Tiền cũ</th><th>Tiền mới</th><th>AI thấy</th></tr></thead><tbody>'
         + changes.map(c=>'<tr><td>'+esc(c.partName||'')+'</td>'
             + '<td>'+(c.change==='ADDED'?'➕ Vết mới':c.change==='REMOVED'?'➖ Đã bỏ':'🔄 Đã đổi')+'</td>'
             + '<td>'+(c.oldSeverity>0?'Mức '+c.oldSeverity:'—')+' → '+(c.newSeverity>0?'Mức '+c.newSeverity:'—')+'</td>'
             + '<td>'+(c.oldTier>=0?c.oldTier:'—')+' → '+(c.newTier>=0?c.newTier:'—')+'</td>'
-            + '<td class="money">'+fmt(c.oldMoney||0)+'</td><td class="money">'+fmt(c.newMoney||0)+'</td></tr>').join('')
+            + '<td class="money">'+fmt(c.oldMoney||0)+'</td><td class="money">'+fmt(c.newMoney||0)+'</td>'
+            + '<td>'+(c.change==='REMOVED'?(c.oldRunsSeen>0?c.oldRunsSeen+'/9':'—'):(c.newRunsSeen>0?c.newRunsSeen+'/9':'—'))+'</td></tr>').join('')
         + '</tbody></table></div>';
     }
     if(prevTotal>0 && Math.abs((r.totalCompensationVnd||0) - prevTotal) > 5000000){
-      html += '<div class="banner warn" style="margin-top:14px"><b>⚠️ Tổng đổi '+fmt(Math.abs((r.totalCompensationVnd||0) - prevTotal))+' so với lần trước</b> — đã tự áp dụng tổng mới, xem vết đổi bên trên; bấm <b>Giữ số cũ</b> nếu muốn quay lại tổng cũ ('+fmt(prevTotal)+').</div>';
+      html += '<div class="banner warn" style="margin-top:14px"><b>⚠️ Tổng đổi '+fmt(Math.abs((r.totalCompensationVnd||0) - prevTotal))+' so với lần trước</b> — đã tự áp dụng tổng mới, xem vết đổi bên trên; bấm <b>Giữ số cũ</b> nếu muốn quay lại tổng cũ ('+fmt(prevTotal)+'). Bằng chứng AI (số lần chạy thấy từng vết + mức độ đã bỏ phiếu) đính kèm trong bảng thay đổi bên trên.</div>';
     }
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">'
       + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại ước tính</span><b>'+fmt(effTotal)+'</b></div>'
@@ -827,7 +828,7 @@ function startEditClaim(id, btn){
   window._editBox = box;
   window._editDeductible = r.deductibleVnd||0;
   window._editSegment = r.vehicleSegment||'';
-  const sevOpts = sel => [1,2,3].map(n=>'<option value="'+n+'"'+(n===sel?' selected':'')+'>Mức '+n+'</option>').join('');
+  const sevOpts = sel => [1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'"'+(n===sel?' selected':'')+'>Mức '+n+'</option>').join('');
   const rows = (r.damages||[]).map(d=>'<tr>'
     + '<td><input class="ed-part" value="'+esc(d.partName||'')+'"></td>'
     + '<td><input class="ed-cond" value="'+esc(d.observedCondition||'')+'"></td>'
@@ -839,7 +840,7 @@ function startEditClaim(id, btn){
     + '<input type="hidden" class="ed-conf" value="'+(d.confidenceScore||0)+'">'
     + '<button class="btn danger" style="padding:7px 11px;font-size:12px" onclick="this.closest(\'tr\').remove();recalcEditTotal()">Xóa</button></td></tr>').join('');
   card.innerHTML = '<h2>✏️ Chỉnh sửa báo cáo — '+r.claimId+'</h2>'
-    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại. Đổi <b>mức độ</b>, <b>% hư hại</b> hoặc <b>bộ phận</b> thì giá tự gợi ý theo bảng giá (lấy nấc giữa) — vẫn gõ lại theo ý mình được. % hư hại: Mức 1 = 1–35%, Mức 2 = 36–65%, Mức 3 = 66–100%.</p>'
+    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại. Đổi <b>mức độ</b>, <b>% hư hại</b> hoặc <b>bộ phận</b> thì giá tự gợi ý theo bảng giá (lấy nấc giữa) — vẫn gõ lại theo ý mình được. % hư hại: Mức 1 = 1–10%, Mức 2 = 11–20%, Mức 3 = 21–30%, Mức 4 = 31–40%, Mức 5 = 41–50%, Mức 6 = 51–60%, Mức 7 = 61–70%, Mức 8 = 71–80%, Mức 9 = 81–90%, Mức 10 = 91–100% (mỗi mức 10%).</p>'
     + '<table class="edit-table"><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Hư hại</th><th>Chi phí (VND)</th><th></th></tr></thead><tbody id="editRows">'+rows+'</tbody></table>'
     + '<div style="margin-top:12px"><button class="btn ghost" onclick="addEditRow()">➕ Thêm vết</button></div>'
     + '<div style="margin-top:14px;border-top:1px solid var(--card-border);padding-top:12px">'
@@ -872,7 +873,7 @@ function addEditRow(){
   const tr = document.createElement('tr');
   tr.innerHTML = '<td><input class="ed-part" placeholder="VD: Cản sau"></td>'
     + '<td><input class="ed-cond" placeholder="Mô tả tình trạng"></td>'
-    + '<td><select class="ed-sev"><option value="1">Mức 1</option><option value="2" selected>Mức 2</option><option value="3">Mức 3</option></select></td>'
+    + '<td><select class="ed-sev"><option value="1">Mức 1</option><option value="2">Mức 2</option><option value="3">Mức 3</option><option value="4">Mức 4</option><option value="5" selected>Mức 5</option><option value="6">Mức 6</option><option value="7">Mức 7</option><option value="8">Mức 8</option><option value="9">Mức 9</option><option value="10">Mức 10</option></select></td>'
     + '<td><input class="ed-pct" type="number" min="0" max="100" value="50" style="width:74px"> %</td>'
     + '<td><input class="ed-price" type="number" min="0" value="0"><div class="ed-hint"></div></td>'
     + '<td><input type="hidden" class="ed-ref" value=""><input type="hidden" class="ed-note" value=""><input type="hidden" class="ed-conf" value="0">'
@@ -892,9 +893,9 @@ function addEditRow(){
   tr.querySelector('.ed-part').addEventListener('change', ()=>suggestTablePrice(tr));
   recalcEditTotal();
 }
-// % hu hai <-> muc do: M1 = 1-35%, M2 = 36-65%, M3 = 66-100% (gia giua dai: 20/50/85).
-function bandMidPct(sev){ return sev===1?20:sev===3?85:50; }
-function sevFromPct(pct){ return pct<=35?1:pct<=65?2:3; }
+// % hu hai <-> muc do (thang 10 muc): Muc n = (n-1)*10+1 den n*10% (gia giua dai: (n-1)*10+5).
+function bandMidPct(sev){ sev=Math.min(10,Math.max(1,parseInt(sev)||1)); return sev*10-5; }
+function sevFromPct(pct){ pct=Math.max(0,Math.min(100,parseInt(pct)||0)); return Math.max(1,Math.min(10,Math.ceil(pct/10)||1)); }
 // Doi muc do / bo phan -> gia tu goi y theo bang gia tham chieu (backend tra
 // 3 nac min/giua/max, khong goi AI nen hien ngay). Gia dien san nac giua,
 // giam dinh vien van go lai theo y minh duoc.
@@ -957,7 +958,7 @@ async function printClaimForm(id){
   if(!r) return;
   let veh = null;
   try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate)); }catch(e){}
-  const sevLabel = n => n===1?'Mức 1: Xước nhẹ':n===3?'Mức 3: Vỡ/Biến dạng nặng':'Mức 2: Móp vừa';
+  const sevLabel = n => { n=Math.min(10,Math.max(1,parseInt(n)||1)); return 'Mức '+n+' ('+((n-1)*10+1)+'–'+(n*10)+'%)'; };
   const compRows = d => (d.components&&d.components.length)
     ? '<tr><td colspan="6" style="background:#f7f7f7"><b>Chi tiết cấu thành:</b><table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:4px"><thead><tr><th>Chi tiết</th><th>Sửa/Thay</th><th>Phụ tùng</th><th>Công</th><th>Sơn</th><th>Thành tiền</th></tr></thead><tbody>'
       + d.components.map(c=>'<tr><td>'+esc(c.name||'')+'</td><td>'+(String(c.action||'').toUpperCase()==='THAY'?'Thay mới':'Sửa')+'</td><td style="text-align:right">'+fmt(c.partCostVnd||0)+'</td><td style="text-align:right">'+fmt(c.laborCostVnd||0)+'</td><td style="text-align:right">'+fmt(c.paintCostVnd||0)+'</td><td style="text-align:right"><b>'+fmt((c.partCostVnd||0)+(c.laborCostVnd||0)+(c.paintCostVnd||0))+'</b></td></tr>').join('')

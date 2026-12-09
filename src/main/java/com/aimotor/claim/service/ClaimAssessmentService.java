@@ -279,6 +279,7 @@ public class ClaimAssessmentService {
                 item.setReferenceComparisonNote(d.getReferenceComparisonNote());
                 item.setSeverityLevel(d.getSeverityLevel());
                 item.setDamagePercent(d.getDamagePercent());
+                item.setRunsSeen(d.getRunsSeen());
                 List<ClaimAssessment.ComponentItem> comps = new ArrayList<>();
                 if (d.getComponents() != null) {
                     for (GeminiAssessmentResult.Component c : d.getComponents()) {
@@ -303,7 +304,7 @@ public class ClaimAssessmentService {
             }
         }
         assessment.setDamages(damages);
-        // ---- Khau hao theo doi xe: chi tru vao vet thay moi (Muc 3), tru kinh/guong ----
+        // ---- Khau hao theo doi xe: chi tru vao vet thay moi (Muc 10 = 100%), tru kinh/guong ----
         // Gia goc van theo bo phan x muc do (khong theo hang xe); xe cang cu thi phu tung
         // thay moi cang bi tru khau hao, dung thuc te bao hiem than vo.
         long totalBeforeDep = total;
@@ -330,8 +331,8 @@ public class ClaimAssessmentService {
                             compSum += ci.getPartCostVnd() + ci.getLaborCostVnd() + ci.getPaintCostVnd();
                         }
                         if (compSum > 0) item.setEstimatedCostVnd(compSum);
-                    } else if (item.getSeverityLevel() == 3) {
-                        // Ho so khong co chi tiet: giu cach cu (tru ca vet Muc 3).
+                    } else if (item.getSeverityLevel() == 10) {
+                        // Ho so khong co chi tiet: giu cach cu (tru ca vet Muc 10 = thay moi hoan toan).
                         long after = Math.round(before * (100 - depPct) / 100000.0) * 1000;
                         item.setEstimatedCostVnd(after);
                         if (item.getPriceMinVnd() > 0) item.setPriceMinVnd(Math.round(item.getPriceMinVnd() * (100 - depPct) / 100000.0) * 1000);
@@ -389,11 +390,20 @@ public class ClaimAssessmentService {
                         assessment.setHumanReviewReason(reason == null || reason.isBlank() ? flag : reason + " " + flag);
                     }
                     if (diff > 5_000_000) {
-                        // Tu dong ap dung tong moi, chi canh bao de giam dinh vien xem lai.
+                        // KIEM CHUNG NGHIEM NGAT (09/12/2026): tong lech qua 5tr so voi
+                        // lan truoc -> danh dau can kiem tra + dinh kem bang chung AI
+                        // (so lan chay thay tung vet + muc do da bo phieu) trong bang
+                        // thay doi ben duoi. KHONG phai cua chan duyet: tong moi van
+                        // TU DONG ap dung, giam dinh vien chi can xem lai + bam
+                        // "Giu so cu" neu muon quay lai tong cu.
+                        assessment.setRequiresHumanReview(true);
                         String warn = "Tổng đổi " + String.format("%,d", diff)
                                 + " đ so với lần trước — đã tự áp dụng tổng mới, xem vết đổi bên dưới; bấm 'Giữ số cũ' nếu muốn quay lại tổng cũ.";
+                        String strict = "Tổng chênh " + String.format("%,d", diff)
+                                + " đ so với lần thẩm định trước — vượt ngưỡng 5.000.000 đ: cần giám định viên kiểm tra kỹ; bằng chứng AI (số lần chạy thấy từng vết + mức độ đã bỏ phiếu) đã đính kèm trong bảng thay đổi bên dưới.";
                         String reason = assessment.getHumanReviewReason();
-                        assessment.setHumanReviewReason(reason == null || reason.isBlank() ? warn : reason + " " + warn);
+                        String combined = reason == null || reason.isBlank() ? warn : reason + " " + warn;
+                        assessment.setHumanReviewReason(combined + " " + strict);
                     }
                     if (!changes.isEmpty()) {
                         List<String> changeTexts = new ArrayList<>();
@@ -499,6 +509,7 @@ public class ClaimAssessmentService {
                     d.setComponents(old.getComponents());
                     if (d.getIndirectNote() == null) d.setIndirectNote(old.getIndirectNote());
                     if (d.getRepairDays() <= 0) d.setRepairDays(old.getRepairDays());
+                    if (d.getRunsSeen() <= 0) d.setRunsSeen(old.getRunsSeen());
                 }
                 if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
                 if (d.getDamagePercent() < 0) d.setDamagePercent(0);
@@ -564,9 +575,12 @@ public class ClaimAssessmentService {
         final int newTier;
         final long oldMoney;
         final long newMoney;
+        final int oldRunsSeen; // so lan chay thay vet nay lan truoc (0 = ho so cu/chua co)
+        final int newRunsSeen; // so lan chay thay vet nay lan nay (0 = chua co)
 
         ChangeEntry(String partName, String change, int oldSeverity, int newSeverity,
-                    int oldTier, int newTier, long oldMoney, long newMoney) {
+                    int oldTier, int newTier, long oldMoney, long newMoney,
+                    int oldRunsSeen, int newRunsSeen) {
             this.partName = partName;
             this.change = change;
             this.oldSeverity = oldSeverity;
@@ -575,22 +589,26 @@ public class ClaimAssessmentService {
             this.newTier = newTier;
             this.oldMoney = oldMoney;
             this.newMoney = newMoney;
+            this.oldRunsSeen = oldRunsSeen;
+            this.newRunsSeen = newRunsSeen;
         }
 
         String describe() {
             String tier = oldTier < 0 ? "—" : String.valueOf(oldTier);
             String tier2 = newTier < 0 ? "—" : String.valueOf(newTier);
+            String ev = newRunsSeen > 0 ? " — AI thấy " + newRunsSeen + "/9 lần" : "";
+            String evOld = oldRunsSeen > 0 ? " — lần trước AI thấy " + oldRunsSeen + "/9 lần" : "";
             if ("ADDED".equals(change)) {
                 return partName + ": vết mới (Mức " + newSeverity + ", nấc " + tier2 + ", "
-                        + String.format("%,d", newMoney) + " đ)";
+                        + String.format("%,d", newMoney) + " đ)" + ev;
             }
             if ("REMOVED".equals(change)) {
                 return partName + ": đã bỏ (Mức " + oldSeverity + ", "
-                        + String.format("%,d", oldMoney) + " đ)";
+                        + String.format("%,d", oldMoney) + " đ)" + evOld;
             }
             return partName + ": Mức " + oldSeverity + " -> Mức " + newSeverity
                     + ", nấc " + tier + " -> " + tier2
-                    + ", " + String.format("%,d", oldMoney) + " đ -> " + String.format("%,d", newMoney) + " đ";
+                    + ", " + String.format("%,d", oldMoney) + " đ -> " + String.format("%,d", newMoney) + " đ" + ev;
         }
 
         String toJson() {
@@ -601,7 +619,9 @@ public class ClaimAssessmentService {
                     + ",\"oldTier\":" + oldTier
                     + ",\"newTier\":" + newTier
                     + ",\"oldMoney\":" + oldMoney
-                    + ",\"newMoney\":" + newMoney + "}";
+                    + ",\"newMoney\":" + newMoney
+                    + ",\"oldRunsSeen\":" + oldRunsSeen
+                    + ",\"newRunsSeen\":" + newRunsSeen + "}";
         }
     }
 
@@ -622,12 +642,13 @@ public class ClaimAssessmentService {
                 ClaimAssessment.DamageItem old = prevByPart.get(d.getPartName());
                 if (old == null) {
                     out.add(new ChangeEntry(d.getPartName(), "ADDED", 0, d.getSeverityLevel(),
-                            -1, tierOf(d), 0, d.getEstimatedCostVnd()));
+                            -1, tierOf(d), 0, d.getEstimatedCostVnd(), 0, d.getRunsSeen()));
                 } else if (old.getSeverityLevel() != d.getSeverityLevel()
                         || tierOf(old) != tierOf(d)
                         || old.getEstimatedCostVnd() != d.getEstimatedCostVnd()) {
                     out.add(new ChangeEntry(d.getPartName(), "CHANGED", old.getSeverityLevel(), d.getSeverityLevel(),
-                            tierOf(old), tierOf(d), old.getEstimatedCostVnd(), d.getEstimatedCostVnd()));
+                            tierOf(old), tierOf(d), old.getEstimatedCostVnd(), d.getEstimatedCostVnd(),
+                            old.getRunsSeen(), d.getRunsSeen()));
                 }
             }
         }
@@ -635,7 +656,7 @@ public class ClaimAssessmentService {
             for (ClaimAssessment.DamageItem d : prev.getDamages()) {
                 if (d != null && d.getPartName() != null && !seen.contains(d.getPartName())) {
                     out.add(new ChangeEntry(d.getPartName(), "REMOVED", d.getSeverityLevel(), 0,
-                            tierOf(d), -1, d.getEstimatedCostVnd(), 0));
+                            tierOf(d), -1, d.getEstimatedCostVnd(), 0, d.getRunsSeen(), 0));
                 }
             }
         }

@@ -65,7 +65,7 @@ public class ClaimAssessment {
     private boolean manuallyEdited;
     /** Nam san xuat cua xe (tu ho so xe goc) de tinh khau hao theo doi xe; 0 = chua co. */
     private int vehicleYear;
-    /** % khau hao phu tung thay moi da tru vao cac vet Muc 3 (0 = khong tru). */
+    /** % khau hao phu tung thay moi da tru vao cac vet Muc 10 = 100% (0 = khong tru). */
     private int depreciationPercent;
     /** Tong so tien khau hao da tru (VND) de hien ro so lieu tren bao cao. */
     private long depreciationAmountVnd;
@@ -130,10 +130,13 @@ public class ClaimAssessment {
         private String observedCondition;
         private String matchedReferenceId;
         private String referenceComparisonNote;
-        /** Muc do hu hai: 1 = Xuoc nhe, 2 = Mop vua, 3 = Vo/Bien dang nang. */
+        /** Muc do hu hai theo thang 10 muc: muc n = n x 10% (Muc 1: 1-10%, Muc 10: 91-100%). */
         private int severityLevel;
         /** Phan tram hu hai cua bo phan (0-100, 0 = chua co du lieu). */
         private int damagePercent;
+        /** So lan chay trong 9 lan kiem chung thay vet nay (1-9, 0 = ho so cu/chua co)
+         *  — bang chung AI cho kiem chung chat che, luu kem trong damages_json. */
+        private int runsSeen;
         /** Cac chi tiet cau thanh bi hu (dinh gia tung chi tiet); rong = ho so cu/chua co. */
         private List<ComponentItem> components = new ArrayList<>();
         /** Thiet hai gian tiep (mat zin, hu an...) - tham khao, khong tinh vao boi thuong. */
@@ -160,6 +163,8 @@ public class ClaimAssessment {
         public void setSeverityLevel(int severityLevel) { this.severityLevel = severityLevel; }
         public int getDamagePercent() { return damagePercent; }
         public void setDamagePercent(int damagePercent) { this.damagePercent = damagePercent; }
+        public int getRunsSeen() { return runsSeen; }
+        public void setRunsSeen(int runsSeen) { this.runsSeen = runsSeen; }
         public List<ComponentItem> getComponents() { return components; }
         public void setComponents(List<ComponentItem> components) { this.components = components; }
         public String getIndirectNote() { return indirectNote; }
