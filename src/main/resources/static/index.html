@@ -114,6 +114,11 @@
   .bell-item{padding:11px 16px;border-bottom:1px solid rgba(148,163,184,.12);cursor:pointer;font-size:13.5px;line-height:1.55}
   .bell-item:hover{background:rgba(16,185,129,.08)}
   .bell-item:last-child{border-bottom:none}
+  .bell-item.unread{border-left:3px solid #10b981;background:rgba(16,185,129,.07)}
+  .bell-item.read{opacity:.72}
+  .bell-del{float:right;background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:2px 6px;border-radius:8px;line-height:1}
+  .bell-del:hover{color:#f87171;background:rgba(239,68,68,.12)}
+  #bellList{max-height:60vh;overflow-y:auto}
   .bell-empty{padding:16px;color:var(--muted);font-size:13.5px}
   .pct-bar{height:6px;border-radius:99px;background:rgba(148,163,184,.25);margin-top:5px;overflow:hidden;min-width:74px}
   .pct-bar i{display:block;height:100%;background:linear-gradient(90deg,#34d399,#f59e0b,#ef4444);border-radius:99px}
@@ -194,7 +199,7 @@
       <div class="bell-wrap">
         <button class="bell-btn" id="bellBtn" title="Thông báo hồ sơ đã xong">🔔<span class="bell-count" id="bellCount">0</span></button>
         <div class="bell-panel" id="bellPanel">
-          <h4>🔔 Hồ sơ AI đã xử lý xong</h4>
+          <h4>🔔 Hồ sơ AI đã xử lý xong <button id="bellClearAll" class="btn ghost" style="float:right;padding:4px 10px;font-size:12px">Xóa tất cả</button></h4>
           <div id="bellList"><div class="bell-empty">Chưa có thông báo mới.</div></div>
         </div>
       </div>
@@ -1547,17 +1552,28 @@ $('#btnSaveRef').addEventListener('click', async ()=>{
   }catch(e){ toast('Lỗi: ' + e.message); }
 });
 // ---------- Chuong thong bao: ho so AI chay nen da xong ----------
+// ---------- Chuong thong bao: ho so AI chay nen da xong ----------
+// NGUYEN TAC (10/12/2026): chi bao 1 lan duy nhat cho moi thong bao —
+// trang thai "da bao banner" luu xuong localStorage (NOTIFIED_KEY), khong
+// dung Set trong bo nho nua (tai trang la Set cu mat, banner bao lai).
+// Doc xong van giu trong lich su chuong (NOTIF_KEY) de xem lai; xoa khoi
+// chuong thi luu vao NOTIF_DELETED_KEY de khong bao lai / khong hien lai.
 // Ho so da xong (khac PROCESSING) ma chua xem -> chuong do + danh sach;
 // bam vao 1 thong bao thi mo chi tiet ho so do. Lan dau mo trang danh dau
 // tat ca ho so cu la da xem de khong bao don.
 const SEEN_KEY = 'aimotor_seen_claims';
 const SEEN_PENDING_KEY = 'aimotor_seen_pending';
+const NOTIF_KEY = 'aimotor_notifications'; // lich su: [{k,type,id,label,sub,ts,read}]
+const NOTIFIED_KEY = 'aimotor_notified'; // cac thong bao da hien banner (bao 1 lan duy nhat)
+const NOTIF_DELETED_KEY = 'aimotor_deleted_notifications'; // id da xoa khoi chuong
+const NOTIF_CAP = 200;
 function seenClaimIds(){
   try{ return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')); }catch(e){ return new Set(); }
 }
 function markClaimSeen(id){
   const s = seenClaimIds(); s.add(id);
   try{ localStorage.setItem(SEEN_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
+  markNotifRead('c:'+id);
   refreshBell();
 }
 function seenPendingIds(){
@@ -1566,20 +1582,82 @@ function seenPendingIds(){
 function markPendingSeen(id){
   const s = seenPendingIds(); s.add(id);
   try{ localStorage.setItem(SEEN_PENDING_KEY, JSON.stringify([...s].slice(-200))); }catch(e){}
+  markNotifRead('p:'+id);
   refreshBell();
+}
+// --- Lich su thong bao (localStorage) ---
+function loadNotifHistory(){
+  try{ const a = JSON.parse(localStorage.getItem(NOTIF_KEY) || '[]'); return Array.isArray(a) ? a.filter(e=>e && e.k) : []; }catch(e){ return []; }
+}
+function saveNotifHistory(list){
+  try{ localStorage.setItem(NOTIF_KEY, JSON.stringify(list.slice(0, NOTIF_CAP))); }catch(e){}
+}
+function loadNotifiedIds(){
+  try{ return new Set(JSON.parse(localStorage.getItem(NOTIFIED_KEY) || '[]')); }catch(e){ return new Set(); }
+}
+function addNotifiedId(k){
+  const s = loadNotifiedIds(); s.add(k);
+  try{ localStorage.setItem(NOTIFIED_KEY, JSON.stringify([...s].slice(-NOTIF_CAP))); }catch(e){}
+}
+function loadDeletedNotifKeys(){
+  try{ return new Set(JSON.parse(localStorage.getItem(NOTIF_DELETED_KEY) || '[]')); }catch(e){ return new Set(); }
+}
+function saveDeletedNotifKeys(s){
+  try{ localStorage.setItem(NOTIF_DELETED_KEY, JSON.stringify([...s].slice(-NOTIF_CAP))); }catch(e){}
+}
+function markNotifRead(k){
+  const list = loadNotifHistory();
+  let changed = false;
+  for(const e of list){ if(e.k === k && !e.read){ e.read = true; changed = true; } }
+  if(changed) saveNotifHistory(list);
+}
+// Dong bo lich su tu du lieu that: them muc moi cho ho so vua xong (chua co
+// trong lich su, chua bi xoa khoi chuong); giu nguyen cac muc cu ke ca khi
+// ho so tren server da bi xoa (hien "Thong bao khong ton tai", khong tu xoa).
+// Gioi han 200 muc: chi cat cac muc DA DOC cu nhat, muc CHUA DOC khong bao
+// gio bi cat (chuong phai bao het); muc da doc bi cat co the duoc phat hien
+// lai o lan poll sau (van la da doc, khong bao lai, khong hien chuong do).
+function syncNotifHistory(finished, pendingDone, seen, seenP){
+  const deleted = loadDeletedNotifKeys();
+  const list = loadNotifHistory();
+  const have = new Set(list.map(e=>e.k));
+  let added = false;
+  for(const r of finished){
+    const k = 'c:'+r.id;
+    if(deleted.has(k) || have.has(k)) continue;
+    list.push({k, type:'c', id:r.id, label:r.claimId||'', sub:((r.ownerName||'—')+' · '+maskPlate(r.licensePlate)), ts: r.createdAt ? new Date(r.createdAt).getTime() : Date.now(), read: seen.has(r.id)});
+    have.add(k); added = true;
+  }
+  for(const p of pendingDone){
+    const k = 'p:'+p.id;
+    if(deleted.has(k) || have.has(k)) continue;
+    list.push({k, type:'p', id:p.id, label:(p.ownerName||'Quét ảnh gốc'), sub: maskPlate(p.licensePlate), ts: p.updatedAt ? new Date(p.updatedAt).getTime() : Date.now(), read: seenP.has(p.id)});
+    have.add(k); added = true;
+  }
+  if(list.length > NOTIF_CAP){
+    const unread = list.filter(e=>!e.read);
+    const read = list.filter(e=>e.read).sort((a,b)=>(b.ts||0)-(a.ts||0));
+    const kept = unread.concat(read).slice(0, NOTIF_CAP);
+    kept.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    saveNotifHistory(kept);
+    return kept;
+  }
+  if(added) saveNotifHistory(list);
+  return list;
 }
 let bellInitDone = false;
 // Banner thong bao noi o tren cung: hien khi co ho so vua xong (tham dinh hoac
 // quet anh goc) ma chua xem, o BAT KY tab nao. Bam "Xem ket qua" mo chi tiet +
-// danh dau da xem; bam X chi an banner, chuong do van con. Moi muc chi hien
-// banner 1 lan trong phien trang nay.
-const notifiedIds = new Set();
+// danh dau da xem; bam X chi an banner, chuong do van con — va muc do KHONG
+// bao banner lai nua (da luu vao NOTIFIED_KEY luc hien). Tra ve false neu
+// dang co banner khac hien (de muc do doi luot sau, khong mat luot bao).
 let notifyAction = null;
 function showNotifyBanner(text, action){
-  if($('#notifyBanner').classList.contains('show')) return;
+  if($('#notifyBanner').classList.contains('show')) return false;
   $('#notifyText').textContent = text;
   notifyAction = action;
   $('#notifyBanner').classList.add('show');
+  return true;
 }
 function hideNotifyBanner(){ $('#notifyBanner').classList.remove('show'); notifyAction = null; }
 $('#notifyView').addEventListener('click', ()=>{ const a = notifyAction; hideNotifyBanner(); if(a) a(); });
@@ -1612,51 +1690,114 @@ async function refreshBell(){
       bellInitDone = true;
     }
     const seen = seenClaimIds();
-    const fresh = finished.filter(r=>!seen.has(r.id));
     const seenP = seenPendingIds();
-    const freshP = pendingDone.filter(p=>!seenP.has(p.id));
+    const deleted = loadDeletedNotifKeys();
+    // Dong bo lich su truoc khi tinh chuong: muc moi vao lich su, muc da xoa
+    // khoi chuong khong quay lai.
+    const hist = syncNotifHistory(finished, pendingDone, seen, seenP);
+    // Chi thong bao moi moi bao: chua xem, chua bi xoa khoi chuong, chua tung
+    // hien banner (trang thai da bao luu xuong localStorage nen tai trang
+    // khong bao lai; tai tham dinh la id moi nen van bao binh thuong).
+    const notified = loadNotifiedIds();
+    const fresh = finished.filter(r=>!seen.has(r.id) && !deleted.has('c:'+r.id));
+    const freshP = pendingDone.filter(p=>!seenP.has(p.id) && !deleted.has('p:'+p.id));
     const badge = $('#bellCount');
-    badge.textContent = fresh.length + freshP.length;
-    badge.classList.toggle('show', fresh.length + freshP.length > 0);
+    const unreadCount = hist.filter(e=>!e.read).length;
+    badge.textContent = unreadCount;
+    badge.classList.toggle('show', unreadCount > 0);
     // Ho so vua xong ma chua xem -> banner noi ngay, khong chi doi chuong.
-    const newClaim = fresh.find(r=>!notifiedIds.has('c:'+r.id));
+    // Chi danh dau "da bao" khi banner that su hien (neu dang co banner khac
+    // thi doi luot sau, khong mat luot).
+    const newClaim = fresh.find(r=>!notified.has('c:'+r.id));
     if(newClaim){
-      notifiedIds.add('c:'+newClaim.id);
-      showNotifyBanner('🔔 Hồ sơ ' + newClaim.claimId + ' đã thẩm định xong'
+      const shown = showNotifyBanner('🔔 Hồ sơ ' + newClaim.claimId + ' đã thẩm định xong'
         + (newClaim.validationStatus==='OK' ? ' — bồi thường thực nhận ' + fmt(newClaim.netCompensationVnd||0) : '')
         + '.', ()=>openBellClaim(newClaim.id, newClaim.claimId));
+      if(shown) addNotifiedId('c:'+newClaim.id);
     }else{
-      const newPending = freshP.find(p=>!notifiedIds.has('p:'+p.id));
+      const newPending = freshP.find(p=>!notified.has('p:'+p.id));
       if(newPending){
-        notifiedIds.add('p:'+newPending.id);
-        showNotifyBanner('🔔 Quét ảnh gốc ' + maskPlate(newPending.licensePlate) + ' đã xong — '
+        const shown = showNotifyBanner('🔔 Quét ảnh gốc ' + maskPlate(newPending.licensePlate) + ' đã xong — '
           + (newPending.status==='SCAN_OK' ? 'đạt, bấm Xem kết quả để lưu vào xe đã đăng ký.' : 'không đạt, bấm Xem kết quả để xem lý do.'),
           ()=>openPendingReview(newPending.id));
+        if(shown) addNotifiedId('p:'+newPending.id);
       }
     }
-    const box = $('#bellList');
-    if(!fresh.length && !freshP.length){ box.innerHTML = '<div class="bell-empty">Chưa có thông báo mới.</div>'; return; }
-    box.innerHTML = freshP.slice(0,10).map(p=>'<div class="bell-item" onclick="openPendingReview(\''+p.id+'\')">'
-      + '🚗 <b>Quét ảnh gốc</b> · '+(p.ownerName||'—')+' · '+maskPlate(p.licensePlate)+'<br>'
-      + (p.status==='SCAN_OK' ? '✅ Quét đạt — bấm để xem và lưu vào xe đã đăng ký' : '⛔ Quét không đạt — bấm để xem lý do')
-      + '<br><span class="muted">'+(p.updatedAt?new Date(p.updatedAt).toLocaleString('vi-VN'):'')+' · Bấm để xem kết quả</span></div>').join('')
-      + fresh.slice(0,10).map(r=>'<div class="bell-item" onclick="openBellClaim(\''+r.id+'\',\''+r.claimId+'\')">'
-      + '<b>'+r.claimId+'</b> · '+(r.ownerName||'—')+' · '+maskPlate(r.licensePlate)+'<br>'
+    renderBellList(hist, finished, pendingDone);
+  }catch(e){ /* chua ket noi duoc thi im lang, lan sau thu lai */ }
+}
+// Ve danh sach chuong tu LICH SU (khong phai tu du lieu that): chua doc len
+// truoc, roi da doc, moi nhom moi nhat len truoc. Muc nao tren server da bi
+// xoa thi hien "Thong bao khong ton tai" (khong tu xoa khoi lich su).
+function renderBellList(hist, finished, pendingDone){
+  const box = $('#bellList');
+  const byIdC = new Map(finished.map(r=>[r.id, r]));
+  const byIdP = new Map(pendingDone.map(p=>[p.id, p]));
+  const ordered = [...hist].sort((a,b)=>((a.read?1:0)-(b.read?1:0)) || ((b.ts||0)-(a.ts||0)));
+  if(!ordered.length){ box.innerHTML = '<div class="bell-empty">Chưa có thông báo mới.</div>'; return; }
+  box.innerHTML = ordered.map(e=>{
+    const live = e.type === 'c' ? byIdC.get(e.id) : byIdP.get(e.id);
+    const time = e.ts ? new Date(e.ts).toLocaleString('vi-VN') : '';
+    const delBtn = '<button class="bell-del" title="Xóa thông báo này" onclick="event.stopPropagation();deleteNotif(\''+e.k+'\')">✕</button>';
+    const cls = 'bell-item' + (e.read ? ' read' : ' unread');
+    if(!live){
+      return '<div class="'+cls+'" onclick="openMissingNotif(\''+e.k+'\')">'+delBtn
+        + '🔔 <b>Thông báo không tồn tại</b> · '+esc(e.label||'')+'<br>'
+        + '<span class="muted">Hồ sơ đã bị xóa · '+(e.sub?esc(e.sub)+' · ':'')+time+' · Bấm để xóa khỏi chuông</span></div>';
+    }
+    if(e.type === 'p'){
+      const p = live;
+      return '<div class="'+cls+'" onclick="openPendingReview(\''+p.id+'\')">'+delBtn
+        + '🚗 <b>Quét ảnh gốc</b> · '+esc(p.ownerName||'—')+' · '+maskPlate(p.licensePlate)+'<br>'
+        + (p.status==='SCAN_OK' ? '✅ Quét đạt — bấm để xem và lưu vào xe đã đăng ký' : '⛔ Quét không đạt — bấm để xem lý do')
+        + '<br><span class="muted">'+(p.updatedAt?new Date(p.updatedAt).toLocaleString('vi-VN'):'')+(e.read?'':' · ● Mới')+'</span></div>';
+    }
+    const r = live;
+    return '<div class="'+cls+'" onclick="openBellClaim(\''+r.id+'\',\''+r.claimId+'\')">'+delBtn
+      + '<b>'+esc(r.claimId||'')+'</b> · '+esc(r.ownerName||'—')+' · '+maskPlate(r.licensePlate)+'<br>'
       + (r.validationStatus==='OK'
           ? '✅ Đã thẩm định xong — bồi thường thực nhận <b>'+fmt(r.netCompensationVnd||0)+'</b>'
           : r.validationStatus==='NEEDS_MORE_INFO' ? '⚠️ Cần bổ sung thêm ảnh / thông tin' : '⛔ Hồ sơ bị từ chối')
-      + '<br><span class="muted">'+(r.createdAt?new Date(r.createdAt).toLocaleString('vi-VN'):'')+' · Bấm để xem chi tiết</span></div>').join('');
-  }catch(e){ /* chua ket noi duoc thi im lang, lan sau thu lai */ }
+      + '<br><span class="muted">'+(r.createdAt?new Date(r.createdAt).toLocaleString('vi-VN'):'')+(e.read?'':' · ● Mới')+'</span></div>';
+  }).join('');
 }
 function openBellClaim(id, claimId){
   markClaimSeen(id);
   $('#bellPanel').classList.remove('show');
   showClaimDetail(claimId);
 }
+// Bam vao thong bao ma ho so tren server da bi xoa: khong mo chi tiet (se
+// loi), chi bao la khong ton tai + danh dau da doc de chuong het do.
+function openMissingNotif(k){
+  markNotifRead(k);
+  toast('Thông báo không tồn tại.');
+  refreshBell();
+}
+// Xoa 1 thong bao khoi chuong (chi xoa local, khong goi backend): xoa khoi
+// lich su + ghi id vao danh sach da xoa de lan poll sau khong hien lai.
+function deleteNotif(k){
+  saveNotifHistory(loadNotifHistory().filter(e=>e.k !== k));
+  const d = loadDeletedNotifKeys(); d.add(k); saveDeletedNotifKeys(d);
+  refreshBell();
+}
+function clearAllNotifs(){
+  const list = loadNotifHistory();
+  if(!list.length){ toast('Chuông đang trống.'); return; }
+  if(!confirm('Xóa tất cả ' + list.length + ' thông báo trong chuông?\nĐã xóa sẽ không hiện lại.')) return;
+  const d = loadDeletedNotifKeys();
+  list.forEach(e=>d.add(e.k));
+  saveDeletedNotifKeys(d);
+  saveNotifHistory([]);
+  refreshBell();
+}
 $('#bellBtn').addEventListener('click', e=>{
   e.stopPropagation();
   $('#bellPanel').classList.toggle('show');
   refreshBell();
+});
+$('#bellClearAll').addEventListener('click', e=>{
+  e.stopPropagation();
+  clearAllNotifs();
 });
 document.addEventListener('click', e=>{
   if(!e.target.closest('.bell-wrap')) $('#bellPanel').classList.remove('show');
