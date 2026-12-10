@@ -23,7 +23,6 @@
  "missingPrices": [
   "vios:rearDoor",
   "vios:rearFender",
-  "corollaCross:taillight",
   "corollaCross:rearDoor",
   "corollaCross:rearFender",
   "camry:rearDoor",
@@ -39,7 +38,6 @@
   "i10:headlight",
   "i10:taillight",
   "city:frontBumper",
-  "city:rearBumper",
   "city:rearDoor",
   "city:rearFender",
   "city:doorSpeaker",
@@ -48,14 +46,10 @@
   "civic:rearDoor",
   "civic:rearFender",
   "civic:doorSpeaker",
-  "mazda3:frontBumper",
   "mazda3:rearBumper",
   "mazda3:rearDoor",
   "mazda3:rearFender",
   "mazda3:doorSpeaker",
-  "accent:frontBumper",
-  "accent:rearBumper",
-  "accent:taillight",
   "accent:rearDoor",
   "accent:rearFender",
   "accent:doorSpeaker",
@@ -113,7 +107,6 @@
   "crv:doorSpeaker",
   "cx5:frontBumper",
   "cx5:rearBumper",
-  "cx5:taillight",
   "cx5:rearDoor",
   "cx5:rearFender",
   "cx5:doorSpeaker",
@@ -928,9 +921,9 @@
    "maxVnd": 65000000,
    "minVnd": 65000000,
    "model": "bmw3",
-   "note": "Độ tin cậy thấp, chỉ để tham khảo biên. Giá mới chính hãng: không tìm được — báo giá theo VIN.",
+   "note": "Đèn pha Laser G20 chính hãng BMW, 65.000.000đ — nay có nguồn độc lập thứ hai khớp giá (Phi Phi Performance, bảo hành 12 tháng bằng văn bản). Trang không ghi rõ 65tr là 1 bên hay 1 cặp (cách trình bày sản phẩm lẻ ngầm hiểu là 1 cụm đèn). VAT không ghi rõ; phí lắp báo riêng — giá trên là giá đèn, chưa gồm công lắp.",
    "part": "headlight",
-   "source": "xe5s.vn (đèn pha laser G20, tin rao 11/06/2026, 1 tin duy nhất)",
+   "source": "xe5s.vn (đèn pha laser G20, tin rao 11/06/2026) + Phi Phi Performance Workshop (shop.phiphiperformance.vn, cập nhật ~09/03/2026) — 2 nguồn độc lập khớp 65.000.000đ",
    "variant": "led"
   },
   {
@@ -2014,6 +2007,76 @@
    "note": "From-price only ('Tu 8.000.000'); no upper bound. Glass code 10375008. (Chỉ có mốc dưới — chưa có giá trần công khai.)",
    "part": "windshield",
    "source": "Dragon Auto / thegioiphutungoto.net, 'Kinh chan gio truoc xe VinFast: Hang chinh hang gia re 2025', verified 2026-12-07, https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-vinfast"
+  },
+  {
+   "model": "corollaCross",
+   "part": "taillight",
+   "minVnd": 2000000,
+   "maxVnd": 2000000,
+   "kind": "genuine",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Phụ tùng ô tô Hữu Hạnh — phutungtoyota.vn (đọc 10/12/2026, 1 nguồn duy nhất)",
+   "note": "1 NGUỒN DUY NHẤT — cần đối chiếu thêm. Đèn hậu ngoài, 1 cụm, chính hãng Koito Thailand, mã 81551-0A070/81561-0A070. Không gồm VAT/công (nguồn không nêu); đèn không cần sơn. Lưu ý: đèn trong (trên cốp) có xung đột giá 2.000.000đ vs 4.070.000đ — không dùng số nào cho đèn trong."
+  },
+  {
+   "model": "city",
+   "part": "rearBumper",
+   "minVnd": 2450000,
+   "maxVnd": 2450000,
+   "kind": "genuine",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Phụ tùng Honda An Việt — phutungotohonda.com (mã 71500-T9A-T30ZZ, City 2019, đọc 10/12/2026, 1 nguồn duy nhất)",
+   "note": "1 NGUỒN DUY NHẤT — cần đối chiếu thêm. Cản sau City 2019, mã 71500-T9A-T30ZZ, hàng nhập khẩu chính ngạch gắn mác Honda. An Việt là đơn vị nhập khẩu độc lập, KHÔNG phải đại lý ủy quyền Honda. Không gồm sơn/công, VAT không nêu."
+  },
+  {
+   "model": "mazda3",
+   "part": "frontBumper",
+   "minVnd": 3450000,
+   "maxVnd": 3450000,
+   "kind": "genuine",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Vnpart — vnpart.vn (mã BWKV50031, Mazda 3 2016–2018, crawl 03/12/2026, đọc 10/12/2026, 1 nguồn duy nhất)",
+   "note": "1 NGUỒN VN DUY NHẤT — cần đối chiếu thêm. Cản trước Mazda 3 2016–2018, mã BWKV50031 (mã OEM Mazda thật — đã đối chiếu catalogue; chỉ dùng để xác nhận mã). Chính hãng Mazda theo Vnpart (shop chuyên phụ tùng Mazda chính hãng). Không gồm sơn/công, VAT không nêu."
+  },
+  {
+   "model": "accent",
+   "part": "rearBumper",
+   "minVnd": 1050000,
+   "maxVnd": 1800000,
+   "kind": "genuine",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Thành Dũng Auto + Kiều Gia Auto (đọc 10/12/2026, 3 mức giá, 2 shop độc lập)",
+   "note": "Theo đời xe/mã: Accent 2018–2021 mã 86610H6010 (Mobis chính hãng, Ấn Độ, có lỗ cảm biến) 1.300.000đ; Accent 2020–2022 mã 86610H6510 (Hyundai OEM, Đài Loan) 1.050.000đ; Accent 2021–2023 mã 86611H6500 (Hyundai chính hãng, Ấn Độ) 1.800.000đ. 2 trong 3 nguồn cùng hệ thống Thành Dũng nên không hoàn toàn độc lập; Kiều Gia độc lập. Ghi khoảng min–max kèm mã. Không gồm sơn/công, VAT không nêu."
+  },
+  {
+   "model": "accent",
+   "part": "taillight",
+   "minVnd": 2550000,
+   "maxVnd": 2550000,
+   "kind": "genuine",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Phụ Tùng Kia — phutungkia.vn (đọc 10/12/2026, 1 nguồn duy nhất — XUNG ĐỘT chưa giải quyết)",
+   "note": "XUNG ĐỘT LỚN chưa giải quyết — cần báo giá theo VIN/mã đèn cụ thể trước khi chốt. Đèn hậu ngoài, 1 bên, chính hãng Hyundai theo shop, mã 92401/92402H6000, 2.550.000đ (1 nguồn duy nhất đọc được trang). Cùng mã H6000 có nguồn oto8s 850.000đ; biến thể LED (H6100/H6600) 3.590.000–3.950.000đ (Shopee Kiều Gia, marketplace). Trang phutungkia ghi nhầm nhãn LED cho mã H6000 (H6000 là halogen theo các nguồn khác). Không gồm VAT/công."
+  },
+  {
+   "model": "cx5",
+   "part": "taillight",
+   "minVnd": 1400000,
+   "maxVnd": 1400000,
+   "kind": "replacement",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Phụ tùng oto Soti qua xe5s.vn (đọc 10/12/2026, 1 nguồn duy nhất — HÀNG THAY THẾ)",
+   "note": "CHỈ HÀNG THAY THẾ TYC (Đài Loan), mã 11-6470, CX-5 2013–2014 — KHÔNG phải đèn zin Mazda. Đèn hậu CHÍNH HÃNG CX-5 vẫn không có giá công khai (Vnpart 'Liên hệ'). Ô này chỉ dùng làm tham chiếu hàng thay thế, không tính là giá chính hãng. Không gồm VAT/công."
+  },
+  {
+   "model": "accent",
+   "part": "frontBumper",
+   "minVnd": 800000,
+   "maxVnd": 1200000,
+   "kind": "genuine",
+   "includes": "part-only (VAT/labor not stated)",
+   "source": "Thành Dũng Auto qua xe5s.vn + Phụ tùng ô tô 8S (đọc 10/12/2026, độ tin cậy thấp — 2 mã khác nhau)",
+   "note": "ĐỘ TIN CẬY THẤP — 2 mã khác nhau, chưa có nguồn thứ hai độc lập cho cùng 1 mã. Mã 865111V000: 800.000đ (Thành Dũng Auto qua xe5s.vn, Hyundai OEM, Đài Loan, cản màu mộc cần sơn). Mã 86511H6500 (Accent 2023/2024): 1.200.000đ (tin rao vặt oto8s 04/10/2023; trang sản phẩm oto8s không hiển thị giá, ghi rõ giá chưa gồm VAT). OEM — không phải Mobis chính hãng. Không có giá công khai cho Accent 2018–2020 (mã 86511-H6000). Không gồm sơn/công."
   }
  ],
  "rules": [
@@ -2335,8 +2398,63 @@
    "name": "thegioiphutungoto.net (đợt 4, 07/12/2026)",
    "url": "https://thegioiphutungoto.net/kinh-chan-gio-truoc-xe-vinfast",
    "usedFor": "Giá phụ tùng đợt 4 — 12 mẫu xe mới (Corolla Altis, Hilux, Wigo, Swift, Triton, Almera, Territory, Stargazer, Carens, Sorento, VF 6, VF 7)"
+  },
+  {
+   "name": "Phụ tùng ô tô Hữu Hạnh — phutungtoyota.vn (đợt 10/12/2026, 1 nguồn)",
+   "url": "https://phutungtoyota.vn/san-pham/den-lai-toyota-corolla-cross-1389.html",
+   "usedFor": "Đèn hậu ngoài Corolla Cross 2.000.000đ (chính hãng Koito, mã 81551-0A070/81561-0A070) — 1 nguồn, cần đối chiếu"
+  },
+  {
+   "name": "Phụ tùng Honda An Việt — phutungotohonda.com (đợt 10/12/2026, 1 nguồn)",
+   "url": "https://phutungotohonda.com/ba-do-soc-sau-xe-honda-city-2019",
+   "usedFor": "Cản sau City 2019 2.450.000đ (mã 71500-T9A-T30ZZ) — 1 nguồn, cần đối chiếu; An Việt là nhà nhập khẩu độc lập, không phải đại lý ủy quyền Honda"
+  },
+  {
+   "name": "Vnpart — vnpart.vn (đợt 10/12/2026, 1 nguồn)",
+   "url": "https://vnpart.vn/mazda/mazda-3/mazda-3-2016-2018.html?price=3000000-4000000",
+   "usedFor": "Cản trước Mazda 3 2016–2018 3.450.000đ (mã BWKV50031) — 1 nguồn VN, cần đối chiếu"
+  },
+  {
+   "name": "Thành Dũng Auto qua xe5s.vn (đợt 10/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/can-sau/ba-do-soc-sau-co-lo-cam-bien-hyundai-accent-2018-23653.html",
+   "usedFor": "Cản sau Accent 2018–2021 (mã 86610H6010, Mobis chính hãng) 1.300.000đ"
+  },
+  {
+   "name": "Thành Dũng Auto qua phutungotogiare.vn (đợt 10/12/2026)",
+   "url": "https://phutungotogiare.vn/san-pham/ba-do-soc-sau-hyundai-accent-2020-2022-86610h6510",
+   "usedFor": "Cản sau Accent 2020–2022 (mã 86610H6510, Hyundai OEM) 1.050.000đ"
+  },
+  {
+   "name": "Kiều Gia Auto qua xe5s.vn (đợt 10/12/2026)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/can-sau/ba-do-soc-sau-hyundai-accent-2021-2023-42092.html",
+   "usedFor": "Cản sau Accent 2021–2023 (mã 86611H6500, Hyundai chính hãng) 1.800.000đ — tin đăng 14/05/2026"
+  },
+  {
+   "name": "Phụ Tùng Kia — phutungkia.vn (đợt 10/12/2026, 1 nguồn, XUNG ĐỘT)",
+   "url": "https://phutungkia.vn/san-pham/den-hau-xe-accent-led-chinh-hang-gia-bao-nhieu/",
+   "usedFor": "Đèn hậu ngoài Accent 2.550.000đ (mã 92401/92402H6000) — XUNG ĐỘT 850k–3,95tr chưa giải quyết, cần báo giá theo VIN"
+  },
+  {
+   "name": "Phụ tùng oto Soti qua xe5s.vn (đợt 10/12/2026, 1 nguồn — HÀNG THAY THẾ)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-mazda-cx5-13-14-50887.html",
+   "usedFor": "Đèn hậu CX-5 2013–2014 1.400.000đ — CHỈ hàng thay thế TYC (Đài Loan), không phải đèn zin Mazda"
+  },
+  {
+   "name": "Thành Dũng Auto qua xe5s.vn (đợt 10/12/2026, độ tin cậy thấp)",
+   "url": "https://xe5s.vn/mua-ban-phu-tung/can-truoc/ba-do-soc-truoc-hyundai-accent-23656.html",
+   "usedFor": "Cản trước Accent (mã 865111V000, Hyundai OEM) 800.000đ — 1 nguồn cho mã này"
+  },
+  {
+   "name": "Phụ tùng ô tô 8S — oto8s.com (đợt 10/12/2026, tin rao vặt, độ tin cậy thấp)",
+   "url": "https://oto8s.com/hyundai-accent/can-truoc-xe-hyundai-accent-2023-can-truoc-xe-accent-2023-ba-do-soc-xe-hyundai-accent-2023-ba-do-soc-xe-accent-2023-86511h6500",
+   "usedFor": "Cản trước Accent 2023/2024 (mã 86511H6500) 1.200.000đ — tin rao vặt 04/10/2023; trang sản phẩm không hiển thị giá, giá chưa gồm VAT"
+  },
+  {
+   "name": "Phi Phi Performance Workshop — shop.phiphiperformance.vn (đợt 10/12/2026)",
+   "url": "https://shop.phiphiperformance.vn/den-pha-laser-chinh-hang-bmw-320i-330i-g20/",
+   "usedFor": "Nguồn độc lập thứ hai xác minh đèn pha Laser BMW 3 G20 65.000.000đ (khớp ô đã có) — bảo hành 12 tháng"
   }
  ],
- "updated": "2026-12-07",
- "version": "1.3"
+ "updated": "2026-12-10",
+ "version": "1.4"
 }

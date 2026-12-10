@@ -8,7 +8,7 @@ Ra:    db/price-data.sql  (schema + INSERT, de xem/sua bang tay)
 
 Nguon du lieu:
   - src/main/resources/price-table.json       : bang gia 33 muc + 20 nguon + 4 moc tong
-  - src/main/resources/model-price-table.json : bang gia that theo tung dong xe, 49 model, 132 gia + 285 o trong bao gia theo VIN
+  - src/main/resources/model-price-table.json : bang gia that theo tung dong xe, 49 model, 139 gia + 278 o trong bao gia theo VIN
   - Bang CASES ben duoi                     : 14 case thuc te MoMo (42 anh, 3 anh/case)
 """
 import json
@@ -113,13 +113,13 @@ CREATE TABLE IF NOT EXISTS price_sources (
     used_for TEXT
 );
 
--- 49 dong xe co trong bang gia that theo model (model-price-table.json v1.3)
+-- 49 dong xe co trong bang gia that theo model (model-price-table.json v1.4)
 CREATE TABLE IF NOT EXISTS vehicle_models (
     model_key TEXT PRIMARY KEY,
     label     TEXT NOT NULL
 );
 
--- 132 o co gia cong khai: gia thay moi that cua bo phan tren dung dong xe.
+-- 139 o co gia cong khai: gia thay moi that cua bo phan tren dung dong xe.
 -- Gia hang thuong CHUA gom VAT 10% va cong lap (xem cot includes/note).
 CREATE TABLE IF NOT EXISTS model_part_prices (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS model_part_prices (
     variant     TEXT
 );
 
--- 285 o CHUA co gia cong khai: backend tra cuu thay o nay thi co bao gia theo VIN,
+-- 278 o CHUA co gia cong khai: backend tra cuu thay o nay thi co bao gia theo VIN,
 -- tuyet doi khong nhan gia xe khac sang.
 CREATE TABLE IF NOT EXISTS model_part_prices_missing (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -298,7 +298,7 @@ def main():
     # Xuat file .sql (schema + INSERT) de xem/sua bang tay
     with open(SQL_PATH, "w", encoding="utf-8") as out:
         out.write("-- SQLite luu thong tin gia - AI Motor Claim Assessor\n")
-        out.write("-- Sinh tu: python3 db/build-price-db.py (nguon: price-table.json + model-price-table.json v1.3 + 33 case)\n")
+        out.write("-- Sinh tu: python3 db/build-price-db.py (nguon: price-table.json + model-price-table.json v1.4 + 33 case)\n")
         out.write("-- Dung: sqlite3 price-data.db < price-data.sql\n\n")
         for line in con.iterdump():
             out.write(line + "\n")
@@ -308,9 +308,9 @@ def main():
         "price_sources": 21, "price_items": 33, "case_level_anchors": 4,
         "reference_cases": 33, "reference_photos": 101,
         "vehicle_models": 49,
-        "model_part_prices": 132,
-        "model_part_prices_missing": 285,
-        "model_price_sources": 62,
+        "model_part_prices": 139,
+        "model_part_prices_missing": 278,
+        "model_price_sources": 73,
         "model_paint_labor": len(paint_labor_rows),
     }
     ok = True
