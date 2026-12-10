@@ -812,6 +812,7 @@ function renderResult(r, target){
       + '<button class="btn ghost" onclick="printClaimForm(\''+r.id+'\')">🖨️ In form đánh giá</button>'
       + '<button class="btn ghost" onclick="saveClaimToLibrary(\''+r.id+'\')">💾 Lưu vào kho mẫu</button>'
       + '<button class="btn ghost" onclick="deleteClaim(\''+r.id+'\', \''+r.claimId+'\')">🗑️ Xóa hồ sơ</button>'
+      + '<button class="btn ghost" onclick="downloadDiagnosticReport(\''+r.id+'\')">📥 Tải báo cáo chẩn đoán (.txt)</button>'
       + ((r.previousTotalVnd||0)>0 && !r.keepPreviousTotal ? '<button class="btn ghost" onclick="keepPreviousTotal(\''+r.id+'\')">⏮️ Giữ số cũ ('+fmt(r.previousTotalVnd)+')</button>' : '')
       + (r.keepPreviousTotal ? '<button class="btn ghost" onclick="useNewTotal(\''+r.id+'\')">↩️ Dùng tổng mới ('+fmt(r.totalCompensationVnd)+')</button>' : '')
       + '</div>'
@@ -1024,6 +1025,162 @@ function effNet(r){
   const prevTotal = r.previousTotalVnd||0;
   if(r.keepPreviousTotal && prevTotal>0) return Math.max(0, prevTotal - (r.deductibleVnd||0));
   return (r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : Math.max(0, (r.totalCompensationVnd||0) - (r.deductibleVnd||0));
+}
+
+// ---------- Bao cao chan doan (.txt) ----------
+// 1 nut tai xuong de gui toan bo chi tiet ho so cho nguoi chan doan (khoi
+// phai chup tung anh man hinh bang thay doi dai). Chi dung du lieu frontend
+// dang co + 2 endpoint da co san: /api/vehicles/{bien so} (thong tin xe, nhu
+// printClaimForm) va /api/assessments/plate/{bien so} (tim ho so lan truoc,
+// cung cach backend tim o finishAssessment: moi nhat, trang thai OK, cu hon
+// ho so nay). Khong them endpoint moi, khong doi bang thay doi / chuong.
+// LUU Y: tren tung vet chi co cac truong da luu trong DamageItem — khong co
+// nac (tier) rieng (nac chi co trong bang thay doi, suy ra tu tien) va khong
+// co nguon gia (bang theo xe / bang linh kien / bang pho thong-sang), nen
+// bao cao KHONG ghi 2 muc do o phan chi tiet vet.
+function diagLine(k, v){ return k + ': ' + (v === undefined || v === null || v === '' ? '—' : v); }
+function diagMoney(v){ return fmt(v || 0); }
+function diagDamageLines(d, i){
+  const L = [];
+  L.push((i + 1) + '. ' + (d.partName || '—'));
+  L.push('   Muc do: ' + (d.severityLevel > 0 ? 'Muc ' + d.severityLevel : '—')
+    + (d.damagePercent > 0 ? ' · hu hai ~' + d.damagePercent + '%' : ''));
+  if(d.repairMethod) L.push('   Cach sua de xuat: ' + d.repairMethod);
+  L.push('   Gia uoc tinh: ' + diagMoney(d.estimatedCostVnd)
+    + ((d.priceMinVnd > 0 && d.priceMaxVnd > 0) ? ' (dao dong ' + diagMoney(d.priceMinVnd) + ' – ' + diagMoney(d.priceMaxVnd) + ')' : ''));
+  L.push('   Do ro anh: ' + Math.round((d.confidenceScore || 0) * 100) + '%');
+  L.push('   AI thay: ' + (d.runsSeen > 0 ? d.runsSeen + '/9' : '—'));
+  if(d.observedCondition) L.push('   Mo ta: ' + d.observedCondition);
+  if(d.matchedReferenceId) L.push('   Mau tuong duong: ' + d.matchedReferenceId + (d.referenceComparisonNote ? ' — ' + d.referenceComparisonNote : ''));
+  if(d.components && d.components.length){
+    L.push('   Chi tiet cau thanh:');
+    d.components.forEach(c => {
+      L.push('     - ' + (c.name || '—') + ': ' + (String(c.action || '').toUpperCase() === 'THAY' ? 'Thay moi' : 'Sua')
+        + ' — phu tung ' + diagMoney(c.partCostVnd) + ' + cong ' + diagMoney(c.laborCostVnd) + ' + son ' + diagMoney(c.paintCostVnd)
+        + ' = ' + diagMoney((c.partCostVnd || 0) + (c.laborCostVnd || 0) + (c.paintCostVnd || 0))
+        + (c.note ? ' (' + c.note + ')' : ''));
+    });
+    if(d.repairDays > 0) L.push('   Thoi gian nam xuong uoc tinh: ' + d.repairDays + ' ngay');
+    if(d.indirectNote) L.push('   Thiet hai gian tiep (tham khao, khong tinh vao boi thuong): ' + d.indirectNote);
+  }
+  return L;
+}
+function diagHeaderLines(r, veh){
+  const L = [];
+  L.push(diagLine('Ma ho so', r.claimId));
+  L.push(diagLine('Bien so', maskPlate(r.licensePlate)));
+  L.push(diagLine('Chu xe', r.ownerName));
+  if(veh) L.push(diagLine('Xe', [veh.vehicleType, veh.brand, veh.model, veh.year].filter(x => x).join(' ') + (veh.color ? ' · Mau: ' + veh.color : '')));
+  if(r.vehicleSegment) L.push(diagLine('Phan khuc xe', r.vehicleSegment === 'XE_SANG' ? 'Xe sang (ap bang gia xe sang)' : 'Xe pho thong (ap bang gia pho thong)'));
+  if(r.vehicleYear > 0) L.push(diagLine('Nam san xuat', r.vehicleYear + (r.depreciationPercent > 0 ? ' · khau hao phu tung thay moi ' + r.depreciationPercent + '% = -' + diagMoney(r.depreciationAmountVnd) : '')));
+  L.push(diagLine('Trang thai', r.validationStatus));
+  L.push(diagLine('Ngay tham dinh', r.createdAt ? new Date(r.createdAt).toLocaleString('vi-VN') : '—'));
+  L.push(diagLine('Da chinh sua thu cong', r.manuallyEdited ? 'Co' : 'Khong'));
+  L.push(diagLine('Can kiem tra (requiresHumanReview)', r.requiresHumanReview ? 'Co' + (r.humanReviewReason ? ' — ' + r.humanReviewReason : '') : 'Khong'));
+  if(r.assessmentSummary) L.push(diagLine('Tom tat danh gia', r.assessmentSummary));
+  if(r.consensusNote) L.push(diagLine('Ghi chu kiem chung nhieu lan', r.consensusNote));
+  if(r.validationIssues && r.validationIssues.length) L.push(diagLine('Van de AI phat hien', r.validationIssues.join('; ')));
+  return L;
+}
+function diagTotalsLines(r){
+  const prevTotal = r.previousTotalVnd || 0;
+  const L = [];
+  L.push(diagLine('Tong thiet hai (gop)', diagMoney(r.totalCompensationVnd)));
+  L.push(diagLine('Tru muc mien thuong', '− ' + diagMoney(r.deductibleVnd)));
+  L.push(diagLine('Boi thuong thuc nhan', diagMoney(effNet(r))));
+  L.push(diagLine('Tong lan truoc', prevTotal > 0 ? diagMoney(prevTotal) : '—'));
+  L.push(diagLine('Chenh lech |tong moi - tong cu|', prevTotal > 0 ? diagMoney(Math.abs((r.totalCompensationVnd || 0) - prevTotal)) : '—'));
+  L.push(diagLine('Dang giu tong cu', r.keepPreviousTotal ? 'Co (tong moi: ' + diagMoney(r.totalCompensationVnd) + ')' : 'Khong'));
+  return L;
+}
+// Tim ho so lan truoc theo dung cach backend doi chieu o finishAssessment:
+// danh sach cung bien so moi nhat truoc, lay ho so OK dau tien cu hon ho so
+// nay. Tra ve null neu khong co (ho so cu da bi xoa / chua co lan truoc).
+async function findPreviousAssessment(r){
+  try{
+    const list = await api('/api/assessments/plate/' + encodeURIComponent(r.licensePlate || ''));
+    if(!Array.isArray(list)) return null;
+    const selfIdx = list.findIndex(x => x.id === r.id || x.claimId === r.claimId);
+    const older = selfIdx >= 0 ? list.slice(selfIdx + 1) : list.filter(x => x.createdAt && r.createdAt && String(x.createdAt) < String(r.createdAt));
+    return older.find(x => x.validationStatus === 'OK') || null;
+  }catch(e){ return null; }
+}
+function buildDiagnosticText(r, veh, prev){
+  const L = [];
+  L.push('BAO CAO CHAN DOAN THAM DINH');
+  L.push('===========================');
+  L.push('');
+  L.push('--- THONG TIN CHUNG ---');
+  L.push(...diagHeaderLines(r, veh));
+  L.push('');
+  L.push('--- TONG TIEN ---');
+  L.push(...diagTotalsLines(r));
+  L.push('');
+  L.push('--- THAY DOI SO VOI LAN THAM DINH TRUOC ---');
+  const changes = parseChanges(r.changesFromPrevious);
+  if(!changes.length){
+    L.push('Khong co thay doi nao duoc ghi lai.');
+  }else{
+    changes.forEach(c => {
+      L.push('- ' + (c.partName || '—') + ' | ' + (c.change === 'ADDED' ? 'Vet moi' : c.change === 'REMOVED' ? 'Da bo' : 'Da doi')
+        + ' | Muc do: ' + (c.oldSeverity > 0 ? 'Muc ' + c.oldSeverity : '—') + ' -> ' + (c.newSeverity > 0 ? 'Muc ' + c.newSeverity : '—')
+        + ' | Nac: ' + (c.oldTier >= 0 ? c.oldTier : '—') + ' -> ' + (c.newTier >= 0 ? c.newTier : '—')
+        + ' | Tien: ' + diagMoney(c.oldMoney) + ' -> ' + diagMoney(c.newMoney)
+        + ' | AI thay: ' + (c.change === 'REMOVED' ? (c.oldRunsSeen > 0 ? c.oldRunsSeen + '/9' : '—') : (c.newRunsSeen > 0 ? c.newRunsSeen + '/9' : '—')));
+    });
+    L.push('Ghi chu: dau "—" nghia la khong co o phia do (vet moi / vet da bo), khong phai thay moi.');
+  }
+  L.push('');
+  L.push('--- CHI TIET TUNG VET (LAN NAY) ---');
+  if(!(r.damages && r.damages.length)){
+    L.push('Khong co vet nao.');
+  }else{
+    r.damages.forEach((d, i) => L.push(...diagDamageLines(d, i)));
+    L.push('Ghi chu: nac (tier 0/1/2) khong luu tren tung vet nen khong ghi o muc nay — nac chi co trong bang thay doi o tren. Nguon gia tung vet (bang theo xe / bang linh kien / bang pho thong-sang) cung khong luu tren vet nen khong ghi o day.');
+  }
+  L.push('');
+  L.push('--- CHI TIET TUNG VET (LAN TRUOC) ---');
+  if(prev){
+    L.push('Ma ho so lan truoc: ' + (prev.claimId || '—') + ' · Ngay: ' + (prev.createdAt ? new Date(prev.createdAt).toLocaleString('vi-VN') : '—') + ' · Tong: ' + diagMoney(prev.totalCompensationVnd)
+      + ((r.previousTotalVnd || 0) > 0 ? ((prev.totalCompensationVnd === r.previousTotalVnd) ? ' (khop voi tong lan truoc da luu)' : ' (KHAC voi tong lan truoc da luu ' + diagMoney(r.previousTotalVnd) + ' — co the ho so doi chieu goc da bi xoa)') : ''));
+    if(!(prev.damages && prev.damages.length)){
+      L.push('Ho so lan truoc khong co vet nao.');
+    }else{
+      prev.damages.forEach((d, i) => L.push(...diagDamageLines(d, i)));
+    }
+  }else{
+    L.push('Khong lay duoc ho so lan truoc (da bi xoa hoac chua co lan truoc) — phia lan truoc chi co trong bang thay doi o tren (muc do / nac / tien / AI thay theo tung vet).');
+  }
+  L.push('');
+  L.push('---');
+  L.push('Tao luc: ' + new Date().toLocaleString('vi-VN'));
+  L.push('Ban: main 9fa45de + bao cao chan doan');
+  L.push('Bao cao nay chi phuc vu chan doan ky thuat, khong phai hoa don hay bao gia chinh thuc.');
+  return L.join('\n');
+}
+async function downloadDiagnosticReport(id){
+  const r0 = (window._claims || {})[id];
+  let r = r0;
+  if(!r){
+    try{ r = await api('/api/assessments/' + encodeURIComponent(id)); }
+    catch(e){ toast('Không tải được hồ sơ để làm báo cáo: ' + e.message); return; }
+  }
+  // Thong tin xe + ho so lan truoc: lay duoc bao nhieu hay bay nhieu, loi thi
+  // bo qua (bao cao van du phan lan nay + bang thay doi).
+  let veh = null;
+  try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate)); }catch(e){}
+  const prev = await findPreviousAssessment(r);
+  const text = buildDiagnosticText(r, veh, prev);
+  const fileName = 'chan-doan-' + String(r.claimId || r.id || 'ho-so').replace(/[^A-Za-z0-9-]/g, '') + '.txt';
+  try{
+    const blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fileName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('Đã tải ' + fileName + (prev ? '' : ' (không lấy được hồ sơ lần trước).'));
+  }catch(e){ toast('Không tải được báo cáo: ' + e.message); }
 }
 async function keepPreviousTotal(id){
   const r = (window._claims||{})[id];
