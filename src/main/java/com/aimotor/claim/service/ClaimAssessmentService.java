@@ -92,14 +92,81 @@ public class ClaimAssessmentService {
         this.componentTableService = componentTableService;
     }
 
-    /** Dien cach sua de xuat + khoang chi phi dao dong cho 1 vet theo bang gia (bo phan x muc do, theo phan khuc xe). */
-    private void fillRepairInfo(ClaimAssessment.DamageItem item, boolean luxury) {
+    /**
+     * Dien cach sua de xuat + khoang chi phi dao dong cho 1 vet — U4 (10/12/2026):
+     * phai lay tu DUNG NGUON GIA cua vet. Truoc day lay tu bang gia chung trong
+     * khi tien vet tinh tu bang chi tiet / bang theo xe nen gia nam NGOAI dao
+     * dong (VD den pha 55tr ma dao dong ghi 6,2–35,4tr).
+     * - Co chi tiet: cach sua = hanh dong cua nhom chi tiet co tong tien lon
+     *   nhat; dao dong = tong khoang cua cac chi tiet trong bang.
+     * - Khong co chi tiet: dao dong lay tu bang theo xe (neu co) roi moi den
+     *   bang gia chung — cung nguon voi tien vet.
+     * - Cuoi cung mo rong dao dong de bao het gia thuc cua vet (gia tu bang
+     *   theo xe co the vuot khoang bang chi tiet).
+     */
+    private void fillRepairInfo(ClaimAssessment.DamageItem item, boolean luxury, String modelKey) {
         try {
-            item.setRepairMethod(priceTableService.actionFor(item.getPartName(), item.getSeverityLevel(), luxury));
-            long[] anchors = priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel(), luxury);
-            if (anchors != null) {
-                item.setPriceMinVnd(anchors[0]);
-                item.setPriceMaxVnd(anchors[2]);
+            String method = null;
+            long min = 0;
+            long max = 0;
+            if (item.getComponents() != null && !item.getComponents().isEmpty()) {
+                long thaySum = 0;
+                long suaSum = 0;
+                boolean anyPaint = false;
+                String canon = priceTableService.canonicalPart(item.getPartName());
+                for (ClaimAssessment.ComponentItem ci : item.getComponents()) {
+                    long ct = ci.getPartCostVnd() + ci.getLaborCostVnd() + ci.getPaintCostVnd();
+                    if ("THAY".equalsIgnoreCase(ci.getAction() == null ? "" : ci.getAction().trim())) {
+                        thaySum += ct;
+                    } else {
+                        suaSum += ct;
+                    }
+                    if (ci.getPaintCostVnd() > 0) anyPaint = true;
+                    long[] r = componentTableService.totalRange(canon, ci.getName(), ci.getAction(), luxury);
+                    if (r != null) {
+                        min += r[0];
+                        max += r[1];
+                    }
+                }
+                boolean thay = thaySum >= suaSum;
+                method = thay ? (anyPaint ? "Thay mới + sơn" : "Thay mới")
+                        : (anyPaint ? "Gò + sơn" : "Sửa");
+                if (max <= 0) {
+                    min = 0;
+                    max = 0;
+                }
+            }
+            if (method == null) {
+                method = priceTableService.actionFor(item.getPartName(), item.getSeverityLevel(), luxury);
+            }
+            if (min <= 0 || max <= 0) {
+                long[] modelAnchors = null;
+                if (modelKey != null) {
+                    String partKey = priceTableService.modelPartKey(item.getPartName());
+                    if (partKey != null) {
+                        modelAnchors = priceTableService.anchorsForModel(modelKey, partKey, item.getSeverityLevel());
+                    }
+                }
+                if (modelAnchors != null) {
+                    min = modelAnchors[0];
+                    max = modelAnchors[2];
+                } else {
+                    long[] anchors = priceTableService.anchorsFor(item.getPartName(), item.getSeverityLevel(), luxury);
+                    if (anchors != null) {
+                        min = anchors[0];
+                        max = anchors[2];
+                    }
+                }
+            }
+            long price = item.getEstimatedCostVnd();
+            if (price > 0) {
+                if (min <= 0 || price < min) min = price;
+                if (max <= 0 || price > max) max = price;
+            }
+            item.setRepairMethod(method);
+            if (min > 0 && max > 0) {
+                item.setPriceMinVnd(min);
+                item.setPriceMaxVnd(max);
             }
         } catch (Exception e) {
             log.warn("Khong dien duoc cach sua cho vet {}: {}", item.getPartName(), e.getMessage());
@@ -298,7 +365,6 @@ public class ClaimAssessmentService {
                 item.setRepairDays(Math.max(0, d.getRepairDays()));
                 item.setEstimatedCostVnd(d.getEstimatedCostVnd());
                 item.setConfidenceScore(d.getConfidenceScore());
-                fillRepairInfo(item, VehicleSegment.isLuxury(vehicle));
                 damages.add(item);
                 total += d.getEstimatedCostVnd();
             }
@@ -350,6 +416,13 @@ public class ClaimAssessmentService {
         assessment.setDepreciationPercent(depPct);
         assessment.setDepreciationAmountVnd(Math.max(0, totalBeforeDep - total));
         boolean luxury = VehicleSegment.isLuxury(vehicle);
+        // U4 (10/12/2026): dien cach sua + dao dong SAU khi tru khau hao, tu
+        // dung nguon gia cua vet (chi tiet / bang theo xe / bang chung) — goi
+        // truoc khau hao se lay sai khoang vi gia vet doi sau do.
+        String modelKey = priceTableService.modelKeyFor(vehicle);
+        for (ClaimAssessment.DamageItem item : damages) {
+            fillRepairInfo(item, luxury, modelKey);
+        }
         assessment.setVehicleSegment(VehicleSegment.label(luxury));
         if ("OK".equals(status)) {
             String segNote = luxury
@@ -501,6 +574,14 @@ public class ClaimAssessmentService {
         }
         List<ClaimAssessment.DamageItem> cleaned = new ArrayList<>();
         long total = 0;
+        // U4: lay key dong xe cua ho so goc de dao dong lay tu bang theo xe.
+        String updModelKey = null;
+        try {
+            updModelKey = vehicleService.findById(a.getVehicleId())
+                    .map(priceTableService::modelKeyFor).orElse(null);
+        } catch (Exception ignored) {
+            // khong lay duoc xe goc: dao dong roi ve bang gia chung
+        }
         if (damages != null) {
             for (ClaimAssessment.DamageItem d : damages) {
                 if (d == null || d.getPartName() == null || d.getPartName().isBlank()) continue;
@@ -514,7 +595,7 @@ public class ClaimAssessmentService {
                 if (d.getEstimatedCostVnd() < 0) d.setEstimatedCostVnd(0);
                 if (d.getDamagePercent() < 0) d.setDamagePercent(0);
                 if (d.getDamagePercent() > 100) d.setDamagePercent(100);
-                fillRepairInfo(d, VehicleSegment.isLuxuryLabel(a.getVehicleSegment()));
+                fillRepairInfo(d, VehicleSegment.isLuxuryLabel(a.getVehicleSegment()), updModelKey);
                 cleaned.add(d);
                 total += d.getEstimatedCostVnd();
             }
@@ -625,21 +706,24 @@ public class ClaimAssessmentService {
         }
     }
 
-    /** So sanh tung vet voi lan tham dinh truoc (ghep theo ten bo phan). */
+    /** So sanh tung vet voi lan tham dinh truoc — U1 (10/12/2026): ghep theo
+     *  KHOA NHOM (bo phan chuan + ben), khong ghep theo ten tho AI goi. Ten
+     *  doi kieu ("Den pha (phai)" -> "Den pha phai") van la 1 vet, khong con
+     *  hien "vet moi + vet bo" nua. Ten hien thi lay ten moi (ten chuan). */
     private List<ChangeEntry> buildChangesFromPrevious(ClaimAssessment prev, List<ClaimAssessment.DamageItem> damages) {
         List<ChangeEntry> out = new ArrayList<>();
         Map<String, ClaimAssessment.DamageItem> prevByPart = new LinkedHashMap<>();
         if (prev.getDamages() != null) {
             for (ClaimAssessment.DamageItem d : prev.getDamages()) {
-                if (d != null && d.getPartName() != null) prevByPart.putIfAbsent(d.getPartName(), d);
+                if (d != null && d.getPartName() != null) prevByPart.putIfAbsent(priceTableService.groupKey(d.getPartName()), d);
             }
         }
         Set<String> seen = new HashSet<>();
         if (damages != null) {
             for (ClaimAssessment.DamageItem d : damages) {
                 if (d == null || d.getPartName() == null) continue;
-                seen.add(d.getPartName());
-                ClaimAssessment.DamageItem old = prevByPart.get(d.getPartName());
+                seen.add(priceTableService.groupKey(d.getPartName()));
+                ClaimAssessment.DamageItem old = prevByPart.get(priceTableService.groupKey(d.getPartName()));
                 if (old == null) {
                     out.add(new ChangeEntry(d.getPartName(), "ADDED", 0, d.getSeverityLevel(),
                             -1, tierOf(d), 0, d.getEstimatedCostVnd(), 0, d.getRunsSeen()));
@@ -654,7 +738,7 @@ public class ClaimAssessmentService {
         }
         if (prev.getDamages() != null) {
             for (ClaimAssessment.DamageItem d : prev.getDamages()) {
-                if (d != null && d.getPartName() != null && !seen.contains(d.getPartName())) {
+                if (d != null && d.getPartName() != null && !seen.contains(priceTableService.groupKey(d.getPartName()))) {
                     out.add(new ChangeEntry(d.getPartName(), "REMOVED", d.getSeverityLevel(), 0,
                             tierOf(d), -1, d.getEstimatedCostVnd(), 0, d.getRunsSeen(), 0));
                 }

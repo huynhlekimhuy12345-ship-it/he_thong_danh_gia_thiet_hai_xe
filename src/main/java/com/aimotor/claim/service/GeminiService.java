@@ -288,7 +288,7 @@ public class GeminiService {
             if (confident) {
                 if (compSum > 0) {
                     price = compSum;
-                    anchorNote = " — Giá do backend tính từ bảng giá theo nấc AI đã chọn (" + g.size() + "/" + n + " lần chạy).";
+                    anchorNote = " — Giá do backend tính từ bảng giá theo nấc AI đã chọn (" + g.size() + "/" + ASSESS_RUNS + " lần chạy).";
                 } else if (modelAnchors != null) {
                     price = modelAnchors[0];
                     anchorNote = " — Không có chi tiết cấu thành, giá theo nấc min bảng giá theo đúng dòng xe.";
@@ -308,17 +308,17 @@ public class GeminiService {
             } else {
                 // SIET CHAT (03/12): vet thieu so (khong du da so) GIU NGUYEN nac min
                 // — khong de tong chi tiet ghi de, khong bao gio len nac max.
-                uncertain.add(rep.getPartName() + " (chỉ " + g.size() + "/" + n + " lần thấy)");
+                uncertain.add(rep.getPartName() + " (chỉ " + g.size() + "/" + ASSESS_RUNS + " lần thấy)");
                 if (modelAnchors != null) {
                     price = modelAnchors[0];
-                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, giữ lại ở nấc min (bảng giá theo đúng dòng xe), cần giám định viên xác nhận.";
+                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + ASSESS_RUNS + " lần chạy, giữ lại ở nấc min (bảng giá theo đúng dòng xe), cần giám định viên xác nhận.";
                 } else if (anchors != null) {
                     price = anchors[0];
-                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, giữ lại ở nấc min, cần giám định viên xác nhận.";
+                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + ASSESS_RUNS + " lần chạy, giữ lại ở nấc min, cần giám định viên xác nhận.";
                 } else {
                     price = 0;
                     needsVinQuote = true;
-                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + n + " lần chạy, chưa có giá thật, cần báo giá theo VIN.";
+                    anchorNote = " — Chỉ xuất hiện ở " + g.size() + "/" + ASSESS_RUNS + " lần chạy, chưa có giá thật, cần báo giá theo VIN.";
                 }
             }
             // Lam tron gia vet ve boi so 500.000d gan nhat. Tong = tong cac vet nen
@@ -382,8 +382,8 @@ public class GeminiService {
         }
         // Lich su kiem chung: tien do backend tinh tu bang gia theo nac AI chon
         // (AI khong ghi tien), tong chot = tong cac vet, lam tron 500k.
-        StringBuilder note = new StringBuilder("Đã chạy thẩm định " + runs.size() + " lần ở nhiệt độ 0, bỏ phiếu theo từng vết "
-                + "(mức độ + % lấy trung vị thấp, đa số " + need + "/" + n + " lần; vết chỉ thiểu số lần thấy vẫn giữ lại ở nấc min "
+        StringBuilder note = new StringBuilder("Đã chạy kiểm chứng " + ASSESS_RUNS + " lần ở nhiệt độ 0 (" + runs.size() + " lần trả kết quả, trong đó " + n + " lần OK), bỏ phiếu theo từng vết "
+                + "(mức độ + % lấy trung vị thấp, đa số " + need + "/" + n + " lần OK; vết chỉ thiểu số lần thấy vẫn giữ lại ở nấc min "
                 + "để giám định viên xác nhận; tiền từng vết do backend tính từ bảng giá theo nấc AI đã chọn, làm tròn 500k; "
                 + "tổng chốt: ").append(String.format("%,d", total)).append(" đ (").append(confidentCount).append(" vết đồng thuận");
         if (!uncertain.isEmpty()) note.append(", ").append(uncertain.size()).append(" vết chưa chắc chắn giữ ở nấc min");
@@ -949,7 +949,7 @@ public class GeminiService {
                 + "ghi rõ severityLevel của vết theo thang 10 mức, mỗi mức 10% (Mức 1: 1–10%, Mức 2: 11–20%, Mức 3: 21–30%, Mức 4: 31–40%, Mức 5: 41–50%, Mức 6: 51–60%, Mức 7: 61–70%, Mức 8: 71–80%, Mức 9: 81–90%, Mức 10: 91–100%) đúng với mức độ đã phán, "
                 + "kèm damagePercent = phần trăm hư hại của bộ phận đó (0 = nguyên vẹn, 100 = hư hoàn toàn phải thay mới) nhất quán với severityLevel: "
                 + "Mức 1 từ 1–10%, Mức 2 từ 11–20%, Mức 3 từ 21–30%, Mức 4 từ 31–40%, Mức 5 từ 41–50%, Mức 6 từ 51–60%, Mức 7 từ 61–70%, Mức 8 từ 71–80%, Mức 9 từ 81–90%, Mức 10 từ 91–100% — vết càng nặng trong cùng mức độ thì % càng cao, "
-                + "tên bộ phận dùng đúng tên trong BẢNG GIÁ (Cản trước, Cản sau, Cánh cửa, Nắp capo, Nắp cốp, Đuôi xe, Tai xe, Trần xe, Đèn pha, Đèn hậu, Kính chắn gió, Gương chiếu hậu, Khung sườn, Động cơ), ghi rõ trái/phải/trước/sau trong tên để phân biệt các vết, "
+                + "tên bộ phận (partName) CHỈ được dùng đúng 1 trong các tên sau, không tự đặt tên khác, không ghép 2 tên bằng '/' (VD 'Đuôi xe / Cản sau' là SAI): Cản trước; Cản sau; Đèn pha trái; Đèn pha phải; Đèn hậu trái; Đèn hậu phải; Kính chắn gió trước; Cánh cửa trước trái; Cánh cửa trước phải; Cánh cửa sau trái; Cánh cửa sau phải; Tai xe sau trái; Tai xe sau phải; Nắp cốp; Nắp capo; Gương chiếu hậu trái; Gương chiếu hậu phải; Trần xe; Khung sườn; Động cơ. Mỗi tên trong danh sách chỉ liệt kê TỐI ĐA 1 vết (cùng bộ phận hư 2 chỗ thì gộp thành 1 vết, mô tả cả 2 chỗ trong observedCondition). Cản trước, Cản sau, Nắp cốp, Nắp capo, Kính chắn gió là 1 khối duy nhất, KHÔNG phân trái/phải trong tên — ghi vị trí hư (góc trái/phải) trong observedCondition. Trong referenceComparisonNote KHÔNG ghi số lần chạy (không viết 'x/y lần') — số lần chạy do backend tự ghi. "
                 + "observedCondition ghi CHI TIẾT từng vết: hư kiểu gì (xước/móp/vỡ/nứt/bong sơn/cong vênh), ở vị trí nào của bộ phận, kích thước/độ sâu ước lượng, có lộ kim loại hay ảnh hưởng kết cấu không — không ghi chung chung kiểu 'hư hỏng nhẹ', "
                 + "giải thích ngắn gọn trong referenceComparisonNote. Nếu không có ảnh mẫu nào tương đương, để matchedReferenceId = null và đặt requiresHumanReview = true.\n");
         sb.append("3) CƠ CHẾ AN TOÀN: nếu xe hư hại quá nặng, nát khung gầm, túi khí bung nhiều, hoặc vượt ngoài phạm vi bộ ảnh mẫu, "
@@ -962,7 +962,12 @@ public class GeminiService {
         sb.append("5) Tổng bồi thường do backend tự tính = tổng tiền các vết (sau khi đã gộp trùng lặp) — AI không ghi trường tổng tiền.\n");
         sb.append("6) ĐỊNH GIÁ THEO CHI TIẾT CẤU THÀNH (QUAN TRỌNG NHẤT - đọc kỹ từng dòng):\n");
         sb.append(componentTableService.formatForPrompt(luxury));
-        sb.append(priceTableService.formatForPrompt(luxury));
+        // U5 (10/12/2026): chi gui bang gia can dung — xe co bang gia theo dung
+        // dong xe thi KHONG gui bang gia chung (backend tu fallback khi can),
+        // bot thong tin thua lam AI nhieu va ton quota.
+        if (modelKey == null) {
+            sb.append(priceTableService.formatForPrompt(luxury));
+        }
         String modelPriceBlock = priceTableService.formatModelPricesForPrompt(modelKey);
         if (!modelPriceBlock.isBlank()) sb.append(modelPriceBlock);
         sb.append("   a) Ảnh mẫu REF_xx chỉ dùng để NHẬN DIỆN bộ phận + mức độ (so sánh hình ảnh). Nhãn ảnh mẫu KHÔNG kèm giá — "
@@ -972,7 +977,7 @@ public class GeminiService {
                 + "AI KHÔNG ghi số tiền — tiền từng khoản do backend tính từ bảng giá theo nấc đã chọn. Tiền của vết do backend tự tính = tổng các chi tiết, AI không ghi. "
                 + "Chỉ liệt kê chi tiết THẤY ĐƯỢC hư hại trong ảnh; chi tiết ẩn không thấy thì ghi vào indirectNote (cần tháo kiểm tra), không tính tiền. "
                 + "Chi tiết có phụ tùng 'chưa có giá công khai' thì ghi note 'cần báo giá hãng' (backend để tiền = 0). "
-                + "Đối chiếu tổng của vết với BẢNG GIÁ THAM CHIẾU theo bộ phận × mức độ ở trên (3 mức tác giả ở 20%/50%/100%, backend nội suy theo % cho thang 10 mức): tổng chi tiết phải nằm trong khoảng của ô (bộ phận × mức độ) tương ứng; lệch xa thì rà soát lại chi tiết và đặt requiresHumanReview = true.\n");
+                + "Đối chiếu tổng của vết với bảng giá đã gửi ở trên (theo bộ phận × mức độ): tổng chi tiết phải nằm trong khoảng tương ứng; lệch xa thì rà soát lại chi tiết và đặt requiresHumanReview = true.\n");
         sb.append("   c) GIÁ PHỤ THUỘC ĐÚNG DÒNG XE: mỗi vết tra giá trong BẢNG GIÁ THEO ĐÚNG DÒNG XE ở trên (lấy theo hãng + model + năm của xe trong hồ sơ). "
                 + "AI chỉ chọn bộ phận (đúng tên trong bảng) + mức độ (1–10) + nấc giá priceTier (0 = min, 1 = giữa, 2 = max). AI KHÔNG được tự ghi số tiền. "
                 + "Xe nào không có trong bảng giá theo dòng xe thì dùng BẢNG GIÁ CHUNG và đặt requiresHumanReview = true, ghi rõ 'xe chưa có bảng giá theo dòng xe'. "
@@ -1007,7 +1012,21 @@ public class GeminiService {
         componentItem.put("required", List.of("name", "action", "priceTier"));
 
         Map<String, Object> damageProps = new LinkedHashMap<>();
-        damageProps.put("partName", Map.of("type", "STRING"));
+        // U1 (10/12/2026): partName CHI duoc chon trong danh sach ten chuan —
+        // AI tu dat ten ("Duoi xe / Can sau", "Can truoc ben trai"...) lam bang
+        // thay doi khop sai vet va tinh trung tien. Loa cua la chi tiet trong
+        // cua, khong phai vet rieng nen khong co trong danh sach.
+        damageProps.put("partName", Map.of("type", "STRING", "enum", List.of(
+                "Cản trước", "Cản sau",
+                "Đèn pha trái", "Đèn pha phải",
+                "Đèn hậu trái", "Đèn hậu phải",
+                "Kính chắn gió trước",
+                "Cánh cửa trước trái", "Cánh cửa trước phải",
+                "Cánh cửa sau trái", "Cánh cửa sau phải",
+                "Tai xe sau trái", "Tai xe sau phải",
+                "Nắp cốp", "Nắp capo",
+                "Gương chiếu hậu trái", "Gương chiếu hậu phải",
+                "Trần xe", "Khung sườn", "Động cơ")));
         damageProps.put("observedCondition", Map.of("type", "STRING"));
         damageProps.put("matchedReferenceId", Map.of("type", "STRING"));
         damageProps.put("referenceComparisonNote", Map.of("type", "STRING"));

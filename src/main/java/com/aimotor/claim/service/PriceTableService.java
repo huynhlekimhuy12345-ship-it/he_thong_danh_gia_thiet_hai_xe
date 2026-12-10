@@ -425,9 +425,10 @@ public class PriceTableService {
     }
 
     /**
-     * Khoi van ban bang gia cua dung 1 dong xe de chen vao System Prompt:
-     * moi bo phan 1 dong (ten + min-max theo tung muc do). Xe khong co trong
-     * bang thi tra ve chuoi rong.
+     * Khoi van ban bang gia cua dung 1 dong xe de chen vao System Prompt — U5
+     * (10/12/2026): moi bo phan CHI 1 DONG (min-max o Muc 10 = 100%) + quy tac
+     * Muc n = n×10%. Truoc day liet ke ca 10 muc / bo phan (80 con so) lam
+     * prompt dai va AI nhieu.
      */
     public String formatModelPricesForPrompt(String modelKey) {
         if (modelKey == null || modelKey.isBlank()) return "";
@@ -439,25 +440,17 @@ public class PriceTableService {
         }
         StringBuilder sb = new StringBuilder();
         sb.append("BẢNG GIÁ THEO ĐÚNG DÒNG XE (").append(label.isBlank() ? modelKey : label)
-                .append(", VND, chưa VAT, giá thay mới hoàn toàn 1 cái / 1 bên / 1 cụm):\n");
+                .append(", VND, chưa VAT, giá thay mới hoàn toàn 1 cái / 1 bên / 1 cụm, ở Mức 10 = 100%):\n");
         for (ModelPartInfo part : modelPartInfos()) {
             long[] r = byPart.get(part.key());
             if (r == null) {
                 sb.append("- ").append(part.label()).append(": chưa có giá công khai — báo giá theo VIN.\n");
                 continue;
             }
-            sb.append("- ").append(part.label()).append(": ");
-            boolean first = true;
-            for (int sev = 1; sev <= 10; sev++) {
-                double pct = modelSeverityPercent(sev);
-                if (!first) sb.append("; ");
-                first = false;
-                sb.append("Mức ").append(sev).append(": ")
-                        .append(VND.format(Math.round(r[0] * pct))).append("-")
-                        .append(VND.format(Math.round(r[1] * pct)));
-            }
-            sb.append("\n");
+            sb.append("- ").append(part.label()).append(": ")
+                    .append(VND.format(r[0])).append("-").append(VND.format(r[1])).append("\n");
         }
+        sb.append("Mức độ n = n×10% giá trên (Mức 1 = 10%, Mức 5 = 50%, Mức 10 = 100%).\n");
         return sb.toString();
     }
 
@@ -554,8 +547,24 @@ public class PriceTableService {
                 : normalize(aiPartName == null ? "" : aiPartName);
         List<String> tokens = aiPartName == null ? List.of()
                 : List.of(normalize(aiPartName).split(" "));
+        // U1 (10/12/2026): chi giu ben CO NGHIA voi bo phan do. Can truoc/sau,
+        // nap cop/capo, kinh, tran la 1 khoi duy nhat — trai/phai trong ten AI
+        // ("Can truoc (phai)" vs "Can truoc ben trai") la cung 1 vet, khong
+        // duoc tach nhom. Chi cua / den pha / den hau / tai xe / guong moi
+        // phan trai/phai (cua them truoc/sau).
+        List<String> meaningful;
+        if (canon == null) {
+            meaningful = List.of("trai", "phai", "truoc", "sau");
+        } else {
+            meaningful = switch (canon) {
+                case "Cánh cửa" -> List.of("trai", "phai", "truoc", "sau");
+                case "Tai xe / Vè (dè)", "Đèn pha", "Đèn hậu", "Gương chiếu hậu" -> List.of("trai", "phai");
+                case "Cản trước / Cản sau" -> List.of("truoc", "sau");
+                default -> List.of();
+            };
+        }
         StringBuilder sides = new StringBuilder();
-        for (String s : List.of("trai", "phai", "truoc", "sau")) {
+        for (String s : meaningful) {
             if (tokens.contains(s)) {
                 if (sides.length() > 0) sides.append(',');
                 sides.append(s);
