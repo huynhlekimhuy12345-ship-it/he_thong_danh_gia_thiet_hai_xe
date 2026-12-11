@@ -490,11 +490,22 @@ public class GeminiService {
             int tier = confident ? tiers.get((tiers.size() - 1) / 2) : 0;
             String compName = cs.get(0).getName();
             String note = cs.get(0).getNote();
+            // U10 (11/12/2026): vet thieu so (khong du da so) thi linh kien
+            // mac dinh SUA, tru khi muc do gan pha huy hoan toan (>= 9).
+            // Tranh Tappi cua o CLM-20261211-7432 lat SUA 800k -> THAY 5,51tr
+            // chi vi 2/9 lan chay thay (mau qua nho, bo phieu khong vung).
+            if (!confident && votedSev < 9 && "THAY".equals(action)) {
+                action = "SUA";
+                note = appendNote(note, "backend giữ SUA: vết thiểu số, chưa đủ bằng chứng thay mới");
+            }
             // U8 (11/12/2026): chan mau thuan go/thay — can truoc C300 Muc 8 o
             // CLM-20261211-4241 bi AI chon SUA cho vo can nhua (tien roi 15,7tr
             // xuong 4,05tr) du mo ta ghi "rach nang, bat buoc thay moi". Vo can
-            // nhua o muc nang (>= 7) thi bat buoc THAY, khong duoc SUA.
-            if ("SUA".equals(action) && votedSev >= 7
+            // nhua o muc nang thi bat buoc THAY, khong duoc SUA.
+            // U10 (11/12/2026): nang nguong tu Muc 7 len Muc 8 va chi ap khi
+            // vet du da so. Can sau o 1899 bi ep THAY 15,1tr chi vi Muc 7
+            // trong khi muc do cua no dao dong 3-5-5-7 (that ra chi mop/xuoc).
+            if ("SUA".equals(action) && confident && votedSev >= 8
                     && ComponentTableService.normalize(compName).contains("vo can")) {
                 action = "THAY";
                 note = appendNote(note, "backend ép THAY: vỏ cản nhựa mức nặng không gò được");
@@ -547,6 +558,31 @@ public class GeminiService {
                 long cost = c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
                 return n.contains("son mat ngoai") && cost > 0;
             });
+        }
+        // U10 (11/12/2026): den pha vo nat hoan toan (Muc >= 9) phai kem
+        // Ballast / driver LED (thay moi). AI luc co luc khong — 3853 co
+        // (3,975tr), 3682/7432/1899 mat — gay chenh ~4tr. Backend tu bo sung
+        // khi thieu, lay nac cua cum den chinh de gia khop voi lan AI tu bao.
+        if (votedSev >= 9 && ComponentTableService.normalize(canon).contains("den pha")) {
+            boolean hasBallast = false;
+            int clusterTier = 1;
+            for (GeminiAssessmentResult.Component c : out) {
+                String n = ComponentTableService.normalize(c.getName());
+                if (n.contains("ballast") || n.contains("driver")) hasBallast = true;
+                if (n.contains("nguyen cum den pha")) clusterTier = c.getPriceTier();
+            }
+            if (!hasBallast && componentTableService.hasComponent(canon, "Ballast / driver LED", luxury)) {
+                long[] ballastSnapped = componentTableService.snapComponent(canon, "Ballast / driver LED", "THAY", clusterTier, luxury);
+                GeminiAssessmentResult.Component ballast = new GeminiAssessmentResult.Component();
+                ballast.setName("Ballast / driver LED");
+                ballast.setAction("THAY");
+                ballast.setPriceTier(clusterTier);
+                ballast.setPartCostVnd(ballastSnapped[0]);
+                ballast.setLaborCostVnd(ballastSnapped[1]);
+                ballast.setPaintCostVnd(ballastSnapped[2]);
+                ballast.setNote("backend bổ sung: đèn vỡ nát hoàn toàn, driver LED đi kèm bắt buộc thay mới");
+                out.add(ballast);
+            }
         }
         return out;
     }
