@@ -224,6 +224,7 @@ public class GeminiService {
         // nac min + gan co de giam dinh vien xac nhan — khong vet nao bi mat khoi tong.
         List<GeminiAssessmentResult.Damage> voted = new ArrayList<>();
         List<String> uncertain = new ArrayList<>();
+        List<String> dedupNotes = new ArrayList<>(); // U9: ghi chu gop den bao trung 2 ben
         int confidentCount = 0;
         long total = 0;
         boolean needsVinQuote = false;
@@ -350,6 +351,13 @@ public class GeminiService {
             voted.add(out);
             total += price;
         }
+        // U9 (11/12/2026): gop den bao trung 2 ben (xem dedupPairedLights) —
+        // AI lap ben trai/phai giua cac lan chay nen 1648/4458 tinh trung den
+        // pha (~75tr) trong khi 1558 chi tinh 1 den. Gop xong tinh lai so vet
+        // dong thuan (vet bi bo khong con dem).
+        total = dedupPairedLights(voted, total, need, uncertain, dedupNotes);
+        confidentCount = 0;
+        for (GeminiAssessmentResult.Damage d : voted) if (d.getRunsSeen() >= need) confidentCount++;
         // AI khong con ghi tien nen khong chon "lan chay o giua" theo tong tien nua:
         // lay lan OK dau tien lam khung mang validation/summary, tien lay tu backend.
         GeminiAssessmentResult chosen = okRuns.get(0);
@@ -365,6 +373,12 @@ public class GeminiService {
         if (!uncertain.isEmpty()) {
             chosen.setRequiresHumanReview(true);
             String reason = "Có " + uncertain.size() + " vết chưa chắc chắn, chỉ xuất hiện ở thiểu số lần chạy (" + String.join("; ", uncertain) + ") — đã giữ lại ở nấc min, cần giám định viên xác nhận có phải thiệt hại thật không.";
+            chosen.setHumanReviewReason(chosen.getHumanReviewReason() == null || chosen.getHumanReviewReason().isBlank()
+                    ? reason : chosen.getHumanReviewReason() + " " + reason);
+        }
+        if (!dedupNotes.isEmpty()) {
+            chosen.setRequiresHumanReview(true);
+            String reason = "AI báo trùng cả 2 bên của cùng 1 loại đèn — đã gộp lại chỉ giữ 1, cần giám định viên xác nhận bên đèn nào thật sự vỡ.";
             chosen.setHumanReviewReason(chosen.getHumanReviewReason() == null || chosen.getHumanReviewReason().isBlank()
                     ? reason : chosen.getHumanReviewReason() + " " + reason);
         }
@@ -392,6 +406,48 @@ public class GeminiService {
         note.append(").");
         chosen.setConsensusNote(note.toString());
         return chosen;
+    }
+
+    /**
+     * U9 (11/12/2026): chong tinh trung den pha / den hau.
+     * AI lap ben trai/phai giua cac lan chay (1648/4458 bao ca 2 den pha ~75tr,
+     * 1558 chi bao 1 den) — neu ca 2 ben cua cung 1 loai den cung co trong danh
+     * sach da chot thi chi giu ben AI thay nhieu lan hon (hoa: muc do cao hon,
+     * roi den thu tu xuat hien). Ben bi bo la bao cao trung cua CUNG 1 den that,
+     * khong phai vet rieng (khac quy tac U3 giu vet thieu so). Ghi chu vao vet
+     * duoc giu de giam dinh vien xac nhan ben nao that su vo.
+     * Tra ve tong tien moi (da tru vet bi bo).
+     */
+    private long dedupPairedLights(List<GeminiAssessmentResult.Damage> voted, long total,
+            int need, List<String> uncertain, List<String> notes) {
+        String[][] pairs = {{"Đèn pha trái", "Đèn pha phải"}, {"Đèn hậu trái", "Đèn hậu phải"}};
+        for (String[] pair : pairs) {
+            GeminiAssessmentResult.Damage a = null, b = null;
+            for (GeminiAssessmentResult.Damage d : voted) {
+                if (pair[0].equals(d.getPartName())) a = d;
+                if (pair[1].equals(d.getPartName())) b = d;
+            }
+            if (a == null || b == null) continue;
+            GeminiAssessmentResult.Damage keep, drop;
+            if (a.getRunsSeen() != b.getRunsSeen()) {
+                keep = a.getRunsSeen() > b.getRunsSeen() ? a : b;
+            } else if (a.getSeverityLevel() != b.getSeverityLevel()) {
+                keep = a.getSeverityLevel() > b.getSeverityLevel() ? a : b;
+            } else {
+                keep = a; // hoa: giu vet xuat hien truoc trong danh sach
+            }
+            drop = keep == a ? b : a;
+            voted.remove(drop);
+            total -= drop.getEstimatedCostVnd();
+            uncertain.removeIf(s -> s.startsWith(drop.getPartName() + " (chỉ "));
+            String kind = pair[0].contains("pha") ? "đèn pha" : "đèn hậu";
+            String note = "AI báo cả 2 " + kind + ", backend chỉ giữ 1 (" + keep.getPartName()
+                    + ", AI thấy " + keep.getRunsSeen() + "/" + ASSESS_RUNS
+                    + " lần) — bên đèn còn lại cần giám định viên xác nhận từ ảnh.";
+            keep.setReferenceComparisonNote((keep.getReferenceComparisonNote() == null ? "" : keep.getReferenceComparisonNote()) + " " + note);
+            notes.add(note);
+        }
+        return total;
     }
 
     /**
@@ -469,6 +525,24 @@ public class GeminiService {
             merged.setPaintCostVnd(snapped[2]);
             merged.setNote(note);
             out.add(merged);
+        }
+        // U9 (11/12/2026): chong tinh trung son cua — AI them dong "Son mat
+        // ngoai" rieng (~1,8-2,2tr/cua o 1648/4458) trong khi "Ton vo ngoai" /
+        // "Vo can nhua" / "Ton capo" da gom tien son. Bo dong son rieng khi
+        // cung vet da co chi tiet vo co tien son > 0. Dong son 0d (chua co gia
+        // cong khai) duoc giu nguyen de khong mat co bao gia theo VIN.
+        boolean shellHasPaint = false;
+        for (GeminiAssessmentResult.Component c : out) {
+            String n = ComponentTableService.normalize(c.getName());
+            if ((n.contains("ton vo") || n.contains("vo can") || n.contains("ton capo"))
+                    && c.getPaintCostVnd() > 0) { shellHasPaint = true; break; }
+        }
+        if (shellHasPaint) {
+            out.removeIf(c -> {
+                String n = ComponentTableService.normalize(c.getName());
+                long cost = c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
+                return n.contains("son mat ngoai") && cost > 0;
+            });
         }
         return out;
     }
@@ -964,6 +1038,17 @@ public class GeminiService {
 +        // thi cho rang den con lai cung vo). Cam suy ra tu doi xung + bat so
 +        // anh hu voi anh goc cung goc.
 +        sb.append("- KHÔNG SUY RA TỪ ĐỐI XỨNG: thấy 1 đèn pha (hoặc đèn hậu) vỡ thì KHÔNG được kết luận đèn còn lại cũng vỡ — đối xứng không phải là bằng chứng hư hại. Mỗi đèn chỉ được báo khi THẤY RÕ chính nó vỡ trong ảnh. So sánh với ảnh gốc cùng góc (ảnh gốc còn nguyên cả 2 đèn): đèn nào trong ảnh hư vẫn giống hệt ảnh gốc thì KHÔNG được báo hư.\n");
+        // U9 (11/12/2026): AI lap ben trai/phai cua den giua cac lan chay
+        // (1648/4458 bao ca 2 den pha ~75tr, 1558 chi bao den pha phai va bo
+        // den pha trai that) — bat buoc suy luan 2 buoc: (1) den vo o ben nao
+        // CUA ANH, (2) doi sang ben CUA XE theo quy tac guong; vo-lang + bien
+        // so lam neo doi chieu. Ap dung giong nhau cho den pha (mat truoc) va
+        // den hau (mat sau).
+        sb.append("- XÁC ĐỊNH TRÁI/PHẢI CỦA ĐÈN — BẮT BUỘC LÀM 2 BƯỚC, KHÔNG ĐOÁN BỪA:\n");
+        sb.append("  Bước 1: Nhìn ảnh, xác định đèn vỡ ở bên TRÁI hay bên PHẢI CỦA ẢNH (nhìn từ phía người xem ảnh).\n");
+        sb.append("  Bước 2: Đổi sang bên CỦA XE theo quy tắc gương — áp dụng GIỐNG NHAU cho ảnh đầu xe và ảnh đuôi xe: đèn ở bên TRÁI của ảnh là đèn PHẢI của xe; đèn ở bên PHẢI của ảnh là đèn TRÁI của xe. Không có ngoại lệ.\n");
+        sb.append("  Ghi cả 2 bước vào observedCondition, ví dụ: \"đèn vỡ ở bên phải của ảnh → đèn pha trái của xe\". Chỉ báo đúng tên đèn SAU KHI đã đổi xong bước 2.\n");
+        sb.append("  Đối chiếu bằng vô-lăng (ảnh đầu xe): vô-lăng nhìn qua kính chắn gió nằm ở bên TRÁI của xe — đèn pha nào cùng phía với vô-lăng trong ảnh là đèn pha TRÁI, đèn còn lại là đèn pha PHẢI. Biển số đọc được bình thường (không bị lật) chứng tỏ ảnh không bị lật, quy tắc gương vẫn đúng.\n");
         sb.append("- Mỗi góc chụp chỉ thấy được 1 số bộ phận: ảnh đầu xe chỉ thấy Cản trước, Đèn pha trái/phải, Nắp capo, Kính chắn gió trước; ảnh đuôi xe chỉ thấy Cản sau, Đèn hậu trái/phải, Nắp cốp; ảnh sườn trái chỉ thấy cửa trái, gương trái, tai xe sau trái (và mép cản trước/sau phía trái); ảnh sườn phải tương tự bên phải. Không báo bộ phận ở góc chụp mà ảnh đó không thể thấy được.\n");
         sb.append("- Ghi rõ góc chụp trong observedCondition của từng vết (VD: 'Đèn pha trái vỡ nát — thấy ở ảnh chụp thẳng đầu xe, bên phải của ảnh').\n\n");
 
