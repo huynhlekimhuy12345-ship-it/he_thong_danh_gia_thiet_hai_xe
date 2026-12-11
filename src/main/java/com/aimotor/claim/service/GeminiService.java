@@ -430,6 +430,15 @@ public class GeminiService {
             int tier = confident ? tiers.get((tiers.size() - 1) / 2) : 0;
             String compName = cs.get(0).getName();
             String note = cs.get(0).getNote();
+            // U8 (11/12/2026): chan mau thuan go/thay — can truoc C300 Muc 8 o
+            // CLM-20261211-4241 bi AI chon SUA cho vo can nhua (tien roi 15,7tr
+            // xuong 4,05tr) du mo ta ghi "rach nang, bat buoc thay moi". Vo can
+            // nhua o muc nang (>= 7) thi bat buoc THAY, khong duoc SUA.
+            if ("SUA".equals(action) && votedSev >= 7
+                    && ComponentTableService.normalize(compName).contains("vo can")) {
+                action = "THAY";
+                note = appendNote(note, "backend ép THAY: vỏ cản nhựa mức nặng không gò được");
+            }
             long[] snapped;
             boolean inTable = componentTableService.hasComponent(canon, compName, luxury);
             if (!inTable) {
@@ -950,6 +959,11 @@ public class GeminiService {
         sb.append("- Với mỗi ảnh khách, tự xác định góc chụp từ nội dung ảnh: chụp thẳng ĐẦU xe (thấy lưới tản nhiệt + 2 đèn pha), chụp thẳng ĐUÔI xe (thấy cốp + 2 đèn hậu), chụp SƯỜN TRÁI, chụp SƯỜN PHẢI, hoặc CẬN CẢNH 1 vết.\n");
         sb.append("- Ảnh chụp thẳng đầu/đuôi xe: xe quay mặt về phía người chụp nên bên TRÁI của xe nằm ở bên PHẢI của ảnh, và ngược lại. Biển số đọc xuôi (không bị lật ngược) chứng tỏ ảnh không bị lật — cứ theo quy tắc gương này. Mốc phụ để đối chiếu: VÔ-LĂNG ở bên TRÁI của xe (xe Việt Nam lái trái).\n");
         sb.append("- Chỉ báo 1 bộ phận ở 1 bên: đèn pha, đèn hậu, cửa, gương, tai xe đều có trái/phải riêng. Chỉ báo bên nào THẤY RÕ hư trong ảnh. Không báo cả 2 đèn pha (hoặc cả 2 đèn hậu) cùng hư trừ khi CẢ 2 đều vỡ rõ trong ảnh. 1 đèn vỡ thì chỉ báo đúng 1 đèn — đèn còn lại nguyên vẹn thì KHÔNG được báo.\n");
++        // U8 (11/12/2026): den pha phai 35-39tr van con o ca 4 ban sau U7 — AI
++        // ap dung quy tac guong dung nhung van "doi xung hoa" (thay 1 den vo
++        // thi cho rang den con lai cung vo). Cam suy ra tu doi xung + bat so
++        // anh hu voi anh goc cung goc.
++        sb.append("- KHÔNG SUY RA TỪ ĐỐI XỨNG: thấy 1 đèn pha (hoặc đèn hậu) vỡ thì KHÔNG được kết luận đèn còn lại cũng vỡ — đối xứng không phải là bằng chứng hư hại. Mỗi đèn chỉ được báo khi THẤY RÕ chính nó vỡ trong ảnh. So sánh với ảnh gốc cùng góc (ảnh gốc còn nguyên cả 2 đèn): đèn nào trong ảnh hư vẫn giống hệt ảnh gốc thì KHÔNG được báo hư.\n");
         sb.append("- Mỗi góc chụp chỉ thấy được 1 số bộ phận: ảnh đầu xe chỉ thấy Cản trước, Đèn pha trái/phải, Nắp capo, Kính chắn gió trước; ảnh đuôi xe chỉ thấy Cản sau, Đèn hậu trái/phải, Nắp cốp; ảnh sườn trái chỉ thấy cửa trái, gương trái, tai xe sau trái (và mép cản trước/sau phía trái); ảnh sườn phải tương tự bên phải. Không báo bộ phận ở góc chụp mà ảnh đó không thể thấy được.\n");
         sb.append("- Ghi rõ góc chụp trong observedCondition của từng vết (VD: 'Đèn pha trái vỡ nát — thấy ở ảnh chụp thẳng đầu xe, bên phải của ảnh').\n\n");
 
