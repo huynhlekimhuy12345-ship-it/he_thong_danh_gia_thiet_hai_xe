@@ -762,13 +762,14 @@ function renderResult(r, target){
         + '<p class="dmg-desc">'+d.observedCondition+'</p>'
         + (d.matchedReferenceId?'<p class="dmg-ref"><span class="pill ok">'+d.matchedReferenceId+'</span> '+(d.referenceComparisonNote||'')+'</p>':'<p class="dmg-ref">Không có mẫu tương đương</p>');
       if(d.components && d.components.length){
-        html += '<div class="comp-box"><b>Chi tiết cấu thành bị hư:</b>'
+        html += '<div class="comp-box"><button class="btn ghost comp-toggle" style="padding:6px 10px;font-size:12px" data-count="'+d.components.length+'" onclick="toggleCompBox(this)">▼ Chi tiết cấu thành bị hư ('+d.components.length+')</button>'
+          + '<div class="comp-detail" style="display:none;margin-top:8px">'
           + '<table class="comp-table"><thead><tr><th>Chi tiết</th><th>Sửa / Thay</th><th>Phụ tùng</th><th>Công</th><th>Sơn</th><th>Thành tiền</th></tr></thead><tbody>'
           + d.components.map(c=>'<tr><td>'+esc(c.name||'')+(c.note?'<br><span class="muted" style="font-size:12px">'+esc(c.note)+'</span>':'')+'</td>'
               + '<td>'+(String(c.action||'').toUpperCase()==='THAY'?'<span class="pill warn">Thay mới</span>':'<span class="pill ok">Sửa</span>')+'</td>'
               + '<td class="money">'+fmt(c.partCostVnd||0)+'</td><td class="money">'+fmt(c.laborCostVnd||0)+'</td><td class="money">'+fmt(c.paintCostVnd||0)+'</td>'
               + '<td class="money"><b>'+fmt((c.partCostVnd||0)+(c.laborCostVnd||0)+(c.paintCostVnd||0))+'</b></td></tr>').join('')
-          + '</tbody></table>'
+          + '</tbody></table></div>'
           + (d.repairDays>0?'<div class="dmg-foot">🕐 Thời gian nằm xưởng ước tính: <b>'+d.repairDays+' ngày</b></div>':'')
           + (d.indirectNote?'<div class="dmg-foot" style="color:#fbbf24">⚠️ Thiệt hại gián tiếp (tham khảo, không tính vào bồi thường): '+esc(d.indirectNote)+'</div>':'')
           + '</div>';
@@ -821,6 +822,16 @@ function renderResult(r, target){
   html += '</div>';
   box.innerHTML = html;
   if(!target) box.scrollIntoView({behavior:'smooth'});
+}
+
+// Bang phan tich bo phan gon mac dinh: chi hien nut xuong, bam moi xo chi tiet cau thanh.
+function toggleCompBox(btn){
+  const detail = btn.parentElement.querySelector('.comp-detail');
+  if(!detail) return;
+  const open = detail.style.display === 'none';
+  detail.style.display = open ? '' : 'none';
+  const n = btn.getAttribute('data-count') || '';
+  btn.textContent = open ? '▲ Thu gọn chi tiết cấu thành' : '▼ Chi tiết cấu thành bị hư (' + n + ')';
 }
 
 // ---------- Chinh sua bao cao + in form danh gia ----------
