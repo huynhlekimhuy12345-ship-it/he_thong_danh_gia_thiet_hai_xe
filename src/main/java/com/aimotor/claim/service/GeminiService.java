@@ -943,6 +943,16 @@ public class GeminiService {
         sb.append("Nếu validation.status != OK: damages = [], requiresHumanReview = false (trừ REJECTED thì ghi rõ lý do từ chối). "
                 + "KHÔNG được đoán mò hay đánh giá khi ảnh không đủ yêu cầu.\n\n");
 
+        // U7 (11/12/2026): AI nham trai/phai o anh chup thang dau/duoi xe
+        // (den pha phai 35,4tr luc co luc khong giua 4 lan chay C300) vi anh
+        // khong co nhan goc chup. Day AI tu xac dinh goc chup + quy tac guong.
+        sb.append("XÁC ĐỊNH GÓC CHỤP VÀ TRÁI/PHẢI (làm TRƯỚC khi liệt kê vết — sai bên là sai tiền):\n");
+        sb.append("- Với mỗi ảnh khách, tự xác định góc chụp từ nội dung ảnh: chụp thẳng ĐẦU xe (thấy lưới tản nhiệt + 2 đèn pha), chụp thẳng ĐUÔI xe (thấy cốp + 2 đèn hậu), chụp SƯỜN TRÁI, chụp SƯỜN PHẢI, hoặc CẬN CẢNH 1 vết.\n");
+        sb.append("- Ảnh chụp thẳng đầu/đuôi xe: xe quay mặt về phía người chụp nên bên TRÁI của xe nằm ở bên PHẢI của ảnh, và ngược lại. Biển số đọc xuôi (không bị lật ngược) chứng tỏ ảnh không bị lật — cứ theo quy tắc gương này. Mốc phụ để đối chiếu: VÔ-LĂNG ở bên TRÁI của xe (xe Việt Nam lái trái).\n");
+        sb.append("- Chỉ báo 1 bộ phận ở 1 bên: đèn pha, đèn hậu, cửa, gương, tai xe đều có trái/phải riêng. Chỉ báo bên nào THẤY RÕ hư trong ảnh. Không báo cả 2 đèn pha (hoặc cả 2 đèn hậu) cùng hư trừ khi CẢ 2 đều vỡ rõ trong ảnh. 1 đèn vỡ thì chỉ báo đúng 1 đèn — đèn còn lại nguyên vẹn thì KHÔNG được báo.\n");
+        sb.append("- Mỗi góc chụp chỉ thấy được 1 số bộ phận: ảnh đầu xe chỉ thấy Cản trước, Đèn pha trái/phải, Nắp capo, Kính chắn gió trước; ảnh đuôi xe chỉ thấy Cản sau, Đèn hậu trái/phải, Nắp cốp; ảnh sườn trái chỉ thấy cửa trái, gương trái, tai xe sau trái (và mép cản trước/sau phía trái); ảnh sườn phải tương tự bên phải. Không báo bộ phận ở góc chụp mà ảnh đó không thể thấy được.\n");
+        sb.append("- Ghi rõ góc chụp trong observedCondition của từng vết (VD: 'Đèn pha trái vỡ nát — thấy ở ảnh chụp thẳng đầu xe, bên phải của ảnh').\n\n");
+
         sb.append("BƯỚC 2 - ĐÁNH GIÁ THIỆT HẠI (chỉ làm khi validation.status = OK):\n");
         sb.append("1) CHỐNG TRÙNG LẶP: khách chụp 1 xe từ nhiều góc; cùng 1 vết hư hại xuất hiện ở nhiều ảnh chỉ được tính bồi thường 1 LẦN DUY NHẤT. Gộp các ảnh cùng vết trước khi tính tiền.\n");
         sb.append("2) ĐỐI CHIẾU CHUẨN XÁC: với mỗi vết hư hại, so bộ phận + mức độ với từng ảnh mẫu, chọn matchedReferenceId có mức độ tương đương nhất, "
@@ -993,6 +1003,7 @@ public class GeminiService {
         sb.append("d) KHỚP TIỀN: tiền từng vết do backend tính từ các chi tiết, AI chỉ kiểm tra số vết và mức độ, không tự cộng tiền. Chi tiết ẩn không thấy trong ảnh -> bỏ khỏi components, ghi vào indirectNote.\n");
         sb.append("e) TRÙNG LẶP LẦN CUỐI: 2 vết cùng bộ phận + cùng bên mà thực chất là 1 vết chụp từ 2 góc -> gộp thành 1 vết (giữ mô tả chi tiết hơn), không tính tiền 2 lần.\n");
         sb.append("f) KHÔNG CHẮC THÌ NÓI THẲNG: vết nào sau rà soát vẫn không chắc chắn (ảnh mờ, thiếu góc, vết quá nhỏ) thì giữ lại nhưng hạ confidenceScore xuống dưới 0.5, đặt requiresHumanReview = true và ghi rõ lý do trong humanReviewReason. Tuyệt đối không nâng mức độ/giá lên để 'phòng hờ'.\n");
+        sb.append("g) KIỂM TRA TRÁI/PHẢI LẦN CUỐI: rà từng vết có trái/phải — vết đó có thật sự ở bên đó không (đối chiếu góc chụp + quy tắc gương + vị trí vô-lăng)? 2 vết cùng loại (VD 2 đèn pha) mà chỉ 1 bên vỡ rõ trong ảnh thì XÓA vết bên kia, chỉ giữ vết bên vỡ thật.\n");
         return sb.toString();
     }
 
