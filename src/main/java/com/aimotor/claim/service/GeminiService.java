@@ -428,6 +428,10 @@ public class GeminiService {
                 if (pair[1].equals(d.getPartName())) b = d;
             }
             if (a == null || b == null) continue;
+            // U9.1 (11/12/2026): ca 2 den deu vo that — neu AI tu tin ve ca 2
+            // (du da so) thi GIU CA 2, khong gop. Chi gop khi co it nhat 1 ben
+            // thieu da so (kha nang la bao trung 1 den that).
+            if (a.getRunsSeen() >= need && b.getRunsSeen() >= need) continue;
             GeminiAssessmentResult.Damage keep, drop;
             if (a.getRunsSeen() != b.getRunsSeen()) {
                 keep = a.getRunsSeen() > b.getRunsSeen() ? a : b;
