@@ -510,8 +510,32 @@ public class GeminiService {
                 action = "THAY";
                 note = appendNote(note, "backend ép THAY: vỏ cản nhựa mức nặng không gò được");
             }
-            long[] snapped;
+            // U11 (13/12/2026): linh kien con dat tien (khong phai cum chinh
+            // theo bang gia dong xe) muon tinh THAY phai co bang chung manh:
+            // da so ro ret trong so lan nhac linh kien (>= 2/3) VA hon nua so
+            // lan thay vet da bo phieu THAY. Sat sao thi mac dinh SUA + gan co
+            // giam dinh vien. Ly do: Tappi cua truoc trai o CLM-20261213-3582
+            // lat THAY 9,014tr vs SUA 1,9tr (lech 7,426tr) du cua la vet da so
+            // 6/9 — quy tac thieu so cua U10 khong cham toi duoc. Muc >= 9
+            // (pha huy gan hoan toan) duoc mien, giong U10.
             boolean inTable = componentTableService.hasComponent(canon, compName, luxury);
+            if ("THAY".equals(action) && confident && votedSev < 9 && inTable
+                    && priceTableService.modelPartKeyForComponent(canon, partName, compName) == null) {
+                long[] thaySnap = componentTableService.snapComponent(canon, compName, "THAY", tier, luxury);
+                long thayTotal = thaySnap[0] + thaySnap[1] + thaySnap[2];
+                boolean strongVote = thayCount * 3 >= cs.size() * 2 && thayCount * 2 > group.size();
+                if (thayTotal > 3_000_000L && !strongVote) {
+                    action = "SUA";
+                    note = appendNote(note, "backend giữ SUA: phiếu thay " + thayCount + "/" + cs.size()
+                            + " chưa đủ mạnh cho linh kiện đắt tiền, cần giám định viên xác nhận");
+                }
+            }
+            // U11: ghi phieu thay/sua khi bo phieu khong dong thuan, de file
+            // chan doan cho thay quyet dinh nao dang lat qua lat lai.
+            if (thayCount > 0 && thayCount < cs.size()) {
+                note = appendNote(note, "phiếu thay " + thayCount + "/" + cs.size());
+            }
+            long[] snapped;
             if (!inTable) {
                 // Chi tiet khong co trong bang: giu lai de giam dinh vien thay, tien = 0.
                 snapped = new long[]{0, 0, 0};
@@ -558,6 +582,19 @@ public class GeminiService {
                 long cost = c.getPartCostVnd() + c.getLaborCostVnd() + c.getPaintCostVnd();
                 return n.contains("son mat ngoai") && cost > 0;
             });
+        }
+        // U11 (13/12/2026): "cong thao lap cua (sang do)" chi hop ly khi vo
+        // thay moi that (sang linh kien sang vo moi). O CLM-20261213-3582 vo
+        // cua chi SUA ma van tinh 950k sang do. Khong co chi tiet vo nao THAY
+        // thi bo dong nay, giong cach U9 bo dong son trung.
+        boolean shellReplaced = false;
+        for (GeminiAssessmentResult.Component c : out) {
+            String n = ComponentTableService.normalize(c.getName());
+            if ((n.contains("ton vo") || n.contains("vo can") || n.contains("ton capo"))
+                    && "THAY".equalsIgnoreCase(c.getAction())) { shellReplaced = true; break; }
+        }
+        if (!shellReplaced) {
+            out.removeIf(c -> ComponentTableService.normalize(c.getName()).contains("sang do"));
         }
         // U10 (11/12/2026): den pha vo nat hoan toan (Muc >= 9) phai kem
         // Ballast / driver LED (thay moi). AI luc co luc khong — 3853 co
