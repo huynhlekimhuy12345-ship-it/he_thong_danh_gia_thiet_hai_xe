@@ -229,9 +229,25 @@ public class GeminiService {
         long total = 0;
         boolean needsVinQuote = false;
         boolean modelFallback = false;
+        // U13 (14/12/2026): den pha/den hau bi chia phieu trai/phai giua cac
+        // lan chay thi cong bang chung cua ca 2 nhan de xet da so khi tinh
+        // tien. Den vo la chac chan, AI chi khong chac ben nao — tien khong
+        // duoc tut xuong nac min chi vi nhan bi chia. CLM-20261214-5386: den
+        // pha trai 4/9 bi xep thieu so, Ballast tut 5,55tr xuong 2,4tr, tong
+        // den 37,806tr thay vi 41,096tr. Nhan trai/phai van gan co giam dinh
+        // vien xac nhan o dedupPairedLights (U9).
+        Map<String, Integer> lightEvidence = new LinkedHashMap<>();
+        for (List<GeminiAssessmentResult.Damage> g : groups.values()) {
+            String canon = priceTableService.canonicalPart(g.get(0).getPartName());
+            if ("Đèn pha".equals(canon) || "Đèn hậu".equals(canon)) {
+                lightEvidence.merge(canon, g.size(), Integer::sum);
+            }
+        }
         for (Map.Entry<String, List<GeminiAssessmentResult.Damage>> e : groups.entrySet()) {
             List<GeminiAssessmentResult.Damage> g = e.getValue();
-            boolean confident = g.size() >= need;
+            String canonPart = priceTableService.canonicalPart(g.get(0).getPartName());
+            boolean confident = g.size() >= need
+                    || lightEvidence.getOrDefault(canonPart, 0) >= need;
             if (confident) confidentCount++;
             // Muc do: trung vi thap (VD [7,8] -> 7, [6,7,8] -> 7).
             List<Integer> sevs = new ArrayList<>();
