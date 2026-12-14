@@ -233,7 +233,7 @@ public class PriceTableService {
     }
 
     // ------------------------------------------------------------ Bang gia theo dung dong xe
-    // (model-price-table.json v1.3, 49 dong xe, 132 gia that). Gia phu tung lay
+    // (model-price-table.json v1.5, 53 dong xe, 144 gia that). Gia phu tung lay
     // theo dung dong xe truoc; bang gia chung o tren chi la fallback.
 
     /** Ma dong xe viet tat khong co trong nhan bang gia (VD E200/E300 chi co trong ngoac cua E-Class). */
@@ -241,8 +241,9 @@ public class PriceTableService {
             Map.entry("e200", "eClass"), Map.entry("e300", "eClass"),
             Map.entry("520i", "bmw5"), Map.entry("530i", "bmw5"),
             Map.entry("hrv", "hrv"), Map.entry("crv", "crv"), Map.entry("cx5", "cx5"),
+            Map.entry("cx3", "cx3"),
             Map.entry("vf3", "vf3"), Map.entry("vf5", "vf5"),
-            Map.entry("vf6", "vf6"), Map.entry("vf7", "vf7"));
+            Map.entry("vf6", "vf6"), Map.entry("vf7", "vf7"), Map.entry("vf8", "vf8"));
 
     /**
      * Chi tiet trong bang gia chi tiet dai dien cho CA BO PHAN (vo/cum thay moi):
@@ -406,6 +407,7 @@ public class PriceTableService {
             }
         }
         String found = null;
+        int foundLabelTokens = Integer.MAX_VALUE;
         for (ModelInfo m : modelInfos()) {
             List<String> labelTokens = List.of(normalize(m.label()).split(" "));
             boolean allModel = true;
@@ -418,8 +420,14 @@ public class PriceTableService {
                 if (labelTokens.contains(b)) { brandOk = true; break; }
             }
             if (!brandOk) continue;
-            if (found != null) return null; // mo ho: 2 dong xe cung khop
-            found = m.key();
+            // Nhieu dong cung khop (VD "Innova" khop ca Innova va Innova Cross):
+            // uu tien nhan ngan nhat = khop sat nhat; hoa nhau thi mo ho, tra null.
+            if (labelTokens.size() < foundLabelTokens) {
+                found = m.key();
+                foundLabelTokens = labelTokens.size();
+            } else if (labelTokens.size() == foundLabelTokens) {
+                return null;
+            }
         }
         return found;
     }
