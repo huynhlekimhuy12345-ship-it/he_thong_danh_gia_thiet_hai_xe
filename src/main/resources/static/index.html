@@ -784,19 +784,8 @@ function renderResult(r, target){
     const ded = r.deductibleVnd||0;
     const net = keepingOld ? Math.max(0, prevTotal - ded)
       : ((r.netCompensationVnd!=null && r.netCompensationVnd!==undefined) ? r.netCompensationVnd : Math.max(0, effTotal - ded));
-    if(changes.length){
-      html += '<div style="margin-top:14px"><b>🔁 Thay đổi so với lần thẩm định trước</b>'
-        + '<table class="comp-table" style="margin-top:8px"><thead><tr><th>Bộ phận</th><th>Thay đổi</th><th>Mức độ</th><th>Nấc</th><th>Tiền cũ</th><th>Tiền mới</th><th>AI thấy</th></tr></thead><tbody>'
-        + changes.map(c=>'<tr><td>'+esc(c.partName||'')+'</td>'
-            + '<td>'+(c.change==='ADDED'?'➕ Vết mới':c.change==='REMOVED'?'➖ Đã bỏ':'🔄 Đã đổi')+'</td>'
-            + '<td>'+(c.oldSeverity>0?'Mức '+c.oldSeverity:'—')+' → '+(c.newSeverity>0?'Mức '+c.newSeverity:'—')+'</td>'
-            + '<td>'+(c.oldTier>=0?c.oldTier:'—')+' → '+(c.newTier>=0?c.newTier:'—')+'</td>'
-            + '<td class="money">'+fmt(c.oldMoney||0)+'</td><td class="money">'+fmt(c.newMoney||0)+'</td>'
-            + '<td>'+(c.change==='REMOVED'?(c.oldRunsSeen>0?c.oldRunsSeen+'/9':'—'):(c.newRunsSeen>0?c.newRunsSeen+'/9':'—'))+'</td></tr>').join('')
-        + '</tbody></table></div>';
-    }
     if(prevTotal>0 && Math.abs((r.totalCompensationVnd||0) - prevTotal) > 5000000){
-      html += '<div class="banner warn" style="margin-top:14px"><b>⚠️ Tổng đổi '+fmt(Math.abs((r.totalCompensationVnd||0) - prevTotal))+' so với lần trước</b> — đã tự áp dụng tổng mới, xem vết đổi bên trên; bấm <b>Giữ số cũ</b> nếu muốn quay lại tổng cũ ('+fmt(prevTotal)+'). Bằng chứng AI (số lần chạy thấy từng vết + mức độ đã bỏ phiếu) đính kèm trong bảng thay đổi bên trên.</div>';
+      html += '<div class="banner warn" style="margin-top:14px"><b>⚠️ Tổng đổi '+fmt(Math.abs((r.totalCompensationVnd||0) - prevTotal))+' so với lần trước</b> — đã tự áp dụng tổng mới; bấm <b>Giữ số cũ</b> nếu muốn quay lại tổng cũ ('+fmt(prevTotal)+').</div>';
     }
     html += '<div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">'
       + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại ước tính</span><b>'+fmt(effTotal)+'</b></div>'
