@@ -638,10 +638,29 @@ public class GeminiService {
         if (votedSev >= 9 && ComponentTableService.normalize(canon).contains("den pha")) {
             boolean hasBallast = false;
             int clusterTier = 1;
+            GeminiAssessmentResult.Component ballastComp = null;
             for (GeminiAssessmentResult.Component c : out) {
                 String n = ComponentTableService.normalize(c.getName());
-                if (n.contains("ballast") || n.contains("driver")) hasBallast = true;
+                if (n.contains("ballast") || n.contains("driver")) { hasBallast = true; ballastComp = c; }
                 if (n.contains("nguyen cum den pha")) clusterTier = c.getPriceTier();
+            }
+            // U14 (14/12/2026): Ballast do AI tu bao thi khoa nac theo cum den
+            // chinh. Driver LED di kem cum den, cung hang cung doi xe — khong
+            // co chuyen cum nac cao ma driver nac thap. O CLM-20261214-8778
+            // Ballast bi bo phieu nac rieng thap hon cum, tong den 39,521tr
+            // thay vi 41,096tr (lech 1,575tr) cho cung mot cum den vo nat.
+            // Khoa nac khong khoa muc do: tien van theo muc hu AI cham, den
+            // hu nhe sua thi khong co tien Ballast.
+            if (ballastComp != null && "THAY".equalsIgnoreCase(ballastComp.getAction())
+                    && ballastComp.getPriceTier() != clusterTier
+                    && componentTableService.hasComponent(canon, ballastComp.getName(), luxury)) {
+                long[] snapped = componentTableService.snapComponent(canon, ballastComp.getName(), "THAY", clusterTier, luxury);
+                ballastComp.setPriceTier(clusterTier);
+                ballastComp.setPartCostVnd(snapped[0]);
+                ballastComp.setLaborCostVnd(snapped[1]);
+                ballastComp.setPaintCostVnd(snapped[2]);
+                ballastComp.setNote(appendNote(ballastComp.getNote(),
+                        "backend khóa nấc Ballast theo cụm đèn chính (driver đi kèm cụm)"));
             }
             if (!hasBallast && componentTableService.hasComponent(canon, "Ballast / driver LED", luxury)) {
                 long[] ballastSnapped = componentTableService.snapComponent(canon, "Ballast / driver LED", "THAY", clusterTier, luxury);
