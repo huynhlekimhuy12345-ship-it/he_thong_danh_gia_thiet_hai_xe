@@ -8,7 +8,7 @@ Ra:    db/price-data.sql  (schema + INSERT, de xem/sua bang tay)
 
 Nguon du lieu:
   - src/main/resources/price-table.json       : bang gia 33 muc + 20 nguon + 4 moc tong
-  - src/main/resources/model-price-table.json : bang gia that theo tung dong xe, 53 model, 152 gia + 297 o trong bao gia theo VIN
+  - src/main/resources/model-price-table.json : bang gia that theo tung dong xe, 53 model, 165 gia + 284 o trong bao gia theo VIN
   - Bang CASES ben duoi                     : 14 case thuc te MoMo (42 anh, 3 anh/case)
 """
 import json
@@ -113,13 +113,13 @@ CREATE TABLE IF NOT EXISTS price_sources (
     used_for TEXT
 );
 
--- 53 dong xe co trong bang gia that theo model (model-price-table.json v1.6)
+-- 53 dong xe co trong bang gia that theo model (model-price-table.json v1.7)
 CREATE TABLE IF NOT EXISTS vehicle_models (
     model_key TEXT PRIMARY KEY,
     label     TEXT NOT NULL
 );
 
--- 152 dong gia cong khai: gia thay moi that cua bo phan tren dung dong xe.
+-- 165 dong gia cong khai: gia thay moi that cua bo phan tren dung dong xe.
 -- Gia hang thuong CHUA gom VAT 10% va cong lap (xem cot includes/note).
 CREATE TABLE IF NOT EXISTS model_part_prices (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -135,7 +135,7 @@ CREATE TABLE IF NOT EXISTS model_part_prices (
     variant     TEXT
 );
 
--- 297 o CHUA co gia cong khai: backend tra cuu thay o nay thi co bao gia theo VIN,
+-- 284 o CHUA co gia cong khai: backend tra cuu thay o nay thi co bao gia theo VIN,
 -- tuyet doi khong nhan gia xe khac sang.
 CREATE TABLE IF NOT EXISTS model_part_prices_missing (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -308,9 +308,9 @@ def main():
         "price_sources": 21, "price_items": 33, "case_level_anchors": 4,
         "reference_cases": 33, "reference_photos": 101,
         "vehicle_models": 53,
-        "model_part_prices": 152,
-        "model_part_prices_missing": 297,
-        "model_price_sources": 85,
+        "model_part_prices": 165,
+        "model_part_prices_missing": 284,
+        "model_price_sources": 91,
         "model_paint_labor": len(paint_labor_rows),
     }
     ok = True

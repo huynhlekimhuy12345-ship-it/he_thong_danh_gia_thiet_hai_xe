@@ -37,12 +37,9 @@
     "morning:rearFender",
     "i10:headlight",
     "i10:taillight",
-    "city:frontBumper",
     "city:rearDoor",
     "city:rearFender",
     "city:doorSpeaker",
-    "civic:frontBumper",
-    "civic:rearBumper",
     "civic:rearDoor",
     "civic:rearFender",
     "civic:doorSpeaker",
@@ -57,7 +54,6 @@
     "k3:rearDoor",
     "k3:rearFender",
     "k3:doorSpeaker",
-    "innova:rearBumper",
     "innova:rearDoor",
     "innova:rearFender",
     "innova:doorSpeaker",
@@ -102,8 +98,6 @@
     "crv:rearDoor",
     "crv:rearFender",
     "crv:doorSpeaker",
-    "cx5:frontBumper",
-    "cx5:rearBumper",
     "cx5:rearDoor",
     "cx5:rearFender",
     "cx5:doorSpeaker",
@@ -204,20 +198,15 @@
     "mgzs:rearDoor",
     "mgzs:rearFender",
     "mgzs:doorSpeaker",
-    "corollaAltis:frontBumper",
     "corollaAltis:rearBumper",
-    "corollaAltis:rearDoor",
     "corollaAltis:rearFender",
     "corollaAltis:doorSpeaker",
-    "hilux:frontBumper",
     "hilux:rearBumper",
-    "hilux:windshield",
     "hilux:rearDoor",
     "hilux:rearFender",
     "hilux:doorSpeaker",
     "wigo:frontBumper",
     "wigo:rearBumper",
-    "wigo:taillight",
     "wigo:windshield",
     "wigo:rearDoor",
     "wigo:rearFender",
@@ -231,7 +220,6 @@
     "swift:doorSpeaker",
     "triton:frontBumper",
     "triton:rearBumper",
-    "triton:headlight",
     "triton:windshield",
     "triton:rearDoor",
     "triton:rearFender",
@@ -268,7 +256,6 @@
     "carens:doorSpeaker",
     "sorento:frontBumper",
     "sorento:rearBumper",
-    "sorento:headlight",
     "sorento:windshield",
     "sorento:rearDoor",
     "sorento:rearFender",
@@ -2242,6 +2229,136 @@
       "includes": "part-only (VAT/labor not stated)",
       "source": "Phụ tùng ô tô Minh Anh 4.350.000đ + Thành Dũng 4.800.000đ (đọc 14/12/2026, 2 nguồn lệch giá)",
       "note": "2 nguồn độc lập cùng mã cụm NGOÀI 92402S1600/92401S1600 (Santa Fe 2021 TM facelift) nhưng lệch 450.000đ — ghi khoảng cả hai, không lấy trung bình. Cụm trong trên cửa hậu mã 92403S1600/92404S1600: 3.820.000đ (Minh Anh, 1 nguồn) — ghi tách riêng, không cộng gộp. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "innova",
+      "part": "rearBumper",
+      "minVnd": 4510000,
+      "maxVnd": 4510000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình. Cản sau Innova AN140 2016, danh mục thân vỏ chính hãng Vietparts, thiếu mã. Không gồm VAT/sơn/công (nguồn không nêu)."
+    },
+    {
+      "model": "city",
+      "part": "frontBumper",
+      "minVnd": 770000,
+      "maxVnd": 770000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất) — HÀNG THAY THẾ ĐỜI CŨ",
+      "note": "CHỈ HÀNG THAY THẾ TYG-TW đời City 2002–2007 — KHÔNG áp cho City đời mới. 1 nguồn duy nhất, tin cậy thấp–trung bình. Cản đời mới vẫn không có giá công khai."
+    },
+    {
+      "model": "civic",
+      "part": "frontBumper",
+      "minVnd": 770000,
+      "maxVnd": 770000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất) — HÀNG THAY THẾ ĐỜI CŨ",
+      "note": "CHỈ HÀNG THAY THẾ TYG-TW Civic thế hệ 8 đời 2006–2011 — KHÔNG áp cho Civic đời mới. 1 nguồn duy nhất, tin cậy thấp–trung bình."
+    },
+    {
+      "model": "civic",
+      "part": "rearBumper",
+      "minVnd": 770000,
+      "maxVnd": 770000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất) — HÀNG THAY THẾ ĐỜI CŨ",
+      "note": "CHỈ HÀNG THAY THẾ TYG-TW Civic thế hệ 8 đời 2006 — KHÔNG áp cho Civic đời mới. 1 nguồn duy nhất, tin cậy thấp–trung bình."
+    },
+    {
+      "model": "cx5",
+      "part": "frontBumper",
+      "minVnd": 1210000,
+      "maxVnd": 1210000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất) — HÀNG THAY THẾ ĐỜI CŨ",
+      "note": "CHỈ HÀNG THAY THẾ TYG CX-5 KE 2012–2016 — KHÔNG áp cho KF 2017–nay. 1 nguồn duy nhất, tin cậy trung bình."
+    },
+    {
+      "model": "cx5",
+      "part": "rearBumper",
+      "minVnd": 1210000,
+      "maxVnd": 1210000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất) — HÀNG THAY THẾ ĐỜI CŨ",
+      "note": "CHỈ HÀNG THAY THẾ TYG CX-5 KE 2012–2016 — KHÔNG áp cho KF 2017–nay. 1 nguồn duy nhất, tin cậy trung bình."
+    },
+    {
+      "model": "corollaAltis",
+      "part": "frontBumper",
+      "minVnd": 3000000,
+      "maxVnd": 4730000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts 4.730.000đ (Altis 2015) + Phụ Tùng Ô Tô Uy Tín 3.000.000đ mã 521190Z982 (2017–2020), đọc 14/12/2026",
+      "note": "MÂU THUẪN 2 nguồn/khác đời — ghi khoảng cả hai, không lấy trung bình. Altis 2022+ không có giá công khai. Không gồm VAT/sơn/công."
+    },
+    {
+      "model": "corollaAltis",
+      "part": "rearDoor",
+      "minVnd": 10725000,
+      "maxVnd": 10725000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy thấp–trung bình. Cánh cửa sau phải Altis 2014, thiếu mã, không rõ vỏ trần hay kèm phụ kiện. Không gồm VAT/sơn/công."
+    },
+    {
+      "model": "hilux",
+      "part": "frontBumper",
+      "minVnd": 3100000,
+      "maxVnd": 3100000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vnpart — vnpart.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình. Cản trước Hilux Revo 2016, mã 521190K840, trang không nêu chính hãng hay thay thế — cần hỏi nhà bán. Không gồm VAT/sơn/công."
+    },
+    {
+      "model": "hilux",
+      "part": "windshield",
+      "minVnd": 5225000,
+      "maxVnd": 5225000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình–khá. Kính chắn gió Hilux E 2016 chính hãng Toyota, mã 561010k330. Không gồm VAT/công lắp/keo."
+    },
+    {
+      "model": "sorento",
+      "part": "headlight",
+      "minVnd": 14800000,
+      "maxVnd": 14800000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Xe5s.vn / Thành Dũng Hà Nội (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình–khá. Đèn pha Sorento MQ4 2021–2023 chính hãng Mobis, mã 92101P2160 (bên trái). Không gồm VAT/công."
+    },
+    {
+      "model": "triton",
+      "part": "headlight",
+      "minVnd": 2800000,
+      "maxVnd": 7800000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng Mitsubishi An Việt — phutungmitsubishi.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình–thấp, thiếu mã/bên, bảng ghi tham khảo. Khoảng theo đời: halogen 2016–2018 = 2.800.000đ, facelift 2020–2021 = 7.800.000đ (chưa rõ halogen/LED, cần VIN tách bản)."
+    },
+    {
+      "model": "wigo",
+      "part": "taillight",
+      "minVnd": 1450000,
+      "maxVnd": 1450000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "VNPART — vnpart.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình. Đèn hậu Wigo đời đầu 2018–2022 chính hãng, mã 81551BZ300/81561BZ300 — KHÔNG áp thế hệ 2023–nay. Không gồm VAT/công."
     }
   ],
   "rules": [
@@ -2678,8 +2795,38 @@
       "name": "Phụ tùng ô tô Minh Anh — đèn hậu Santa Fe 2021 (đợt 14/12/2026)",
       "url": "https://phutungkia.vn/san-pham/den-hau-ngoai-xe-santafe-2021-chinh-hang-gia-bao-nhieu/",
       "usedFor": "Santa Fe taillight cụm ngoài 4.350.000đ, cụm trong 3.820.000đ"
+    },
+    {
+      "name": "Vietparts — thân vỏ/TYG City/Civic/CX-5/Innova/Altis/Hilux (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://vietparts.vn/phu-tung-than-vo-guong.html?page=9",
+      "usedFor": "Innova rearBumper, City/Civic/CX-5 bumpers TYG, Altis frontBumper/rearDoor, Hilux windshield"
+    },
+    {
+      "name": "Phụ Tùng Ô Tô Uy Tín (Thành Dũng) — cản trước Altis 2017 (đợt 14/12/2026)",
+      "url": "https://phutungotouytin.vn/san-pham/can-truoc-xe-toyota-altis-2017/",
+      "usedFor": "Altis frontBumper 3.000.000đ"
+    },
+    {
+      "name": "Vnpart — cản trước Hilux Revo 521190K840 (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://vnpart.vn/toyota.html?cat=56&price=3000000-4000000",
+      "usedFor": "Hilux frontBumper 3.100.000đ"
+    },
+    {
+      "name": "Xe5s.vn / Thành Dũng — đèn pha Sorento MQ4 (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-pha-kia-sorento-2021-2023-24117.html",
+      "usedFor": "Sorento headlight 14.800.000đ"
+    },
+    {
+      "name": "Phụ tùng Mitsubishi An Việt — bảng giá Triton (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://phutungmitsubishi.vn/bang-gia-phu-tung-mitsubishi",
+      "usedFor": "Triton headlight 2.800.000–7.800.000đ"
+    },
+    {
+      "name": "VNPART — đèn hậu Wigo 2019 (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://vnpart.vn/toyota.html?cat=531&price=1000000-2000000",
+      "usedFor": "Wigo taillight 1.450.000đ"
     }
   ],
   "updated": "2026-12-14",
-  "version": "1.6"
+  "version": "1.7"
 }
