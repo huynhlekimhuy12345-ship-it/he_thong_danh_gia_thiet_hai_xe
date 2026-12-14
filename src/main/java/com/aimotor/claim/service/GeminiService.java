@@ -530,6 +530,25 @@ public class GeminiService {
                             + " chưa đủ mạnh cho linh kiện đắt tiền, cần giám định viên xác nhận");
                 }
             }
+            // U12 (14/12/2026): cum chinh / vo theo bang gia dong xe (vo can,
+            // ton vo, nguyen cum den...) muon tinh THAY o muc trung binh
+            // (< 8) phai co phieu manh nhu U11: >= 2/3 lan nhac linh kien VA
+            // hon nua so lan thay vet bo phieu THAY. Hoa phieu thi mac dinh
+            // SUA + gan co giam dinh vien. Ly do: vo can sau C300 o
+            // CLM-20261214-1167 hoa phieu 3/6 o Muc 6, luat hoa -> THAY lam
+            // tien nhay 1,7tr len 11,211tr (lech 9,83tr) du ghi chu AI ghi
+            // "go nhiet va son lai". Hoa phieu nghia la chua co bang chung vo
+            // khong phuc hoi duoc; vo nhua Muc 6 go nhiet duoc. Muc >= 8 duoc
+            // mien (vung cua guard U8/U10: vo can muc nang bat buoc THAY).
+            if ("THAY".equals(action) && confident && votedSev < 8
+                    && priceTableService.modelPartKeyForComponent(canon, partName, compName) != null) {
+                boolean strongVote = thayCount * 3 >= cs.size() * 2 && thayCount * 2 > group.size();
+                if (!strongVote) {
+                    action = "SUA";
+                    note = appendNote(note, "backend giữ SUA: phiếu thay " + thayCount + "/" + cs.size()
+                            + " chưa đủ mạnh cho cụm chính ở mức trung bình, cần giám định viên xác nhận");
+                }
+            }
             // U11: ghi phieu thay/sua khi bo phieu khong dong thuan, de file
             // chan doan cho thay quyet dinh nao dang lat qua lat lai.
             if (thayCount > 0 && thayCount < cs.size()) {
