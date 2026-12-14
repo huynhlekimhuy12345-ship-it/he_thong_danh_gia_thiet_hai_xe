@@ -558,7 +558,12 @@ public class GeminiService {
             // mien (vung cua guard U8/U10: vo can muc nang bat buoc THAY).
             if ("THAY".equals(action) && confident && votedSev < 8
                     && priceTableService.modelPartKeyForComponent(canon, partName, compName) != null) {
-                boolean strongVote = thayCount * 3 >= cs.size() * 2 && thayCount * 2 > group.size();
+                // U15 (14/12/2026): noi nguong U12 tu >= 2/3 xuong da so ro
+                // (hon nua so lan nhac linh kien VA hon nua so lan thay vet).
+                // Nguong 2/3 chan ca da so that: can truoc Muc 7 o
+                // CLM-20261214-4997 phieu thay 5/8 bi ep SUA, tien tut
+                // 14,238tr xuong 3,507tr. Hoa phieu 3/6 van bi chan nhu cu.
+                boolean strongVote = thayCount * 2 > cs.size() && thayCount * 2 > group.size();
                 if (!strongVote) {
                     action = "SUA";
                     note = appendNote(note, "backend giữ SUA: phiếu thay " + thayCount + "/" + cs.size()
