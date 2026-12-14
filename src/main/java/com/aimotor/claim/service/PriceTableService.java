@@ -233,7 +233,7 @@ public class PriceTableService {
     }
 
     // ------------------------------------------------------------ Bang gia theo dung dong xe
-    // (model-price-table.json v1.5, 53 dong xe, 144 gia that). Gia phu tung lay
+    // (model-price-table.json v1.6, 53 dong xe, 152 gia that). Gia phu tung lay
     // theo dung dong xe truoc; bang gia chung o tren chi la fallback.
 
     /** Ma dong xe viet tat khong co trong nhan bang gia (VD E200/E300 chi co trong ngoac cua E-Class). */

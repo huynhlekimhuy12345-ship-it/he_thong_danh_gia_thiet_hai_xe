@@ -85,7 +85,6 @@
     "yaris:doorSpeaker",
     "raize:frontBumper",
     "raize:rearBumper",
-    "raize:headlight",
     "raize:windshield",
     "raize:rearDoor",
     "raize:rearFender",
@@ -100,7 +99,6 @@
     "crv:frontBumper",
     "crv:rearBumper",
     "crv:headlight",
-    "crv:taillight",
     "crv:rearDoor",
     "crv:rearFender",
     "crv:doorSpeaker",
@@ -117,7 +115,6 @@
     "creta:rearDoor",
     "creta:rearFender",
     "creta:doorSpeaker",
-    "tucson:frontBumper",
     "tucson:rearBumper",
     "tucson:headlight",
     "tucson:taillight",
@@ -147,10 +144,7 @@
     "velozCross:rearDoor",
     "velozCross:rearFender",
     "velozCross:doorSpeaker",
-    "xpander:frontBumper",
     "xpander:rearBumper",
-    "xpander:headlight",
-    "xpander:taillight",
     "xpander:rearDoor",
     "xpander:rearFender",
     "xpander:doorSpeaker",
@@ -164,8 +158,6 @@
     "sonet:doorSpeaker",
     "santaFe:frontBumper",
     "santaFe:rearBumper",
-    "santaFe:headlight",
-    "santaFe:taillight",
     "santaFe:rearDoor",
     "santaFe:rearFender",
     "santaFe:doorSpeaker",
@@ -2170,6 +2162,86 @@
       "includes": "part-only (VAT/labor not stated)",
       "source": "xe5s.vn (đọc 10/12/2026, 1 nguồn duy nhất — HÀNG THAY THẾ; 14/12 mở lại trang lỗi 429)",
       "note": "CHỈ HÀNG THAY THẾ TYC (Đài Loan), mã hàng 11-C683/C684, Yaris 2014–2017 (XP150) — KHÔNG phải đèn zin Toyota. Đèn hậu CHÍNH HÃNG Yaris vẫn không có giá công khai. Số ghi nhận khi đọc trực tiếp đợt 10/12/2026; đợt 14/12 trang lỗi 429 không đọc lại được. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "xpander",
+      "part": "frontBumper",
+      "minVnd": 3200000,
+      "maxVnd": 3200000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng Mitsubishi An Việt — phutungmitsubishi.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình. Xpander facelift 2022–2023, trang ghi 'chuẩn xịn chính hãng', không niêm yết mã, bảng ghi 'chỉ mang tính chất tham khảo'. XUNG ĐỘT: Vietparts niêm yết 6.237.000đ đời ghi 2017 — ghi cả hai phía, đối chiếu VIN trước khi chốt. Không gồm VAT/sơn/công (nguồn không nêu)."
+    },
+    {
+      "model": "xpander",
+      "part": "headlight",
+      "minVnd": 3150000,
+      "maxVnd": 3150000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng Mitsubishi An Việt — phutungmitsubishi.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình–thấp. Đèn pha HALOGEN Xpander facelift 2022–2023 — KHÔNG áp cho bản LED Premium/Cross. Thiếu mã/bên trái-phải. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "xpander",
+      "part": "taillight",
+      "minVnd": 2850000,
+      "maxVnd": 2850000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng Mitsubishi An Việt — phutungmitsubishi.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình–thấp. Đèn hậu miếng NGOÀI, Xpander facelift 2022–2023; miếng trong trên cốp cùng bảng 2.650.000đ — ghi tách riêng, không cộng gộp. Thiếu mã/bên. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "tucson",
+      "part": "frontBumper",
+      "minVnd": 4928000,
+      "maxVnd": 4928000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình. Cản trước chính hãng Hyundai, mã 86511D3500, Tucson TL facelift 2019–2021 — không áp cho 2015–2018 hay NX4 2022–nay. Không gồm VAT/sơn/công (nguồn không nêu)."
+    },
+    {
+      "model": "crv",
+      "part": "taillight",
+      "minVnd": 2890000,
+      "maxVnd": 2890000,
+      "kind": "replacement",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng ô tô Soti / xe5s.vn (đọc 14/12/2026, 1 nguồn duy nhất — HÀNG THAY THẾ)",
+      "note": "CHỈ HÀNG THAY THẾ TYC (Đài Loan), mã 11-6976-A0-9B, đèn hậu trái CR-V gen5 2018–2019 — KHÔNG phải đèn zin Honda. Đèn hậu chính hãng CR-V vẫn không có giá công khai; gen6 2023–nay chưa có giá. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "raize",
+      "part": "headlight",
+      "minVnd": 9322500,
+      "maxVnd": 9322500,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Vietparts — vietparts.vn (đọc 14/12/2026, 1 nguồn duy nhất — XUNG ĐỘT lớn)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy thấp–trung. Đèn pha Raize 1 cụm/1 bên trong danh mục chính hãng Vietparts, thiếu mã/đời. XUNG ĐỘT ~3 lần với hóa đơn đại lý 2023 (đèn pha LED hơn 27.000.000đ/cụm, giá sửa chữa — không dùng làm giá). Cần báo giá VIN xác nhận trước khi chốt. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "santaFe",
+      "part": "headlight",
+      "minVnd": 11500000,
+      "maxVnd": 11500000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng ô tô Thành Dũng — phutungotogiare.net.vn (đọc 14/12/2026, 1 nguồn duy nhất)",
+      "note": "1 NGUỒN DUY NHẤT, tin cậy trung bình. Đèn pha Mobis chính hãng, mã 92101S1100 (bên trái), Santa Fe 2019 TM trước facelift. Trang không ghi LED/halogen. Không gồm VAT/công (nguồn không nêu)."
+    },
+    {
+      "model": "santaFe",
+      "part": "taillight",
+      "minVnd": 4350000,
+      "maxVnd": 4800000,
+      "kind": "genuine",
+      "includes": "part-only (VAT/labor not stated)",
+      "source": "Phụ tùng ô tô Minh Anh 4.350.000đ + Thành Dũng 4.800.000đ (đọc 14/12/2026, 2 nguồn lệch giá)",
+      "note": "2 nguồn độc lập cùng mã cụm NGOÀI 92402S1600/92401S1600 (Santa Fe 2021 TM facelift) nhưng lệch 450.000đ — ghi khoảng cả hai, không lấy trung bình. Cụm trong trên cửa hậu mã 92403S1600/92404S1600: 3.820.000đ (Minh Anh, 1 nguồn) — ghi tách riêng, không cộng gộp. Không gồm VAT/công (nguồn không nêu)."
     }
   ],
   "rules": [
@@ -2576,8 +2648,38 @@
       "name": "xe5s.vn — đèn hậu Yaris TYC (đọc 10/12/2026, 1 nguồn)",
       "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-toyota-yaris-14-17-50879.html",
       "usedFor": "Yaris taillight aftermarket 1.300.000đ"
+    },
+    {
+      "name": "Phụ tùng Mitsubishi An Việt — bảng giá Xpander 2022–2023 (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://phutungmitsubishi.vn/phu-tung-xpander-2022-2023-co-dat-khong-bang-gia-phu-tung-xe-mitsubishi-xpander-2022-2023",
+      "usedFor": "Xpander frontBumper/headlight/taillight"
+    },
+    {
+      "name": "Vietparts — cản trước Tucson 2019 86511D3500 (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://vietparts.vn/ba-do-soc-truoc-hyundai-tucson-2019-86511d3500.html",
+      "usedFor": "Tucson frontBumper 4.928.000đ"
+    },
+    {
+      "name": "Phụ tùng ô tô Soti / xe5s.vn — đèn hậu CR-V TYC (đợt 14/12/2026, 1 nguồn)",
+      "url": "https://xe5s.vn/mua-ban-phu-tung/anh-sang-xe/den-hau-honda-crv-18-19-lh-50806.html",
+      "usedFor": "CR-V taillight aftermarket 2.890.000đ"
+    },
+    {
+      "name": "Vietparts — đèn pha Raize danh mục chính hãng (đợt 14/12/2026, 1 nguồn, xung đột)",
+      "url": "https://vietparts.vn/phu-tung-chinh-hang.html?hangxe=14835&loaixe=15166&model=27267&nsx=0",
+      "usedFor": "Raize headlight 9.322.500đ"
+    },
+    {
+      "name": "Phụ tùng ô tô Thành Dũng — đèn pha + đèn hậu Santa Fe (đợt 14/12/2026)",
+      "url": "https://phutungotogiare.net.vn/san-pham/den-pha-hyundai-santafe-2019-92101s1100/",
+      "usedFor": "Santa Fe headlight 11.500.000đ, taillight 4.800.000đ"
+    },
+    {
+      "name": "Phụ tùng ô tô Minh Anh — đèn hậu Santa Fe 2021 (đợt 14/12/2026)",
+      "url": "https://phutungkia.vn/san-pham/den-hau-ngoai-xe-santafe-2021-chinh-hang-gia-bao-nhieu/",
+      "usedFor": "Santa Fe taillight cụm ngoài 4.350.000đ, cụm trong 3.820.000đ"
     }
   ],
   "updated": "2026-12-14",
-  "version": "1.5"
+  "version": "1.6"
 }
