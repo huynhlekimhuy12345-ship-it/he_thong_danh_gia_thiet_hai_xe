@@ -846,10 +846,11 @@ function startEditClaim(id, btn){
     + '<input type="hidden" class="ed-conf" value="'+(d.confidenceScore||0)+'">'
     + '<button class="btn danger" style="padding:7px 11px;font-size:12px" onclick="this.closest(\'tr\').remove();recalcEditTotal()">Xóa</button></td></tr>').join('');
   card.innerHTML = '<h2>✏️ Chỉnh sửa báo cáo — '+r.claimId+'</h2>'
-    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại. Đổi <b>mức độ</b>, <b>% hư hại</b> hoặc <b>bộ phận</b> thì giá tự gợi ý theo bảng giá (lấy nấc giữa) — vẫn gõ lại theo ý mình được. % hư hại: Mức 1 = 1–10%, Mức 2 = 11–20%, Mức 3 = 21–30%, Mức 4 = 31–40%, Mức 5 = 41–50%, Mức 6 = 51–60%, Mức 7 = 61–70%, Mức 8 = 71–80%, Mức 9 = 81–90%, Mức 10 = 91–100% (mỗi mức 10%).</p>'
+    + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại. Giá từng vết tự gõ tay; cần đối chiếu giá phụ tùng của đúng dòng xe thì bấm <b>Gợi ý chỉnh sửa giá</b>. % hư hại: Mức 1 = 1–10%, Mức 2 = 11–20%, Mức 3 = 21–30%, Mức 4 = 31–40%, Mức 5 = 41–50%, Mức 6 = 51–60%, Mức 7 = 61–70%, Mức 8 = 71–80%, Mức 9 = 81–90%, Mức 10 = 91–100% (mỗi mức 10%).</p>'
     + '<table class="edit-table"><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Hư hại</th><th>Chi phí (VND)</th><th></th></tr></thead><tbody id="editRows">'+rows+'</tbody></table>'
-    + '<div style="margin-top:12px"><button class="btn ghost" onclick="addEditRow()">➕ Thêm vết</button></div>'
-    + '<div id="editPriceSheet" style="margin-top:14px"></div>'
+    + '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" onclick="addEditRow()">➕ Thêm vết</button>'
+    + '<button class="btn ghost" onclick="togglePriceDoc()">📋 Gợi ý chỉnh sửa giá</button></div>'
+    + '<div id="editPriceSheet" style="margin-top:14px;display:none"></div>'
     + '<div style="margin-top:14px;border-top:1px solid var(--card-border);padding-top:12px">'
     + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại</span><b id="editTotal">—</b></div>'
     + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><span>Trừ mức miễn thường</span><b>− '+fmt(r.deductibleVnd||0)+'</b></div>'
@@ -859,60 +860,67 @@ function startEditClaim(id, btn){
     + '<button class="btn ghost" onclick="cancelEditClaim(\''+id+'\')">Hủy</button></div>'
     + '<p class="disclaimer">ℹ️ Mọi thông tin đều mang tính chất tham khảo, không có tính xác thực cao.</p>';
   card.querySelectorAll('.ed-price').forEach(i=>i.addEventListener('input', recalcEditTotal));
-  card.querySelectorAll('.ed-part').forEach(i=>i.addEventListener('change', e=>suggestTablePrice(e.target.closest('tr'))));
   card.querySelectorAll('.ed-sev').forEach(i=>i.addEventListener('change', e=>{
     const tr = e.target.closest('tr');
     tr.querySelector('.ed-pct').value = bandMidPct(parseInt(e.target.value)||2);
-    suggestTablePrice(tr);
   }));
   card.querySelectorAll('.ed-pct').forEach(i=>i.addEventListener('change', e=>{
     const tr = e.target.closest('tr');
     const pct = Math.max(0, Math.min(100, parseInt(e.target.value)||0));
     e.target.value = pct;
     tr.querySelector('.ed-sev').value = sevFromPct(pct);
-    suggestTablePrice(tr);
   }));
   recalcEditTotal();
-  loadEditPriceSheet(r);
+  window._editClaim = r;
   card.scrollIntoView({behavior:'smooth'});
 }
-// Bang bao gia phu tung cua dung dong xe da xac nhan (hang + model tren ho so
-// xe): giam dinh vien xem gia that tung bo phan ngay trong man hinh chinh sua
-// de doi chieu khi sua gia, va tai duoc file docx bao gia co ghi loai xe /
-// hang / dong xe. O trong = khong co gia cong khai, bao gia theo VIN.
-async function loadEditPriceSheet(r){
+// Nut "Goi y chinh sua gia": mo tai lieu bao gia phu tung cua dung dong xe
+// da xac nhan ngay tren man hinh de doc va doi chieu khi sua gia tung vet.
+// Khong tai file. O trong = khong co gia cong khai, bao gia theo VIN.
+async function togglePriceDoc(){
   const box = document.getElementById('editPriceSheet');
   if(!box) return;
+  if(box.style.display !== 'none'){ box.style.display = 'none'; return; }
+  box.style.display = 'block';
+  const r = window._editClaim || {};
+  box.innerHTML = '<p class="hint">Đang tải bảng báo giá theo dòng xe…</p>';
   let veh = null;
   try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate||'')); }catch(e){}
   if(!veh || !veh.model){
-    box.innerHTML = '<p class="hint">Chưa xác nhận được hãng/dòng xe của hồ sơ này nên chưa hiện bảng báo giá theo dòng xe.</p>';
+    box.innerHTML = '<p class="hint">Chưa xác nhận được hãng/dòng xe của hồ sơ này nên chưa hiện được tài liệu báo giá theo dòng xe.</p>';
     return;
   }
   const qs = 'brand='+encodeURIComponent(veh.brand||'')+'&model='+encodeURIComponent(veh.model||'');
   let sheet = null;
   try{ sheet = await api('/api/prices/model-sheet?'+qs); }catch(e){}
-  const docxUrl = '/api/prices/model-sheet.docx?'+qs
-    + '&vehicleType='+encodeURIComponent(veh.vehicleType||'')
-    + '&year='+encodeURIComponent(veh.year||'')
-    + '&plate='+encodeURIComponent(r.licensePlate||'');
-  const head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
-    + '<b>📋 Bảng báo giá phụ tùng — '+esc(veh.vehicleType||'')+' '+esc(veh.brand||'')+' '+esc(veh.model||'')+(veh.year?' '+veh.year:'')+'</b>'
-    + '<a class="btn ghost" style="padding:7px 11px;font-size:12px;text-decoration:none" href="'+docxUrl+'">📥 Tải file docx báo giá</a></div>';
-  if(!sheet || !sheet.found){
-    box.innerHTML = head + '<p class="hint" style="margin-top:8px">Dòng xe này chưa có trong bảng giá thật theo dòng xe — cần báo giá theo VIN từ đại lý/nhà phân phối.</p>';
-    return;
-  }
   const kindLabel = k => k==='genuine' ? 'Chính hãng' : (k==='replacement' ? 'Hàng thay thế' : esc(k||''));
-  box.innerHTML = head
-    + '<p class="hint" style="margin-top:6px">Bảng giá thật v'+esc(sheet.tableVersion||'')+' (cập nhật '+esc(sheet.tableUpdated||'')+') · Giá phụ tùng thay mới Mức 10 = 100%, giá 1 vết = giá bộ phận × % mức độ + công/sơn thực tế.</p>'
-    + '<table class="comp-table" style="margin-top:8px"><thead><tr><th>Bộ phận</th><th>Giá phụ tùng</th><th>Loại hàng</th><th>Nguồn / ghi chú</th></tr></thead><tbody>'
-    + (sheet.rows||[]).map(d=>'<tr><td>'+esc(d.partLabel||'')+'</td>'
-        + '<td class="money">'+(d.missing ? '<span class="muted">Không có giá công khai — báo giá theo VIN</span>'
-            : '<b>'+fmt(d.minVnd)+(d.maxVnd!==d.minVnd ? ' – '+fmt(d.maxVnd) : '')+'</b>')+'</td>'
-        + '<td>'+kindLabel(d.kind)+'</td>'
-        + '<td><span class="muted" style="font-size:12px">'+esc(d.source||'')+(d.note?' — '+esc(d.note):'')+'</span></td></tr>').join('')
-    + '</tbody></table>';
+  let inner = '<div style="background:#fff;color:#111;border:1px solid #ccc;border-radius:8px;padding:22px 26px;max-height:70vh;overflow:auto">'
+    + '<div style="text-align:center;font-weight:700;font-size:18px;margin-bottom:10px">BÁO GIÁ PHỤ TÙNG THEO DÒNG XE</div>'
+    + '<p style="margin:4px 0">Loại xe: <b>'+esc(veh.vehicleType||'—')+'</b> &nbsp;·&nbsp; Hãng: <b>'+esc(veh.brand||'—')+'</b>'
+    + ' &nbsp;·&nbsp; Dòng xe: <b>'+esc(veh.model||'—')+(veh.year?' '+veh.year:'')+'</b>'
+    + (r.licensePlate ? ' &nbsp;·&nbsp; Biển số: <b>'+esc(r.licensePlate)+'</b>' : '')+'</p>';
+  if(sheet && sheet.found){
+    inner += '<p style="margin:4px 0;color:#444;font-size:13px">Dòng xe trong bảng giá: '+esc(sheet.modelLabel||'')
+      + ' &nbsp;·&nbsp; Bảng giá thật v'+esc(sheet.tableVersion||'')+' (cập nhật '+esc(sheet.tableUpdated||'')+')</p>'
+      + '<p style="margin:8px 0;color:#444;font-size:13px">Giá phụ tùng thay mới (Mức 10 = 100%). Giá 1 vết = giá bộ phận × % mức độ hư hại + công/sơn thực tế. Ô trống là không có giá công khai, không suy giá từ xe khác.</p>'
+      + '<table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr>'
+      + '<th style="border:1px solid #bbb;padding:6px;text-align:left">Bộ phận</th>'
+      + '<th style="border:1px solid #bbb;padding:6px;text-align:left">Giá phụ tùng</th>'
+      + '<th style="border:1px solid #bbb;padding:6px;text-align:left">Loại hàng</th>'
+      + '<th style="border:1px solid #bbb;padding:6px;text-align:left">Nguồn / ghi chú</th></tr></thead><tbody>'
+      + (sheet.rows||[]).map(d=>'<tr>'
+          + '<td style="border:1px solid #bbb;padding:6px">'+esc(d.partLabel||'')+'</td>'
+          + '<td style="border:1px solid #bbb;padding:6px">'+(d.missing ? '<span style="color:#888">Không có giá công khai — báo giá theo VIN</span>'
+              : '<b>'+fmt(d.minVnd)+(d.maxVnd!==d.minVnd ? ' – '+fmt(d.maxVnd) : '')+'</b>')+'</td>'
+          + '<td style="border:1px solid #bbb;padding:6px">'+kindLabel(d.kind)+'</td>'
+          + '<td style="border:1px solid #bbb;padding:6px;color:#555;font-size:12px">'+esc(d.source||'')+(d.note?' — '+esc(d.note):'')+'</td></tr>').join('')
+      + '</tbody></table>';
+  } else {
+    inner += '<p style="margin:8px 0">Dòng xe này chưa có trong bảng giá thật theo dòng xe — cần báo giá theo VIN từ đại lý/nhà phân phối.</p>';
+  }
+  inner += '<div style="text-align:right;margin-top:12px"><button class="btn ghost" onclick="togglePriceDoc()">Đóng tài liệu</button></div></div>';
+  box.innerHTML = inner;
+  box.scrollIntoView({behavior:'smooth'});
 }
 function addEditRow(){
   const tb = $('#editRows'); if(!tb) return;
@@ -928,41 +936,17 @@ function addEditRow(){
   tr.querySelector('.ed-price').addEventListener('input', recalcEditTotal);
   tr.querySelector('.ed-sev').addEventListener('change', e=>{
     tr.querySelector('.ed-pct').value = bandMidPct(parseInt(e.target.value)||2);
-    suggestTablePrice(tr);
   });
   tr.querySelector('.ed-pct').addEventListener('change', e=>{
     const pct = Math.max(0, Math.min(100, parseInt(e.target.value)||0));
     e.target.value = pct;
     tr.querySelector('.ed-sev').value = sevFromPct(pct);
-    suggestTablePrice(tr);
   });
-  tr.querySelector('.ed-part').addEventListener('change', ()=>suggestTablePrice(tr));
   recalcEditTotal();
 }
 // % hu hai <-> muc do (thang 10 muc): Muc n = (n-1)*10+1 den n*10% (gia giua dai: (n-1)*10+5).
 function bandMidPct(sev){ sev=Math.min(10,Math.max(1,parseInt(sev)||1)); return sev*10-5; }
 function sevFromPct(pct){ pct=Math.max(0,Math.min(100,parseInt(pct)||0)); return Math.max(1,Math.min(10,Math.ceil(pct/10)||1)); }
-// Doi muc do / bo phan -> gia tu goi y theo bang gia tham chieu (backend tra
-// 3 nac min/giua/max, khong goi AI nen hien ngay). Gia dien san nac giua,
-// giam dinh vien van go lai theo y minh duoc.
-async function suggestTablePrice(tr){
-  if(!tr) return;
-  const part = tr.querySelector('.ed-part').value.trim();
-  const sev = tr.querySelector('.ed-sev').value;
-  const priceInput = tr.querySelector('.ed-price');
-  const hint = tr.querySelector('.ed-hint');
-  if(!part){ if(hint) hint.textContent = ''; return; }
-  try{
-    const s = await api('/api/prices/suggest?partName=' + encodeURIComponent(part) + '&severityLevel=' + encodeURIComponent(sev) + '&segment=' + encodeURIComponent(window._editSegment||''));
-    if(s.found){
-      priceInput.value = s.midVnd;
-      if(hint) hint.textContent = 'Bảng giá: ' + fmt(s.minVnd) + ' – ' + fmt(s.maxVnd) + (s.action ? ' · cách sửa: ' + s.action : '') + ' (đang lấy nấc giữa, sửa tay được)';
-    }else{
-      if(hint) hint.textContent = 'Bộ phận này chưa có trong bảng giá — nhập giá tay.';
-    }
-  }catch(e){ if(hint) hint.textContent = ''; }
-  recalcEditTotal();
-}
 function recalcEditTotal(){
   let total = 0;
   document.querySelectorAll('#editRows .ed-price').forEach(i=>{ total += parseInt(i.value)||0; });
