@@ -53,6 +53,21 @@ public class PriceTableService {
     private volatile Set<String> modelMissingPrices;
     private volatile List<ModelInfo> modelInfos;
     private volatile List<ModelPartInfo> modelPartInfos;
+    /** Chi tiet tung dong gia theo dong xe (kem nguon/ghi chu) de hien bang bao gia khi chinh sua bao cao. */
+    private volatile Map<String, List<ModelPriceDetail>> modelPriceDetails;
+    private volatile String modelTableVersion = "";
+    private volatile String modelTableUpdated = "";
+
+    /** 1 dong trong bang bao gia phu tung theo dung dong xe. */
+    public record ModelPriceDetail(String partKey, String partLabel, long minVnd, long maxVnd,
+                                   String kind, String source, String note, boolean missing) {
+    }
+
+    /** Bang bao gia cua 1 dong xe: nhan dong xe + du 8 bo phan (o trong ghi missing). */
+    public record ModelPriceSheet(boolean found, String modelKey, String modelLabel,
+                                  String tableVersion, String tableUpdated,
+                                  List<ModelPriceDetail> rows) {
+    }
 
     /** 1 dong gia: bo phan x muc do x khoang gia (doc tu price-table.json). */
     public record PriceRow(String part, int severity, long minVnd, long maxVnd, String action) {
@@ -310,6 +325,7 @@ public class PriceTableService {
      */
     private void loadModelPrices() {
         Map<String, Map<String, long[]>> prices = new LinkedHashMap<>();
+        Map<String, List<ModelPriceDetail>> details = new LinkedHashMap<>();
         Set<String> missing = new HashSet<>();
         List<ModelInfo> models = new ArrayList<>();
         List<ModelPartInfo> parts = new ArrayList<>();
@@ -318,6 +334,12 @@ public class PriceTableService {
                 log.warn("Khong tim thay model-price-table.json tren classpath, bang gia theo dong xe rong.");
             } else {
                 JsonNode root = objectMapper.readTree(in);
+                modelTableVersion = root.path("version").asText("");
+                modelTableUpdated = root.path("updated").asText("");
+                Map<String, String> partLabels = new LinkedHashMap<>();
+                for (JsonNode p : root.path("parts")) {
+                    partLabels.put(p.path("key").asText(), p.path("label").asText(""));
+                }
                 for (JsonNode m : root.path("models")) {
                     models.add(new ModelInfo(m.path("key").asText(), m.path("label").asText("")));
                 }
@@ -335,6 +357,10 @@ public class PriceTableService {
                             .computeIfAbsent(part, k -> new long[]{Long.MAX_VALUE, 0});
                     cur[0] = Math.min(cur[0], min);
                     cur[1] = Math.max(cur[1], max);
+                    details.computeIfAbsent(model, k -> new ArrayList<>()).add(new ModelPriceDetail(
+                            part, partLabels.getOrDefault(part, part), min, max,
+                            p.path("kind").asText(""), p.path("source").asText(""),
+                            p.path("note").asText(""), false));
                 }
                 for (JsonNode cell : root.path("missingPrices")) {
                     String s = cell.asText("");
@@ -351,6 +377,46 @@ public class PriceTableService {
         modelMissingPrices = missing;
         modelInfos = models;
         modelPartInfos = parts;
+        modelPriceDetails = details;
+    }
+
+    /**
+     * Bang bao gia phu tung cua dung dong xe (hang + model da xac nhan tren ho
+     * so) de giam dinh vien xem khi chinh sua gia bao cao: du 8 bo phan, o nao
+     * co gia that thi ghi gia + loai hang + nguon + ghi chu, o trong ghi
+     * missing (khong co gia cong khai — bao gia theo VIN). Xe khong map duoc
+     * vao bang thi found = false.
+     */
+    public ModelPriceSheet modelPriceSheet(String brand, String model) {
+        modelPrices(); // dam bao da nap bang
+        CustomerVehicle probe = new CustomerVehicle();
+        probe.setBrand(brand);
+        probe.setModel(model);
+        String key = modelKeyFor(probe);
+        if (key == null) {
+            return new ModelPriceSheet(false, null, null, modelTableVersion, modelTableUpdated, List.of());
+        }
+        String label = key;
+        for (ModelInfo m : modelInfos()) {
+            if (m.key().equals(key)) { label = m.label(); break; }
+        }
+        Map<String, List<ModelPriceDetail>> byPart = new LinkedHashMap<>();
+        List<ModelPriceDetail> all = modelPriceDetails == null ? List.of()
+                : modelPriceDetails.getOrDefault(key, List.of());
+        for (ModelPriceDetail d : all) {
+            byPart.computeIfAbsent(d.partKey(), k -> new ArrayList<>()).add(d);
+        }
+        List<ModelPriceDetail> rows = new ArrayList<>();
+        for (ModelPartInfo part : modelPartInfos()) {
+            List<ModelPriceDetail> ds = byPart.get(part.key());
+            if (ds == null || ds.isEmpty()) {
+                rows.add(new ModelPriceDetail(part.key(), part.label(), 0, 0, "", "",
+                        "Không có giá công khai — báo giá theo VIN", true));
+            } else {
+                rows.addAll(ds);
+            }
+        }
+        return new ModelPriceSheet(true, key, label, modelTableVersion, modelTableUpdated, rows);
     }
 
     /**

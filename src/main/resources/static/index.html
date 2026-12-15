@@ -849,6 +849,7 @@ function startEditClaim(id, btn){
     + '<p class="hint">Sửa từng vết rồi bấm <b>Lưu chỉnh sửa</b> để cập nhật hồ sơ, sau đó mới in form đánh giá. Tổng tiền tự tính lại. Đổi <b>mức độ</b>, <b>% hư hại</b> hoặc <b>bộ phận</b> thì giá tự gợi ý theo bảng giá (lấy nấc giữa) — vẫn gõ lại theo ý mình được. % hư hại: Mức 1 = 1–10%, Mức 2 = 11–20%, Mức 3 = 21–30%, Mức 4 = 31–40%, Mức 5 = 41–50%, Mức 6 = 51–60%, Mức 7 = 61–70%, Mức 8 = 71–80%, Mức 9 = 81–90%, Mức 10 = 91–100% (mỗi mức 10%).</p>'
     + '<table class="edit-table"><thead><tr><th>Bộ phận</th><th>Tình trạng</th><th>Mức độ</th><th>Hư hại</th><th>Chi phí (VND)</th><th></th></tr></thead><tbody id="editRows">'+rows+'</tbody></table>'
     + '<div style="margin-top:12px"><button class="btn ghost" onclick="addEditRow()">➕ Thêm vết</button></div>'
+    + '<div id="editPriceSheet" style="margin-top:14px"></div>'
     + '<div style="margin-top:14px;border-top:1px solid var(--card-border);padding-top:12px">'
     + '<div style="display:flex;justify-content:space-between;font-size:14px"><span>Tổng thiệt hại</span><b id="editTotal">—</b></div>'
     + '<div style="display:flex;justify-content:space-between;font-size:14px;margin-top:6px"><span>Trừ mức miễn thường</span><b>− '+fmt(r.deductibleVnd||0)+'</b></div>'
@@ -872,7 +873,46 @@ function startEditClaim(id, btn){
     suggestTablePrice(tr);
   }));
   recalcEditTotal();
+  loadEditPriceSheet(r);
   card.scrollIntoView({behavior:'smooth'});
+}
+// Bang bao gia phu tung cua dung dong xe da xac nhan (hang + model tren ho so
+// xe): giam dinh vien xem gia that tung bo phan ngay trong man hinh chinh sua
+// de doi chieu khi sua gia, va tai duoc file docx bao gia co ghi loai xe /
+// hang / dong xe. O trong = khong co gia cong khai, bao gia theo VIN.
+async function loadEditPriceSheet(r){
+  const box = document.getElementById('editPriceSheet');
+  if(!box) return;
+  let veh = null;
+  try{ veh = await api('/api/vehicles/' + encodeURIComponent(r.licensePlate||'')); }catch(e){}
+  if(!veh || !veh.model){
+    box.innerHTML = '<p class="hint">Chưa xác nhận được hãng/dòng xe của hồ sơ này nên chưa hiện bảng báo giá theo dòng xe.</p>';
+    return;
+  }
+  const qs = 'brand='+encodeURIComponent(veh.brand||'')+'&model='+encodeURIComponent(veh.model||'');
+  let sheet = null;
+  try{ sheet = await api('/api/prices/model-sheet?'+qs); }catch(e){}
+  const docxUrl = '/api/prices/model-sheet.docx?'+qs
+    + '&vehicleType='+encodeURIComponent(veh.vehicleType||'')
+    + '&year='+encodeURIComponent(veh.year||'')
+    + '&plate='+encodeURIComponent(r.licensePlate||'');
+  const head = '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'
+    + '<b>📋 Bảng báo giá phụ tùng — '+esc(veh.vehicleType||'')+' '+esc(veh.brand||'')+' '+esc(veh.model||'')+(veh.year?' '+veh.year:'')+'</b>'
+    + '<a class="btn ghost" style="padding:7px 11px;font-size:12px;text-decoration:none" href="'+docxUrl+'">📥 Tải file docx báo giá</a></div>';
+  if(!sheet || !sheet.found){
+    box.innerHTML = head + '<p class="hint" style="margin-top:8px">Dòng xe này chưa có trong bảng giá thật theo dòng xe — cần báo giá theo VIN từ đại lý/nhà phân phối.</p>';
+    return;
+  }
+  const kindLabel = k => k==='genuine' ? 'Chính hãng' : (k==='replacement' ? 'Hàng thay thế' : esc(k||''));
+  box.innerHTML = head
+    + '<p class="hint" style="margin-top:6px">Bảng giá thật v'+esc(sheet.tableVersion||'')+' (cập nhật '+esc(sheet.tableUpdated||'')+') · Giá phụ tùng thay mới Mức 10 = 100%, giá 1 vết = giá bộ phận × % mức độ + công/sơn thực tế.</p>'
+    + '<table class="comp-table" style="margin-top:8px"><thead><tr><th>Bộ phận</th><th>Giá phụ tùng</th><th>Loại hàng</th><th>Nguồn / ghi chú</th></tr></thead><tbody>'
+    + (sheet.rows||[]).map(d=>'<tr><td>'+esc(d.partLabel||'')+'</td>'
+        + '<td class="money">'+(d.missing ? '<span class="muted">Không có giá công khai — báo giá theo VIN</span>'
+            : '<b>'+fmt(d.minVnd)+(d.maxVnd!==d.minVnd ? ' – '+fmt(d.maxVnd) : '')+'</b>')+'</td>'
+        + '<td>'+kindLabel(d.kind)+'</td>'
+        + '<td><span class="muted" style="font-size:12px">'+esc(d.source||'')+(d.note?' — '+esc(d.note):'')+'</span></td></tr>').join('')
+    + '</tbody></table>';
 }
 function addEditRow(){
   const tb = $('#editRows'); if(!tb) return;
