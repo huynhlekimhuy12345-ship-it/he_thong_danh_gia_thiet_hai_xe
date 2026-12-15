@@ -389,6 +389,13 @@ public class PriceTableService {
      */
     public ModelPriceSheet modelPriceSheet(String brand, String model) {
         modelPrices(); // dam bao da nap bang
+        // Hop dong xe nao thi chi hien bang bao gia cua dung dong xe do:
+        // bat buoc co ca hang + model da xac nhan, khong doan theo model
+        // khong (tranh nham dong xe trung ten khac hang), khong fallback
+        // sang bang gia chung hay dong xe khac.
+        if (brand == null || brand.isBlank() || model == null || model.isBlank()) {
+            return new ModelPriceSheet(false, null, null, modelTableVersion, modelTableUpdated, List.of());
+        }
         CustomerVehicle probe = new CustomerVehicle();
         probe.setBrand(brand);
         probe.setModel(model);
