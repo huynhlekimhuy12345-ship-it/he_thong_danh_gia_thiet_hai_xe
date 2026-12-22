@@ -1167,7 +1167,7 @@ public class GeminiService {
         // khong co nhan goc chup. Day AI tu xac dinh goc chup + quy tac guong.
         sb.append("XÁC ĐỊNH GÓC CHỤP VÀ TRÁI/PHẢI (làm TRƯỚC khi liệt kê vết — sai bên là sai tiền):\n");
         sb.append("- Với mỗi ảnh khách, tự xác định góc chụp từ nội dung ảnh: chụp thẳng ĐẦU xe (thấy lưới tản nhiệt + 2 đèn pha), chụp thẳng ĐUÔI xe (thấy cốp + 2 đèn hậu), chụp SƯỜN TRÁI, chụp SƯỜN PHẢI, hoặc CẬN CẢNH 1 vết.\n");
-        sb.append("- Ảnh chụp thẳng đầu/đuôi xe: xe quay mặt về phía người chụp nên bên TRÁI của xe nằm ở bên PHẢI của ảnh, và ngược lại. Biển số đọc xuôi (không bị lật ngược) chứng tỏ ảnh không bị lật — cứ theo quy tắc gương này. Mốc phụ để đối chiếu: VÔ-LĂNG ở bên TRÁI của xe (xe Việt Nam lái trái).\n");
+        sb.append("- Ảnh chụp thẳng ĐẦU xe: xe quay mặt về phía người chụp nên bên TRÁI của xe nằm ở bên PHẢI của ảnh, và ngược lại. Ảnh chụp thẳng ĐUÔI xe: người chụp cùng hướng với xe nên bên TRÁI của xe nằm ở bên TRÁI của ảnh. Biển số đọc xuôi (không bị lật ngược) chứng tỏ ảnh không bị lật — cứ theo quy tắc gương này. Mốc phụ để đối chiếu: VÔ-LĂNG ở bên TRÁI của xe (xe Việt Nam lái trái).\n");
         sb.append("- Chỉ báo 1 bộ phận ở 1 bên: đèn pha, đèn hậu, cửa, gương, tai xe đều có trái/phải riêng. Chỉ báo bên nào THẤY RÕ hư trong ảnh. Không báo cả 2 đèn pha (hoặc cả 2 đèn hậu) cùng hư trừ khi CẢ 2 đều vỡ rõ trong ảnh. 1 đèn vỡ thì chỉ báo đúng 1 đèn — đèn còn lại nguyên vẹn thì KHÔNG được báo.\n");
 +        // U8 (11/12/2026): den pha phai 35-39tr van con o ca 4 ban sau U7 — AI
 +        // ap dung quy tac guong dung nhung van "doi xung hoa" (thay 1 den vo
@@ -1182,7 +1182,13 @@ public class GeminiService {
         // den hau (mat sau).
         sb.append("- XÁC ĐỊNH TRÁI/PHẢI CỦA ĐÈN — BẮT BUỘC LÀM 2 BƯỚC, KHÔNG ĐOÁN BỪA:\n");
         sb.append("  Bước 1: Nhìn ảnh, xác định đèn vỡ ở bên TRÁI hay bên PHẢI CỦA ẢNH (nhìn từ phía người xem ảnh).\n");
-        sb.append("  Bước 2: Đổi sang bên CỦA XE theo quy tắc gương — áp dụng GIỐNG NHAU cho ảnh đầu xe và ảnh đuôi xe: đèn ở bên TRÁI của ảnh là đèn PHẢI của xe; đèn ở bên PHẢI của ảnh là đèn TRÁI của xe. Không có ngoại lệ.\n");
+        // U16 (22/12/2026): quy tac guong chi dung cho anh DAU xe; anh DUOI
+        // xe nguoi chup dung sau xe cung huong voi xe nen trai/phai cua anh
+        // TRUNG voi trai/phai cua xe. Ban cu ghi "giong nhau ca dau va duoi"
+        // la SAI, khien AI lat nhan den giua cac lan chay (22/12: den pha
+        // trai 3/9 -> den pha phai 6/9, tien khong doi 41,096tr).
+        sb.append("  Bước 2: Đổi sang bên CỦA XE — QUY TẮC KHÁC NHAU THEO GÓC CHỤP: ảnh ĐẦU xe (xe quay mặt về phía người chụp) thì đèn ở bên TRÁI của ảnh là đèn PHẢI của xe, đèn ở bên PHẢI của ảnh là đèn TRÁI của xe. Ảnh ĐUÔI xe (người chụp đứng sau xe, cùng hướng với xe) thì KHÔNG đổi: đèn ở bên TRÁI của ảnh là đèn hậu TRÁI của xe, đèn ở bên PHẢI của ảnh là đèn hậu PHẢI của xe.\n");
+        sb.append("  Ảnh 3/4 GÓC: bên sườn nào NHÌN THẤY được trong ảnh thì đèn ở góc đó thuộc bên đó của xe — thấy sườn trái + đầu xe thì đèn pha nhìn thấy là đèn pha TRÁI; thấy sườn phải + đầu xe thì là đèn pha PHẢI; tương tự cho đèn hậu ở ảnh 3/4 đuôi xe. Không dùng quy tắc gương cho ảnh 3/4.\n");
         sb.append("  Ghi cả 2 bước vào observedCondition, ví dụ: \"đèn vỡ ở bên phải của ảnh → đèn pha trái của xe\". Chỉ báo đúng tên đèn SAU KHI đã đổi xong bước 2.\n");
         sb.append("  Đối chiếu bằng vô-lăng (ảnh đầu xe): vô-lăng nhìn qua kính chắn gió nằm ở bên TRÁI của xe — đèn pha nào cùng phía với vô-lăng trong ảnh là đèn pha TRÁI, đèn còn lại là đèn pha PHẢI. Biển số đọc được bình thường (không bị lật) chứng tỏ ảnh không bị lật, quy tắc gương vẫn đúng.\n");
         sb.append("- Mỗi góc chụp chỉ thấy được 1 số bộ phận: ảnh đầu xe chỉ thấy Cản trước, Đèn pha trái/phải, Nắp capo, Kính chắn gió trước; ảnh đuôi xe chỉ thấy Cản sau, Đèn hậu trái/phải, Nắp cốp; ảnh sườn trái chỉ thấy cửa trái, gương trái, tai xe sau trái (và mép cản trước/sau phía trái); ảnh sườn phải tương tự bên phải. Không báo bộ phận ở góc chụp mà ảnh đó không thể thấy được.\n");
