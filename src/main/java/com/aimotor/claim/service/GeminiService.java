@@ -499,11 +499,25 @@ public class GeminiService {
             GeminiAssessmentResult.Damage keep = null, drop = null;
             if (a.getRunsSeen() >= need && b.getRunsSeen() <= 2) { keep = a; drop = b; }
             else if (b.getRunsSeen() >= need && a.getRunsSeen() <= 2) { keep = b; drop = a; }
+            // U19 (22/12/2026): cung 1 vet cap bi chia phieu trai/phai
+            // (CLM-20261222-4940: cua truoc trai 5/9 + cua truoc phai 4/9,
+            // tinh tien ca 2 ben; 4162 chi cua phai 7/9 — chenh 4,726tr).
+            // Tong phieu 2 ben <= so lan chay OK (2*need-1) nghia la bang
+            // chung chi du cho 1 ben that: chi giu ben thang phieu. Ca 2 ben
+            // hu that thi tong phieu vuot han nguong nay va giu ca 2.
+            else if (a.getRunsSeen() + b.getRunsSeen() <= 2 * need - 1) {
+                if (a.getRunsSeen() != b.getRunsSeen()) {
+                    keep = a.getRunsSeen() > b.getRunsSeen() ? a : b;
+                } else {
+                    keep = a.getSeverityLevel() >= b.getSeverityLevel() ? a : b;
+                }
+                drop = keep == a ? b : a;
+            }
             if (drop == null) continue;
             voted.remove(drop);
             total -= drop.getEstimatedCostVnd();
             uncertain.removeIf(s -> s.startsWith(drop.getPartName() + " (chỉ "));
-            String note = "AI báo thêm " + drop.getPartName() + " ở thiểu số rất yếu (" + drop.getRunsSeen()
+            String note = "AI báo thêm " + drop.getPartName() + " ở phía yếu phiếu hơn (" + drop.getRunsSeen()
                     + "/" + ASSESS_RUNS + " lần) trong khi " + keep.getPartName()
                     + " đủ đa số — backend coi là báo trùng do lật gương và không tính tiền, giám định viên xác nhận lại từ ảnh.";
             keep.setReferenceComparisonNote((keep.getReferenceComparisonNote() == null ? "" : keep.getReferenceComparisonNote()) + " " + note);
