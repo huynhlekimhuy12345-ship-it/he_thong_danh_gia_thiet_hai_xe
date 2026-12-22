@@ -174,7 +174,7 @@ public class ClaimAssessmentService {
     }
 
     public ClaimAssessment assess(String licensePlate, String customerPhone, String vehicleType,
-                                  MultipartFile[] photos, String customerNote) throws IOException {
+                                  MultipartFile[] photos, String[] photoViewpoints, String customerNote) throws IOException {
         String plate = VehicleService.normalizePlate(licensePlate);
         String phone = VehicleService.normalizePhone(customerPhone);
 
@@ -277,7 +277,8 @@ public class ClaimAssessmentService {
         final List<String> baselineRef = baselineBase64;
         final List<String> customerRef = customerBase64;
         final List<String> hintsRef = blurryHints;
-        assessExecutor.submit(() -> runAssessmentAsync(processing, vehicleRef, references, baselineRef, customerRef, hintsRef));
+        final List<String> viewpointsRef = photoViewpoints == null ? List.of() : List.of(photoViewpoints);
+        assessExecutor.submit(() -> runAssessmentAsync(processing, vehicleRef, references, baselineRef, customerRef, hintsRef, viewpointsRef));
         return processing;
     }
 
@@ -285,11 +286,11 @@ public class ClaimAssessmentService {
     private void runAssessmentAsync(ClaimAssessment assessment, CustomerVehicle vehicle,
                                     List<GeminiService.ReferencePayload> references,
                                     List<String> baselineBase64, List<String> customerBase64,
-                                    List<String> blurryHints) {
+                                    List<String> blurryHints, List<String> photoViewpoints) {
         try {
             GeminiAssessmentResult result = geminiService.assess(
                     vehicle, references, baselineBase64, customerBase64, blurryHints,
-                    assessment.getCustomerNote());
+                    photoViewpoints, assessment.getCustomerNote());
             finishAssessment(assessment, vehicle, result);
         } catch (Exception e) {
             log.warn("AI loi khi tham dinh ho so {}: {}", assessment.getClaimId(), e.getMessage());

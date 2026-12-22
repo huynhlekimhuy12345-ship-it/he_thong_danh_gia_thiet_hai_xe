@@ -45,8 +45,9 @@ public class AssessmentController {
             @RequestParam("customerPhone") String customerPhone,
             @RequestParam("vehicleType") String vehicleType,
             @RequestParam("photos") MultipartFile[] photos,
+            @RequestParam(value = "photoViewpoints", required = false) String[] photoViewpoints,
             @RequestParam(value = "customerNote", required = false) String customerNote) throws Exception {
-        ClaimAssessment result = service.assess(licensePlate, customerPhone, vehicleType, photos, customerNote);
+        ClaimAssessment result = service.assess(licensePlate, customerPhone, vehicleType, photos, photoViewpoints, customerNote);
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 

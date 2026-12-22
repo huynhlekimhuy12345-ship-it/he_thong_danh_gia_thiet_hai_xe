@@ -73,7 +73,7 @@ public class BacktestController {
             }
         }
         GeminiAssessmentResult result = geminiService.assess(
-                vehicle, references, List.of(), customerBase64, List.of(),
+                vehicle, references, List.of(), customerBase64, List.of(), List.of(),
                 "BACK-TEST: ảnh vụ thật đã biết kết quả, dùng để đo độ chính xác của AI.");
         List<DamageLine> lines = new ArrayList<>();
         if (result.getDamages() != null) {

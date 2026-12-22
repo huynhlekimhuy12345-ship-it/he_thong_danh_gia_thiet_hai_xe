@@ -120,6 +120,7 @@ public class GeminiService {
                                          List<String> baselineBase64,
                                          List<String> customerBase64,
                                          List<String> blurryHints,
+                                         List<String> photoViewpoints,
                                          String customerNote) {
         boolean luxury = VehicleSegment.isLuxury(vehicle);
         // Cac lan chay kiem chung chay SONG SONG (truoc day chay noi tiep):
@@ -130,7 +131,7 @@ public class GeminiService {
             final int runNo = i + 1;
             futures.add(CompletableFuture.supplyAsync(() -> {
                 try {
-                    return assessOnce(vehicle, references, baselineBase64, customerBase64, blurryHints, customerNote, luxury);
+                    return assessOnce(vehicle, references, baselineBase64, customerBase64, blurryHints, photoViewpoints, customerNote, luxury);
                 } catch (GeminiException e) {
                     log.warn("Lan chay kiem chung {} that bai: {}", runNo, e.getMessage());
                     throw e;
@@ -735,7 +736,7 @@ public class GeminiService {
                                          List<String> baselineBase64,
                                          List<String> customerBase64,
                                          List<String> blurryHints,
-                                         String customerNote,
+                                         List<String> photoViewpoints, String customerNote,
                                          boolean luxury) {
         String apiKey = resolveApiKey();
         if (apiKey == null || apiKey.isBlank()) {
@@ -746,7 +747,7 @@ public class GeminiService {
 
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("system_instruction", Map.of("parts", List.of(
-                Map.of("text", buildSystemPrompt(vehicle, blurryHints, luxury)))));
+                Map.of("text", buildSystemPrompt(vehicle, blurryHints, photoViewpoints, luxury)))));
         body.put("contents", List.of(Map.of("parts", buildParts(references, baselineBase64, customerBase64, customerNote))));
         Map<String, Object> generationConfig = new LinkedHashMap<>();
         generationConfig.put("temperature", 0);
@@ -1111,7 +1112,7 @@ public class GeminiService {
         return parts;
     }
 
-    private String buildSystemPrompt(CustomerVehicle vehicle, List<String> blurryHints, boolean luxury) {
+    private String buildSystemPrompt(CustomerVehicle vehicle, List<String> blurryHints, List<String> photoViewpoints, boolean luxury) {
         StringBuilder sb = new StringBuilder();
         // Khoa gia theo dung dong xe: tinh 1 lan dung chung cho ca prompt.
         String modelKey = priceTableService.modelKeyFor(vehicle);
@@ -1142,6 +1143,21 @@ public class GeminiService {
             sb.append("Nếu cùng vị trí đó phát sinh thêm hư hại mới nặng hơn lỗi cũ, chỉ tính phần hư mới phát sinh, không tính lại lỗi cũ.\n\n");
         }
 
+        // U17 (22/12/2026): nhan goc chup do nguoi dung gan cho tung anh
+        // luc tai len — thong tin CHINH THUC, AI khong duoc doan lai ben
+        // trai/phai cua anh da co nhan. Den pha lat nhan 5-4 phieu giua cac
+        // lan chay (2403 trai 5/9, 5564/9424 phai 5-6/9) vi AI phai tu doan
+        // goc chup; co nhan thi ben cua den o anh goc truoc trai la trai.
+        if (photoViewpoints != null && photoViewpoints.stream().anyMatch(v -> v != null && !v.isBlank())) {
+            sb.append("NHÃN GÓC CHỤP DO NGƯỜI DÙNG GẮN (chính thức, không được đoán lại):\n");
+            for (int i = 0; i < photoViewpoints.size(); i++) {
+                String v = photoViewpoints.get(i);
+                if (v != null && !v.isBlank()) {
+                    sb.append("- Ảnh khách ").append(i + 1).append(": ").append(v.trim()).append("\n");
+                }
+            }
+            sb.append("Ảnh đã có nhãn góc trước trái thì đèn pha nhìn thấy trong ảnh đó là ĐÈN PHA TRÁI; góc trước phải là ĐÈN PHA PHẢI; góc sau trái là ĐÈN HẬU TRÁI; góc sau phải là ĐÈN HẬU PHẢI; sườn trái chỉ có bộ phận bên trái, sườn phải chỉ có bộ phận bên phải. Nhãn người dùng gắn thắng mọi suy đoán trái/phải từ nội dung ảnh.\n\n");
+        }
         if (blurryHints != null && !blurryHints.isEmpty()) {
             sb.append("CẢNH BÁO TỪ HỆ THỐNG KIỂM TRA ẢNH: ").append(String.join("; ", blurryHints)).append("\n\n");
         }

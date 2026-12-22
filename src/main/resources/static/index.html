@@ -241,7 +241,7 @@
     <div id="photoSection" style="display:none">
     <div class="card">
       <h2>2 · Ảnh xe bị thiệt hại</h2>
-      <p class="hint">Kéo-thả nhiều ảnh, chọn nhiều file, hoặc chọn cả thư mục ảnh. Bộ ảnh tối thiểu: <b>toàn bộ bên ngoài xe</b> (góc trước, góc sau, sườn trái, sườn phải) + cốp + biển số + cận cảnh từng vết (trần xe chỉ cần chụp khi trần có hư). (Không cần chụp nội thất.)</p>
+      <p class="hint">Gắn <b>góc chụp</b> cho từng ảnh sau khi chọn (góc trước trái/phải…) để AI không đoán nhầm bên đèn. Kéo-thả nhiều ảnh, chọn nhiều file, hoặc chọn cả thư mục ảnh. Bộ ảnh tối thiểu: <b>toàn bộ bên ngoài xe</b> (góc trước, góc sau, sườn trái, sườn phải) + cốp + biển số + cận cảnh từng vết (trần xe chỉ cần chụp khi trần có hư). (Không cần chụp nội thất.)</p>
       <div class="dropzone" id="dropzone">
         <b>📸 Thả ảnh vào đây hoặc bấm để chọn</b>
         <p>Hỗ trợ JPG / PNG · tối đa 10MB/ảnh · AI sẽ tự resize về 1024px trước khi gửi Gemini</p>
@@ -457,6 +457,7 @@
 const $ = s => document.querySelector(s);
 const fmt = n => new Intl.NumberFormat('vi-VN').format(n) + ' ₫';
 let selectedFiles = [];
+let selectedViewpoints = [];
 
 function toast(msg){
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -570,7 +571,7 @@ const dz = $('#dropzone');
 dz.addEventListener('click', ()=> $('#fileInput').click());
 $('#btnFiles').addEventListener('click', ()=> $('#fileInput').click());
 $('#btnFolder').addEventListener('click', ()=> $('#folderInput').click());
-$('#btnClearPhotos').addEventListener('click', ()=>{ selectedFiles=[]; renderThumbs(); });
+$('#btnClearPhotos').addEventListener('click', ()=>{ selectedFiles=[]; selectedViewpoints=[]; renderThumbs(); });
 ['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev, e=>{e.preventDefault();dz.classList.add('over');}));
 ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev, e=>{e.preventDefault();dz.classList.remove('over');}));
 dz.addEventListener('drop', e=> addFiles(e.dataTransfer.files));
@@ -581,7 +582,7 @@ function addFiles(fileList){
   for(const f of fileList){
     if(!f.type.startsWith('image/')){ toast('Bỏ qua file không phải ảnh: ' + f.name); continue; }
     if(f.size > 10*1024*1024){ toast('Ảnh quá 10MB: ' + f.name); continue; }
-    selectedFiles.push(f);
+    selectedFiles.push(f); selectedViewpoints.push('');
   }
   renderThumbs();
 }
@@ -591,9 +592,17 @@ function renderThumbs(){
     const d = document.createElement('div'); d.className='thumb';
     const img = document.createElement('img'); img.src = URL.createObjectURL(f);
     const x = document.createElement('button'); x.textContent='✕';
-    x.onclick = ()=>{ selectedFiles.splice(i,1); renderThumbs(); };
+    x.onclick = ()=>{ selectedFiles.splice(i,1); selectedViewpoints.splice(i,1); renderThumbs(); };
     const s = document.createElement('span'); s.textContent = f.name;
-    d.append(img,x,s); box.appendChild(d);
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">Góc chụp: chưa gắn</option>'
+      + '<option>Góc trước trái</option><option>Góc trước phải</option>'
+      + '<option>Đầu xe</option><option>Đuôi xe</option>'
+      + '<option>Góc sau trái</option><option>Góc sau phải</option>'
+      + '<option>Sườn trái</option><option>Sườn phải</option><option>Cận cảnh vết</option>';
+    sel.value = selectedViewpoints[i] || '';
+    sel.onchange = ()=>{ selectedViewpoints[i] = sel.value; };
+    d.append(img,x,s,sel); box.appendChild(d);
   });
   $('#assessHint').textContent = selectedFiles.length ? ('Đã chọn ' + selectedFiles.length + ' ảnh') : '';
 }
@@ -659,6 +668,7 @@ $('#btnAssess').addEventListener('click', async ()=>{
     fd.append('licensePlate', plate); fd.append('customerPhone', phone); fd.append('vehicleType', vtype);
     fd.append('customerNote', $('#damageNote').value.trim());
     selectedFiles.forEach(f=>fd.append('photos', f));
+    selectedViewpoints.forEach(v=>fd.append('photoViewpoints', v || ''));
     const r = await api('/api/assessments', {method:'POST', body:fd});
     if(r.validationStatus === 'PROCESSING'){
       // AI chay nen: doi ket qua qua poll; nguoi dung thoat ra lam viec khac
@@ -1381,7 +1391,15 @@ function renderBaselineThumbs(){
     const x = document.createElement('button'); x.textContent='✕';
     x.onclick = ()=>{ baselineFiles.splice(i,1); renderBaselineThumbs(); };
     const s = document.createElement('span'); s.textContent = f.name;
-    d.append(img,x,s); box.appendChild(d);
+    const sel = document.createElement('select');
+    sel.innerHTML = '<option value="">Góc chụp: chưa gắn</option>'
+      + '<option>Góc trước trái</option><option>Góc trước phải</option>'
+      + '<option>Đầu xe</option><option>Đuôi xe</option>'
+      + '<option>Góc sau trái</option><option>Góc sau phải</option>'
+      + '<option>Sườn trái</option><option>Sườn phải</option><option>Cận cảnh vết</option>';
+    sel.value = selectedViewpoints[i] || '';
+    sel.onchange = ()=>{ selectedViewpoints[i] = sel.value; };
+    d.append(img,x,s,sel); box.appendChild(d);
   });
   $('#v-photoCount').textContent = baselineFiles.length ? ('Đã chọn ' + baselineFiles.length + ' ảnh gốc') : '';
 }
