@@ -373,6 +373,7 @@ public class GeminiService {
         // pha (~75tr) trong khi 1558 chi tinh 1 den. Gop xong tinh lai so vet
         // dong thuan (vet bi bo khong con dem).
         total = dedupPairedLights(voted, total, need, uncertain, dedupNotes);
+        total = dedupMirroredMinority(voted, total, need, uncertain, dedupNotes);
         confidentCount = 0;
         for (GeminiAssessmentResult.Damage d : voted) if (d.getRunsSeen() >= need) confidentCount++;
         // AI khong con ghi tien nen khong chon "lan chay o giua" theo tong tien nua:
@@ -465,6 +466,46 @@ public class GeminiService {
             String note = "AI báo cả 2 " + kind + ", backend chỉ giữ 1 (" + keep.getPartName()
                     + ", AI thấy " + keep.getRunsSeen() + "/" + ASSESS_RUNS
                     + " lần) — bên đèn còn lại cần giám định viên xác nhận từ ảnh.";
+            keep.setReferenceComparisonNote((keep.getReferenceComparisonNote() == null ? "" : keep.getReferenceComparisonNote()) + " " + note);
+            notes.add(note);
+        }
+        return total;
+    }
+
+
+    /**
+     * U18 (22/12/2026): vet thieu so 1-2/9 o ben doi dien cua cung 1 bo
+     * phan cap (cua, tai xe, guong) trong khi ben kia du da so la bao trung
+     * do AI lat guong, khong phai vet rieng. CLM-20261222-2523: cua truoc
+     * trai 2/9 (2,3tr) + cua sau trai 2/9 (1,4tr) xuat hien them trong khi
+     * cua phai du da so, tong nhay 5,801tr. Chi bo ben thieu so rat yeu
+     * (<=2 lan thay) khi ben kia du da so; ca 2 ben du da so thi giu ca 2
+     * (hu that ca 2 ben), ca 2 ben thieu so thi giu nguyen o nac min.
+     */
+    private long dedupMirroredMinority(List<GeminiAssessmentResult.Damage> voted, long total,
+            int need, List<String> uncertain, List<String> notes) {
+        String[][] pairs = {
+            {"Cánh cửa trước trái", "Cánh cửa trước phải"},
+            {"Cánh cửa sau trái", "Cánh cửa sau phải"},
+            {"Tai xe sau trái", "Tai xe sau phải"},
+            {"Gương chiếu hậu trái", "Gương chiếu hậu phải"}};
+        for (String[] pair : pairs) {
+            GeminiAssessmentResult.Damage a = null, b = null;
+            for (GeminiAssessmentResult.Damage d : voted) {
+                if (pair[0].equals(d.getPartName())) a = d;
+                if (pair[1].equals(d.getPartName())) b = d;
+            }
+            if (a == null || b == null) continue;
+            GeminiAssessmentResult.Damage keep = null, drop = null;
+            if (a.getRunsSeen() >= need && b.getRunsSeen() <= 2) { keep = a; drop = b; }
+            else if (b.getRunsSeen() >= need && a.getRunsSeen() <= 2) { keep = b; drop = a; }
+            if (drop == null) continue;
+            voted.remove(drop);
+            total -= drop.getEstimatedCostVnd();
+            uncertain.removeIf(s -> s.startsWith(drop.getPartName() + " (chỉ "));
+            String note = "AI báo thêm " + drop.getPartName() + " ở thiểu số rất yếu (" + drop.getRunsSeen()
+                    + "/" + ASSESS_RUNS + " lần) trong khi " + keep.getPartName()
+                    + " đủ đa số — backend coi là báo trùng do lật gương và không tính tiền, giám định viên xác nhận lại từ ảnh.";
             keep.setReferenceComparisonNote((keep.getReferenceComparisonNote() == null ? "" : keep.getReferenceComparisonNote()) + " " + note);
             notes.add(note);
         }
